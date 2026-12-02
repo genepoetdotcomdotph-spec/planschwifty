@@ -23,12 +23,12 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-body{display:grid;grid-template-rows:60px 1fr;overflow:hidden}
+body{display:grid;grid-template-rows:52px auto 1fr;overflow:hidden}
 
 /* top bar */
-header{display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow);z-index:5}
+header{display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line);z-index:6}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
-.logo .tile{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;box-shadow:var(--shadow)}
+.logo .tile{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;box-shadow:var(--shadow)}
 .logo .tile svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .logo small{display:block;font-size:11px;color:var(--muted);font-weight:500}
 .spacer{flex:1}
@@ -43,16 +43,59 @@ select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
 .pill.warn{background:#fff7ed;color:#c2410c}
 
 /* main layout */
-main{display:grid;grid-template-columns:76px 1fr 380px;min-height:0}
-aside.tools{background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px}
-.tool{width:56px;height:56px;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;gap:2px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:all .3s var(--ease);position:relative}
-.tool svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
-.tool span{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.02em}
-.tool:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
-.tool.active{background:var(--tc,var(--accent));border-color:var(--tc,var(--accent));box-shadow:0 8px 20px color-mix(in srgb,var(--tc,var(--accent)) 35%,transparent)}
-.tool.active svg{stroke:#fff}.tool.active span{color:#fff}
-.tool.sep{height:1px;width:40px;background:var(--line);border:0;border-radius:0;cursor:default;box-shadow:none;margin:4px 0}
-.tool.sep:hover{transform:none}
+main{display:grid;grid-template-columns:300px 1fr 380px;min-height:0}
+/* ---- ribbon (PlanSwift-style grouped toolbar) ---- */
+.ribbon{display:flex;align-items:stretch;gap:6px;padding:8px 14px 6px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow);z-index:5;overflow-x:auto}
+.rg{display:flex;flex-direction:column;align-items:center;padding:0 8px;border-right:1px solid var(--line)}
+.rg:last-child{border-right:0}
+.rg-items{display:flex;gap:4px;align-items:flex-start}
+.rg-label{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:4px}
+.tool{min-width:56px;width:auto;padding:0 7px;height:58px;border-radius:12px;border:1px solid transparent;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:all .25s var(--ease);position:relative}
+.tool .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--tc,var(--ink));box-shadow:0 2px 6px rgba(15,23,42,.14);transition:transform .25s var(--ease)}
+.tool svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.tool span{font-size:11px;font-weight:600;color:var(--ink);letter-spacing:.01em;line-height:1;white-space:nowrap}
+.tool:hover{background:var(--bg);border-color:var(--line)}
+.tool:hover .ic{transform:translateY(-1px)}
+.tool.active{background:var(--accent-soft);border-color:var(--accent)}
+.tool.active span{color:var(--accent)}
+.tool.sm{min-width:50px}
+.tool.sm .ic{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.tool.sm svg{stroke:var(--ink)}
+.tool:disabled{opacity:.4;cursor:default}
+/* ---- left panel: pages & items tree ---- */
+.left{background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.left .ph{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
+.left .ph svg{width:15px;height:15px;stroke:var(--accent);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.left .ph .cnt{margin-left:auto;font-weight:600;color:var(--muted);font-size:11.5px}
+.tree{flex:1;overflow:auto;padding:6px 8px}
+.tn{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:12.5px;transition:background .2s}
+.tn:hover{background:var(--bg)}
+.tn.sel{background:var(--accent-soft)}
+.tn .ar{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--ease);flex:none}
+.tn.open .ar{transform:rotate(90deg)}
+.tn .fo{width:16px;height:16px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tn b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn.ti{padding-left:34px;font-weight:500}
+.tn.ti .sw{width:14px;height:14px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.tn.ti .ty{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2;flex:none}
+.tn.ti .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn.ti .q{font-variant-numeric:tabular-nums;font-weight:600;font-size:12px;white-space:nowrap}
+.tn.ti .q small{color:var(--muted);font-weight:500;margin-left:2px}
+.tn.ti .eye{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;border:0;background:transparent;cursor:pointer;flex:none}
+.tn.ti .eye svg{width:14px;height:14px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tn.ti .eye.off svg{stroke:#cbd5e1}
+.tn.ti.hid{opacity:.5}
+.acc{border-top:1px solid var(--line)}
+.acc .ah{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;font-weight:600;cursor:pointer;user-select:none}
+.acc .ah svg{width:14px;height:14px;stroke:var(--accent);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.acc .ah .ar{margin-left:auto;stroke:var(--muted);transition:transform .25s var(--ease)}
+.acc.open .ah .ar{transform:rotate(90deg)}
+.acc .ab{display:none;padding:4px 12px 10px;max-height:200px;overflow:auto}
+.acc.open .ab{display:block}
+.sumrow{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.sumrow:last-child{border-bottom:0}
+.sumrow b{font-variant-numeric:tabular-nums}
+.sumrow .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
 
 /* canvas area */
 .stage{position:relative;overflow:auto;background:
@@ -166,7 +209,7 @@ td input{width:84px;padding:6px 8px}
 .existing button{text-align:left;justify-content:flex-start}
 .scalein{display:flex;align-items:center;gap:8px;font-weight:600}
 .scalein input{width:110px}
-@media print{header,aside,.hud,.hint{display:none!important}main{grid-template-columns:1fr}}
+@media print{header,aside,.ribbon,.hud,.hint{display:none!important}main{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -176,30 +219,63 @@ td input{width:84px;padding:6px 8px}
     <div class="tile"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-6h6v6"/></svg></div>
     <div>PlanBill<small>Takeoff · Weekly Progress · Billing</small></div>
   </div>
-  <div class="spacer"></div>
-  <select id="planSel" style="min-width:220px"><option value="">— choose a plan —</option></select>
-  <button class="btn" id="newPlanBtn"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v3h16v-3"/></svg>New plan</button>
+  <select id="planSel" style="min-width:260px;margin-left:10px"><option value="">— choose a plan —</option></select>
   <input type="file" id="pdfFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.dxf,.dwg,application/pdf,image/*" hidden>
+  <div class="spacer"></div>
   <span id="scalePill" class="pill warn">Not calibrated</span>
   <button class="btn primary" id="installBtn" style="display:none" title="Install PlanBill as an app"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>Install app</button>
   <button class="btn" id="connBtn" title="Connect to your Apps Script backend"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg><span id="connPill" class="pill warn">Demo</span></button>
-  <button class="btn" id="dbBtn" title="Open the Google Sheet"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Sheet</button>
 </header>
 
+<!-- RIBBON -->
+<nav class="ribbon">
+  <div class="rg"><div class="rg-items">
+    <button class="tool sm" id="newPlanBtn" title="Upload a new plan"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/><path d="M12 18v-6m-3 3h6"/></svg></div><span>New</span></button>
+    <button class="tool sm" id="openPlanBtn" title="Open a saved plan"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><span>Open</span></button>
+    <button class="tool sm" id="printBtn" title="Print the billing sheet"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M6 14h12v7H6z"/></svg></div><span>Print</span></button>
+    <button class="tool sm" id="dbBtn" title="Open the Google Sheet database"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></div><span>Sheet</span></button>
+  </div><div class="rg-label">Job</div></div>
+
+  <div class="rg"><div class="rg-items">
+    <button class="tool sm" id="prevPg" title="Previous page"><div class="ic"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><span>Back</span></button>
+    <button class="tool sm" id="nextPg" title="Next page"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div><span>Fwd</span></button>
+  </div><div class="rg-label">Navigate</div></div>
+
+  <div class="rg"><div class="rg-items">
+    <button class="tool sm" id="zoomIn" title="Zoom in"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M11 8v6M8 11h6"/></svg></div><span>Zoom in</span></button>
+    <button class="tool sm" id="zoomOut" title="Zoom out"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M8 11h6"/></svg></div><span>Zoom out</span></button>
+    <button class="tool sm" id="fitBtn" title="Fit whole page"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></div><span>Fit page</span></button>
+    <button class="tool sm active" data-tool="select" title="Select / pan"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg></div><span>Select</span></button>
+  </div><div class="rg-label">Zoom / Pan</div></div>
+
+  <div class="rg"><div class="rg-items">
+    <button class="tool" data-tool="calibrate" style="--tc:var(--calib)" title="Set scale: click 2 points of a known dimension"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17L17 3"/><path d="M14 3h3v3M3 14v3h3"/><path d="M7 13l1 1M10 10l1 1M13 7l1 1"/></svg></div><span>Scale</span></button>
+    <button class="tool" data-tool="dimension" style="--tc:#475569" title="Quick measure: click 2 points (not saved)"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h18M3 8v8M21 8v8M8 10v4M12 9v6M16 10v4"/></svg></div><span>Dimension</span></button>
+  </div><div class="rg-label">Measure</div></div>
+
+  <div class="rg"><div class="rg-items">
+    <button class="tool" data-tool="area" style="--tc:var(--area)" title="Area"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 5h10l4 6-3 8H5z"/></svg></div><span>Area</span></button>
+    <button class="tool" data-tool="linear" style="--tc:var(--linear)" title="Linear"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 18L10 8l4 6 6-10"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg></div><span>Linear</span></button>
+    <button class="tool" data-tool="volume" style="--tc:var(--volume)" title="Volume = area × depth"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div><span>Volume</span></button>
+    <button class="tool" data-tool="count" style="--tc:var(--count)" title="Count pieces"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></div><span>Count</span></button>
+  </div><div class="rg-label">Takeoff</div></div>
+
+  <div class="rg"><div class="rg-items">
+    <button class="tool" id="rbProgress" style="--tc:var(--accent)" title="Record this week's site progress"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-6 4 3 4-7"/></svg></div><span>Progress</span></button>
+    <button class="tool" id="rbBilling" style="--tc:var(--accent)" title="Billing summary"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><span>Billing</span></button>
+    <button class="tool sm" id="rbCsv" title="Export billing CSV"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg></div><span>Export</span></button>
+  </div><div class="rg-label">Record</div></div>
+</nav>
+
 <main>
-  <!-- TOOLS -->
-  <aside class="tools">
-    <button class="tool active" data-tool="select" title="Select / pan"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg><span>SELECT</span></button>
-    <button class="tool" data-tool="calibrate" style="--tc:var(--calib)" title="Calibrate: click 2 points on a known dimension"><svg viewBox="0 0 24 24"><path d="M3 17L17 3"/><path d="M14 3h3v3M3 14v3h3"/><path d="M7 13l1 1M10 10l1 1M13 7l1 1"/></svg><span>SCALE</span></button>
-    <div class="tool sep"></div>
-    <button class="tool" data-tool="linear" style="--tc:var(--linear)" title="Linear (m)"><svg viewBox="0 0 24 24"><path d="M4 18L10 8l4 6 6-10"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg><span>LINEAR</span></button>
-    <button class="tool" data-tool="area" style="--tc:var(--area)" title="Area (m²)"><svg viewBox="0 0 24 24"><path d="M5 5h10l4 6-3 8H5z"/></svg><span>AREA</span></button>
-    <button class="tool" data-tool="volume" style="--tc:var(--volume)" title="Volume (m³) = area × depth"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>VOLUME</span></button>
-    <button class="tool" data-tool="count" style="--tc:var(--count)" title="Count (pcs)"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span>COUNT</span></button>
-    <div class="tool sep"></div>
-    <button class="tool" id="zoomIn" title="Zoom in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M11 8v6M8 11h6"/></svg><span>ZOOM +</span></button>
-    <button class="tool" id="zoomOut" title="Zoom out"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M8 11h6"/></svg><span>ZOOM −</span></button>
-    <button class="tool" id="fitBtn" title="Fit whole page to screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg><span>FIT</span></button>
+  <!-- LEFT: pages & items -->
+  <aside class="left">
+    <div class="ph"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Pages &amp; Items<span class="cnt" id="treeCnt">0 items</span></div>
+    <div class="tree" id="tree"></div>
+    <div class="acc open" id="accSum">
+      <div class="ah"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-6 4 3 4-7"/></svg>Takeoff Summary<svg class="ar" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+      <div class="ab" id="sumBody"></div>
+    </div>
   </aside>
 
   <!-- STAGE -->
@@ -407,7 +483,7 @@ const localApi = {
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const S = {
   pdfDoc: null, img: null, numPages: 1, page: 1, zoom: 1.2, plan: null, items: [], progress: [],
-  tool: 'select', pts: [], mouse: null, hl: null, pending: null, units: 'm', draft: null
+  tool: 'select', pts: [], mouse: null, hl: null, pending: null, units: 'm', draft: null, dim: null, hidden: new Set(JSON.parse(localStorage.getItem('planbill_hidden') || '[]'))
 };
 const COLORS = { linear: '#2563eb', area: '#16a34a', volume: '#9333ea', count: '#ea580c', calibrate: '#dc2626' };
 const UNIT_SETS = { m: { linear: 'm', area: 'm²', volume: 'm³', count: 'pcs', f: 1 }, ft: { linear: 'ft', area: 'ft²', volume: 'ft³', count: 'pcs', f: 3.28084 } };
@@ -477,6 +553,12 @@ async function fitToScreen() {
   await renderPage(); stage.scrollLeft = 0; stage.scrollTop = 0;
 }
 $('#fitBtn').onclick = fitToScreen;
+$('#openPlanBtn').onclick = () => showWelcome(1);
+$('#printBtn').onclick = () => { document.querySelector('.tab[data-tab=billing]').click(); setTimeout(() => window.print(), 150); };
+$('#rbProgress').onclick = () => document.querySelector('.tab[data-tab=progress]').click();
+$('#rbBilling').onclick = () => document.querySelector('.tab[data-tab=billing]').click();
+$('#rbCsv').onclick = () => $('#csvBtn').click();
+document.querySelectorAll('.acc .ah').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
 stage.addEventListener('wheel', e => {
   if (!S.pdfDoc && !S.img) return;
   e.preventDefault();
@@ -508,15 +590,25 @@ const DASH = { solid: [], dashed: [10, 6], dotted: [2, 6] };
 const PALETTE = ['#2563eb', '#16a34a', '#9333ea', '#ea580c', '#dc2626', '#0891b2', '#ca8a04', '#db2777', '#0f766e', '#475569'];
 function draw() {
   octx.clearRect(0, 0, ov.width, ov.height);
-  S.items.filter(i => i.page === S.page).forEach(it => {
+  S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => {
     const active = it.itemId === S.hl || it.itemId === S.draft?.itemId;
     it.parts.forEach((pts, i) => drawShape(it.type, pts, it.color, active, i === it.parts.length - 1 ? it.name : null, false, it.style, it.type === 'count' ? it.parts.slice(0, i).reduce((n, p) => n + p.length, 0) : 0));
   });
+  if (S.dim) drawDim(S.dim);
   if (S.pts.length) {
     const live = S.mouse ? [...S.pts, S.mouse] : S.pts;
     const d = S.draft || {};
-    drawShape(S.tool, live, d.color || COLORS[S.tool], true, null, true, d.style || 'solid', 0);
+    if (S.tool === 'dimension') drawDim(live); else drawShape(S.tool, live, d.color || COLORS[S.tool], true, null, true, d.style || 'solid', 0);
   }
+}
+function drawDim(pts) {
+  if (pts.length < 2) { drawShape('linear', pts, '#475569', true, null, true, 'solid', 0); return; }
+  const z = S.zoom, [a, b] = pts; octx.save(); octx.strokeStyle = '#475569'; octx.lineWidth = 1.5; octx.setLineDash([]);
+  octx.beginPath(); octx.moveTo(a.x * z, a.y * z); octx.lineTo(b.x * z, b.y * z); octx.stroke();
+  const ang = Math.atan2(b.y - a.y, b.x - a.x), t = 7; [a, b].forEach(p => { octx.beginPath(); octx.moveTo(p.x * z - Math.sin(ang) * t, p.y * z + Math.cos(ang) * t); octx.lineTo(p.x * z + Math.sin(ang) * t, p.y * z - Math.cos(ang) * t); octx.stroke(); });
+  const label = Number(S.plan?.pxPerM) ? fmt(measure('linear', pts), 3) + ' ' + UNITS.linear : fmt(polyLen(pts), 0) + ' px';
+  octx.font = '600 11px Inter'; const w = octx.measureText(label).width + 12; const cx = (a.x + b.x) / 2 * z, cy = (a.y + b.y) / 2 * z;
+  octx.fillStyle = '#475569'; roundRect(cx - w / 2, cy - 20, w, 18, 6); octx.fillStyle = '#fff'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(label, cx, cy - 11); octx.restore();
 }
 function drawShape(type, pts, color, hl, label, sketching, style, countOffset) {
   const z = S.zoom; if (!pts || !pts.length) return;
@@ -537,19 +629,19 @@ function drawShape(type, pts, color, hl, label, sketching, style, countOffset) {
 function roundRect(x, y, w, h, r) { octx.beginPath(); octx.moveTo(x + r, y); octx.arcTo(x + w, y, x + w, y + h, r); octx.arcTo(x + w, y + h, x, y + h, r); octx.arcTo(x, y + h, x, y, r); octx.arcTo(x, y, x + w, y, r); octx.closePath(); octx.fill(); }
 
 /* ================= TOOLS & SKETCHING ================= */
-const HINTS = { select: '', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click finishes this part · Esc cancels', area: 'Click the corners · Enter / double-click closes the shape', volume: 'Trace the footprint · depth is taken from the item', count: 'Click each piece · Enter when done' };
+const HINTS = { dimension: 'Click two points to measure · Esc clears', select: '', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click finishes this part · Esc cancels', area: 'Click the corners · Enter / double-click closes the shape', volume: 'Trace the footprint · depth is taken from the item', count: 'Click each piece · Enter when done' };
 document.querySelectorAll('.tool[data-tool]').forEach(b => b.onclick = () => {
   const t = b.dataset.tool;
-  if (t === 'select' || t === 'calibrate') { closeDraft(); setTool(t); return; }
+  if (t === 'select' || t === 'calibrate' || t === 'dimension') { closeDraft(); setTool(t); return; }
   if (!S.pdfDoc && !S.img) return toast('Open a plan first');
   openDraft(null, t); // name it first, then trace
 });
 function setTool(t) {
-  cancelSketch(); S.tool = t;
+  cancelSketch(); if (t !== 'dimension') S.dim = null; S.tool = t;
   document.querySelectorAll('.tool[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
   ov.style.cursor = t === 'select' ? 'default' : 'crosshair';
   hint(HINTS[t]);
-  if (t !== 'select' && t !== 'calibrate' && t !== 'count' && !Number(S.plan?.pxPerM)) toast('Set the SCALE first — quantities will be 0 until then.');
+  if (!['select', 'calibrate', 'count'].includes(t) && !Number(S.plan?.pxPerM)) toast('Set the SCALE first — quantities will be 0 until then.');
 }
 function cancelSketch() { S.pts = []; S.mouse = null; draw(); $('#live').textContent = '—'; }
 ov.addEventListener('mousemove', e => { if (S.tool === 'select' || !S.pts.length) return; S.mouse = toPage(e); draw(); liveReadout(); });
@@ -559,13 +651,14 @@ ov.addEventListener('click', e => {
   if (S.tool === 'select') { S.hl = hitTest(p); draw(); renderItems(); return; }
   S.pts.push(p);
   if (S.tool === 'calibrate' && S.pts.length === 2) { S.pending = { pts: S.pts.slice() }; S.pts = []; draw(); openCal(); return; }
+  if (S.tool === 'dimension' && S.pts.length === 2) { S.dim = S.pts.slice(); S.pts = []; S.mouse = null; draw(); $('#live').textContent = fmt(measure('linear', S.dim), 3) + ' ' + UNITS.linear; return; }
   draw(); liveReadout();
 });
 ov.addEventListener('dblclick', e => { e.preventDefault(); finishSketch(); });
 document.addEventListener('keydown', e => {
   if ($('#calModal').classList.contains('open') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   if (e.key === 'Enter') finishSketch();
-  if (e.key === 'Escape') { if (S.pts.length) cancelSketch(); else if (S.draft) closeDraft(); }
+  if (e.key === 'Escape') { if (S.pts.length) cancelSketch(); else if (S.dim) { S.dim = null; draw(); } else if (S.draft) closeDraft(); }
   if (e.key === 'Backspace' && S.pts.length) { S.pts.pop(); draw(); }
 });
 function liveReadout() {
@@ -573,6 +666,7 @@ function liveReadout() {
   const t = S.tool; let v;
   if (t === 'count') v = S.pts.length + ' pcs';
   else if (t === 'calibrate') v = fmt(polyLen(live), 0) + ' px';
+  else if (t === 'dimension') v = Number(S.plan?.pxPerM) ? fmt(measure('linear', live), 3) + ' ' + UNITS.linear : fmt(polyLen(live), 0) + ' px';
   else if (t === 'linear') v = fmt(measure('linear', live)) + ' ' + UNITS.linear;
   else v = fmt(measure('area', live)) + ' ' + UNITS.area + (t === 'volume' ? ' footprint' : '');
   $('#live').textContent = v;
@@ -588,7 +682,7 @@ async function finishSketch() {
 }
 function hitTest(p) {
   const tol = 8 / S.zoom; let best = null;
-  S.items.filter(i => i.page === S.page).forEach(it => it.parts.forEach(g => {
+  S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => it.parts.forEach(g => {
     if (it.type === 'count') { if (g.some(q => dist(q, p) < tol * 1.5)) best = it.itemId; return; }
     if ((it.type === 'area' || it.type === 'volume') && pointInPoly(p, g)) { best = it.itemId; return; }
     for (let i = 1; i < g.length; i++) if (segDist(p, g[i - 1], g[i]) < tol) { best = it.itemId; return; }
@@ -631,7 +725,7 @@ function openDraft(existing, type) {
   document.querySelector('.tab[data-tab=items]').click();
   $('#draftCard').style.display = 'block'; $('#traceCard').style.display = 'none';
   syncDraftUI(); renderItems(); draw();
-  setTimeout(() => $('#dName').focus(), 50);
+  $('#dName').focus();
 }
 function syncDraftUI() {
   const d = S.draft; if (!d) return;
@@ -682,7 +776,7 @@ async function commitPart(part) {
   it.parts = [...it.parts, part]; it.qty = Number(measureParts(it).toFixed(3));
   draw(); $('#live').textContent = '—';
   const norm = await persistItem(it); d.itemId = norm.itemId; S.hl = norm.itemId;
-  updateTraceCard(); renderItems(); draw();
+  updateTraceCard(); renderItems(); renderTree(); draw();
 }
 $('#tUndo').onclick = async () => { const it = S.items.find(i => i.itemId === S.draft?.itemId); if (!it || !it.parts.length) return; it.parts = it.parts.slice(0, -1); it.qty = Number(measureParts(it).toFixed(3)); await persistItem(it); updateTraceCard(); renderItems(); draw(); };
 $('#tDone').onclick = () => { const it = S.items.find(i => i.itemId === S.draft?.itemId); if (it) toast(it.name + ': ' + fmt(it.qty, it.type === 'count' ? 0 : 2) + ' ' + it.unit); if (!it) toast('Nothing traced'); closeDraft(); };
@@ -735,7 +829,7 @@ $('#wOpen').onclick = async () => {
   try {
     const plan = await api('savePlan', { name: W.file.name, base64: W.b64, mimeType: W.file.type, units: W.units });
     await refreshPlans(); $('#planSel').value = plan.planId;
-    S.draft = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
+    S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
     S.plan = S.plansCache.find(p => p.planId === plan.planId) || plan; S.units = W.units; S.page = 1; S.hl = null; cancelSketch();
     await loadDoc(W.b64, W.file.name);
     S.items = []; S.progress = [];
@@ -762,7 +856,7 @@ function renderExisting() {
 }
 $('#planSel').onchange = e => e.target.value && openPlan(e.target.value);
 async function openPlan(planId, b64) {
-  S.draft = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
+  S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
   S.plan = S.plansCache.find(p => p.planId === planId); S.units = (S.plan.units === 'ft') ? 'ft' : 'm'; S.page = Number(S.plan.page) || 1; S.hl = null; cancelSketch();
   hideWelcome(); $('#stageInner').style.opacity = .3;
   if (!b64) b64 = (await api('getPlanFile', S.plan.fileId)).base64;
@@ -779,7 +873,36 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => { document.quer
 const doneBefore = (id, wk) => S.progress.filter(p => p.itemId === id && (!wk || p.weekEnding < wk)).reduce((s, p) => s + Number(p.qtyDone || 0), 0);
 const doneOn = (id, wk) => S.progress.filter(p => p.itemId === id && p.weekEnding === wk).reduce((s, p) => s + Number(p.qtyDone || 0), 0);
 const doneAll = id => doneBefore(id, null);
-function renderAll() { draw(); renderItems(); renderProgress(); renderBilling(); }
+function renderAll() { draw(); renderItems(); renderTree(); renderProgress(); renderBilling(); }
+const TYPE_LABEL = { linear: 'Linear', area: 'Area', volume: 'Volume', count: 'Count' };
+function renderTree() {
+  const tree = $('#tree'); const items = S.items; $('#treeCnt').textContent = items.length + (items.length === 1 ? ' item' : ' items');
+  if (!S.plan) { tree.innerHTML = '<div class="muted" style="padding:14px 8px;font-size:12.5px">Open a plan to see its pages and items.</div>'; $('#sumBody').innerHTML = ''; return; }
+  const pages = Array.from({ length: S.numPages || 1 }, (_, i) => i + 1);
+  S.openPages = S.openPages || new Set(pages);
+  let h = `<div class="tn open"><svg class="ar" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><svg class="fo" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><b>${esc(S.plan.name)}</b></div>`;
+  pages.forEach(pg => {
+    const its = items.filter(i => i.page === pg); const open = S.openPages.has(pg);
+    h += `<div class="tn ${open ? 'open' : ''} ${pg === S.page ? 'sel' : ''}" data-page="${pg}" style="padding-left:18px"><svg class="ar" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><svg class="fo" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg><b>Page ${pg}</b><span class="muted" style="margin-left:auto;font-size:11px">${its.length}</span></div>`;
+    if (open) its.forEach(it => {
+      const hid = S.hidden.has(it.itemId);
+      h += `<div class="tn ti ${it.itemId === S.hl ? 'sel' : ''} ${hid ? 'hid' : ''}" data-item="${it.itemId}"><span class="sw" style="background:${it.color}"></span><svg class="ty" viewBox="0 0 24 24">${ICON[it.type]}</svg><span class="nm" title="${esc(it.name)}">${esc(it.name)}</span><span class="q">${fmt(it.qty, it.type === 'count' ? 0 : 1)}<small>${it.unit}</small></span><button class="eye ${hid ? 'off' : ''}" data-eye="${it.itemId}" title="${hid ? 'Show on plan' : 'Hide on plan'}"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>`;
+    });
+  });
+  tree.innerHTML = h;
+  tree.querySelectorAll('[data-page]').forEach(el => el.onclick = () => { const pg = Number(el.dataset.page); if (pg === S.page) { S.openPages.has(pg) ? S.openPages.delete(pg) : S.openPages.add(pg); renderTree(); } else { S.page = pg; cancelSketch(); renderPage(); renderTree(); } });
+  tree.querySelectorAll('[data-item]').forEach(el => el.onclick = e => {
+    const id = el.dataset.item;
+    if (e.target.closest('[data-eye]')) { S.hidden.has(id) ? S.hidden.delete(id) : S.hidden.add(id); localStorage.setItem('planbill_hidden', JSON.stringify([...S.hidden])); draw(); renderTree(); return; }
+    const it = S.items.find(i => i.itemId === id); S.hl = id; if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw(); renderItems(); renderTree();
+  });
+  tree.querySelectorAll('[data-item]').forEach(el => el.ondblclick = () => openDraft(S.items.find(i => i.itemId === el.dataset.item)));
+  // summary by type + money
+  const byType = {}; items.forEach(i => { byType[i.type] = byType[i.type] || { q: 0, n: 0 }; byType[i.type].q += i.qty; byType[i.type].n++; });
+  const total = items.reduce((s, i) => s + i.qty * i.unitPrice, 0), done = items.reduce((s, i) => s + Math.min(doneAll(i.itemId), i.qty) * i.unitPrice, 0);
+  $('#sumBody').innerHTML = Object.keys(byType).map(t => `<div class="sumrow"><span><span class="sw" style="background:${COLORS[t]}"></span>${TYPE_LABEL[t]} · ${byType[t].n}</span><b>${fmt(byType[t].q, t === 'count' ? 0 : 2)} ${UNIT_SETS[S.units][t]}</b></div>`).join('')
+    + `<div class="sumrow"><span>Contract</span><b>${peso(total)}</b></div><div class="sumrow"><span>Accomplished</span><b>${peso(done)}</b></div>`;
+}
 function renderItems() {
   const total = S.items.reduce((s, i) => s + i.qty * i.unitPrice, 0);
   $('#kItems').textContent = S.items.length; $('#kTotal').textContent = peso(total);
@@ -798,7 +921,7 @@ function renderItems() {
     if (e.target.dataset.del) return delItem(e.target.dataset.del);
     const it = S.items.find(i => i.itemId === el.dataset.id); S.hl = it.itemId;
     if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw();
-    renderItems();
+    renderItems(); renderTree();
   });
 }
 async function delItem(id) { if (!confirm('Delete this item and its progress records?')) return; await api('deleteItem', id); S.items = S.items.filter(i => i.itemId !== id); S.progress = S.progress.filter(p => p.itemId !== id); S.hl = null; renderAll(); toast('Deleted'); }
@@ -859,7 +982,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
   const d = new Date(); d.setDate(d.getDate() + (6 - d.getDay())); $('#weekEnd').value = d.toISOString().slice(0, 10);
   $('#connBtn').onclick = connectApi;
   if (HAS_GAS || DEFAULT_API_URL) $('#connBtn').style.display = 'none';
-  updateConnPill();
+  updateConnPill(); renderTree();
   await refreshPlans(); showWelcome(1);
   if (!HAS_GAS && !API_URL) toast('Demo mode — press Connect and paste your Apps Script URL to save for real');
 })();

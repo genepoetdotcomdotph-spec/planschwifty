@@ -17,7 +17,7 @@
 :root{
   --accent:#0f766e; --accent-2:#14b8a6; --accent-soft:#e6f4f2;
   --ink:#0f172a; --muted:#526071; --line:#e2e8f0; --bg:#f6f8fa; --card:#ffffff;
-  --linear:#2563eb; --area:#16a34a; --volume:#9333ea; --count:#ea580c; --calib:#dc2626;
+  --done:#16a34a; --done-soft:#ecfdf3; --linear:#2563eb; --area:#16a34a; --volume:#9333ea; --count:#ea580c; --calib:#dc2626;
   --r:14px; --shadow:0 4px 16px rgba(15,23,42,.08), 0 1px 3px rgba(15,23,42,.06);
   --ease:cubic-bezier(.22,1,.36,1);
 }
@@ -114,13 +114,49 @@ main{display:grid;grid-template-columns:300px 1fr 380px;min-height:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 
 /* right panel */
-.panel{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.tabs{display:flex;padding:10px 12px 0;gap:4px;border-bottom:1px solid var(--line)}
-.tab{flex:1;text-align:center;padding:10px 6px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:color .2s,border .3s;display:flex;justify-content:center;align-items:center;gap:6px}
-.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
-.tab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.tabbody{flex:1;overflow:auto;padding:14px;display:none;flex-direction:column;gap:12px}
-.tabbody.active{display:flex;animation:fade .35s var(--ease)}
+.panel{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;position:relative}
+.modes{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.mode{flex:1;font:inherit;font-size:13px;font-weight:600;padding:9px 8px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .25s var(--ease)}
+.mode svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mode.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mode.sel.prog{background:var(--done);border-color:var(--done)}
+.weekbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--done-soft)}
+.weekbar label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.panelbody{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.strip{border-top:1px solid var(--line);padding:10px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#fff}
+.strip .k{padding:7px 9px;min-width:0;overflow:hidden;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.strip .k .l{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.strip .k .v{font-size:13.5px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.strip .k.hi{background:var(--accent);border-color:var(--accent);color:#fff}.strip .k.hi .l{color:rgba(255,255,255,.8)}
+.strip .k.btnk{display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;font-weight:600;font-size:12.5px;gap:6px;transition:all .25s var(--ease)}
+.strip .k.btnk:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.strip .k.btnk svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.report{position:absolute;inset:0;background:var(--card);display:none;flex-direction:column;z-index:4}
+.report.open{display:flex;animation:fade .3s var(--ease)}
+.report .rh{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
+.report .rb{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+/* progress rows */
+.pitem{padding:10px 12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:box-shadow .3s,transform .3s var(--ease)}
+.pitem.sel{border-color:var(--done);box-shadow:0 0 0 3px var(--done-soft)}
+.pitem .top{display:flex;align-items:center;gap:10px}
+.pitem .sw{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;box-shadow:var(--shadow)}
+.pitem .sw svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pitem .n{font-weight:600;font-size:13.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitem .st{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.pbar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;display:flex}
+.pbar i{display:block;height:100%;transition:width .6s var(--ease)}
+.pbar .prev{background:#15803d}.pbar .cur{background:var(--done)}
+.pitem .ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pitem .ctl input{width:84px;padding:6px 8px;font-variant-numeric:tabular-nums}
+.pitem .ctl .u{font-size:12px;color:var(--muted);margin-right:auto}
+.tick{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;transition:all .25s var(--ease)}
+.tick .bx{width:16px;height:16px;border-radius:5px;border:2px solid #94a3b8;display:grid;place-items:center;transition:all .2s}
+.tick .bx svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.tick.on{background:var(--done);border-color:var(--done);color:#fff}
+.tick.on .bx{background:#fff;border-color:#fff}.tick.on .bx svg{stroke:var(--done);opacity:1}
+.tick.dirty{border-color:var(--done);color:var(--done)}
+.ptrace{background:var(--done);color:#fff;border-color:var(--done)}
+.ptrace.on{background:var(--ink);border-color:var(--ink)}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kpi{padding:12px 14px}
@@ -156,7 +192,7 @@ td input{width:84px;padding:6px 8px}
 .field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
 .field label{font-size:12px;font-weight:600;color:var(--muted)}
 .field input,.field select{width:100%}
-.toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:var(--shadow);transform:translateY(20px);opacity:0;transition:all .4s var(--ease);z-index:60}
+.toast{position:fixed;right:398px;bottom:18px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:var(--shadow);transform:translateY(20px);opacity:0;transition:all .4s var(--ease);z-index:60}
 .toast.show{transform:none;opacity:1}
 .spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -209,7 +245,7 @@ td input{width:84px;padding:6px 8px}
 .existing button{text-align:left;justify-content:flex-start}
 .scalein{display:flex;align-items:center;gap:8px;font-weight:600}
 .scalein input{width:110px}
-@media print{header,aside,.ribbon,.hud,.hint{display:none!important}main{grid-template-columns:1fr}}
+@media print{header,.ribbon,.hud,.hint,aside.left,.stage,.modes,.weekbar,.panelbody,.strip{display:none!important}main{grid-template-columns:1fr}.panel{border:0}.report{position:static;display:flex!important}.report .rh .btn,.report .rh select{display:none}}
 </style>
 </head>
 <body>
@@ -306,17 +342,22 @@ td input{width:84px;padding:6px 8px}
 
   <!-- PANEL -->
   <aside class="panel">
-    <div class="tabs">
-      <div class="tab active" data-tab="items"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Takeoff</div>
-      <div class="tab" data-tab="progress"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-6 4 3 4-7"/></svg>Progress</div>
-      <div class="tab" data-tab="billing"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Billing</div>
+    <div class="modes">
+      <button class="mode sel" data-mode="takeoff"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Takeoff</button>
+      <button class="mode prog" data-mode="progress"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Progress</button>
+      <button class="btn" id="reportBtn" title="Billing report" style="padding:9px 11px"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
     </div>
-
-    <div class="tabbody active" id="tab-items">
-      <div class="kpis">
+    <div class="weekbar" id="weekBar" style="display:none">
+      <label>Week</label><input type="date" id="weekEnd" style="padding:7px 8px">
+      <div class="spacer"></div>
+      <button class="btn primary" id="saveProg" style="background:var(--done);border-color:var(--done);white-space:nowrap"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save week</button>
+    </div>
+    <div class="panelbody" id="panelBody">
+      <div class="kpis" id="takeKpis">
         <div class="card kpi"><div class="l">Items traced</div><div class="v" id="kItems">0</div></div>
         <div class="card kpi accent"><div class="l">Contract amount</div><div class="v" id="kTotal">₱0</div></div>
       </div>
+      <div class="card" id="progHint" style="display:none;padding:10px 12px;font-size:12.5px;background:var(--done-soft);border-color:#bbf7d0">Pick the week, then <b>click a part on the plan</b> to mark it done, or press <b>Trace done</b> to trace only the finished portion. Tick <b>Confirm</b> per item, then <b>Save week</b>.</div>
       <div class="card draft" id="draftCard" style="display:none">
         <div class="dh"><div class="sw" id="dSw"><svg viewBox="0 0 24 24" id="dIcon"></svg></div><div><b id="dTitle">New linear item</b><small id="dSub">Name it first, then trace it on the plan</small></div></div>
         <div class="field"><label>Item name</label><input type="text" id="dName" placeholder="e.g. 50mm PVC sanitary line"></div>
@@ -342,37 +383,25 @@ td input{width:84px;padding:6px 8px}
       </div>
       <div id="itemList" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
-
-    <div class="tabbody" id="tab-progress">
-      <div class="card" style="padding:12px 14px">
-        <div class="row" style="justify-content:space-between">
-          <div><div class="muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Week ending</div>
-          <input type="date" id="weekEnd" style="margin-top:4px"></div>
-          <button class="btn primary" id="saveProg"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save week</button>
-        </div>
-        <div class="muted" style="font-size:12px;margin-top:8px">After the site inspection, enter the quantity <b>done this week</b> per item. Earlier weeks stay recorded.</div>
-      </div>
-      <div class="card" style="padding:4px 8px;overflow:auto">
-        <table id="progTable"><thead><tr><th>Item</th><th class="num">Total</th><th class="num">Before</th><th class="num">This week</th><th class="num">%</th></tr></thead><tbody></tbody></table>
-      </div>
+    <div class="strip">
+      <div class="k"><div class="l">Contract</div><div class="v" id="sContract">₱0</div></div>
+      <div class="k hi"><div class="l">This week</div><div class="v" id="sWeek">₱0</div></div>
+      <div class="k"><div class="l">To date</div><div class="v" id="sToDate">₱0</div><div class="bar" style="margin-top:4px;height:4px"><i id="sBar"></i></div></div>
     </div>
 
-    <div class="tabbody" id="tab-billing">
-      <div class="kpis">
-        <div class="card kpi"><div class="l">Contract</div><div class="v" id="bContract">₱0</div></div>
-        <div class="card kpi accent"><div class="l">This week's bill</div><div class="v" id="bWeek">₱0</div></div>
-        <div class="card kpi"><div class="l">Billed to date</div><div class="v" id="bToDate">₱0</div></div>
-        <div class="card kpi"><div class="l">Overall progress</div><div class="v" id="bPct">0%</div><div class="bar"><i id="bBar"></i></div></div>
-      </div>
-      <div class="row" style="justify-content:space-between">
-        <select id="billWeek"></select>
-        <div class="row">
-          <button class="btn" id="csvBtn"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>CSV</button>
-          <button class="btn" onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M6 14h12v7H6z"/></svg>Print</button>
+    <!-- BILLING REPORT (overlay) -->
+    <div class="report" id="report">
+      <div class="rh"><b style="font-size:14px">Billing report</b><select id="billWeek" style="margin-left:auto"></select><button class="btn" id="csvBtn" title="Export CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>CSV</button><button class="btn" onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M6 14h12v7H6z"/></svg>Print</button><button class="btn" id="reportClose">✕</button></div>
+      <div class="rb">
+        <div class="kpis">
+          <div class="card kpi"><div class="l">Contract</div><div class="v" id="bContract">₱0</div></div>
+          <div class="card kpi accent"><div class="l">This week's bill</div><div class="v" id="bWeek">₱0</div></div>
+          <div class="card kpi"><div class="l">Billed to date</div><div class="v" id="bToDate">₱0</div></div>
+          <div class="card kpi"><div class="l">Overall progress</div><div class="v" id="bPct">0%</div><div class="bar"><i id="bBar"></i></div></div>
         </div>
-      </div>
-      <div class="card" style="padding:4px 8px;overflow:auto">
-        <table id="billTable"><thead><tr><th>BOM / Item</th><th class="num">Qty</th><th class="num">Unit ₱</th><th class="num">This week</th><th class="num">To date</th></tr></thead><tbody></tbody></table>
+        <div class="card" style="padding:4px 8px;overflow:auto">
+          <table id="billTable"><thead><tr><th>BOM / Item</th><th class="num">Qty</th><th class="num">Unit ₱</th><th class="num">This week</th><th class="num">To date</th></tr></thead><tbody></tbody></table>
+        </div>
       </div>
     </div>
   </aside>
@@ -602,9 +631,6 @@ async function fitToScreen() {
 }
 $('#fitBtn').onclick = fitToScreen;
 $('#openPlanBtn').onclick = () => showWelcome(1);
-$('#printBtn').onclick = () => { document.querySelector('.tab[data-tab=billing]').click(); setTimeout(() => window.print(), 150); };
-$('#rbProgress').onclick = () => document.querySelector('.tab[data-tab=progress]').click();
-$('#rbBilling').onclick = () => document.querySelector('.tab[data-tab=billing]').click();
 $('#rbCsv').onclick = () => $('#csvBtn').click();
 document.querySelectorAll('.acc .ah').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
 /* ---- pan: middle-button drag anywhere, or left-drag in Select mode ---- */
@@ -660,12 +686,28 @@ function draw() {
     const active = it.itemId === S.hl || it.itemId === S.draft?.itemId;
     it.parts.forEach((pts, i) => drawShape(it.type, pts, it.color, active, i === it.parts.length - 1 ? it.name : null, false, it.style, it.type === 'count' ? it.parts.slice(0, i).reduce((n, p) => n + p.length, 0) : 0));
   });
+  if (S.mode === 'progress') drawProgress();
   if (S.dim) drawDim(S.dim);
   if (S.pts.length) {
     const live = S.mouse ? [...S.pts, S.mouse] : S.pts;
     const d = S.draft || {};
-    if (S.tool === 'dimension') drawDim(live); else drawShape(S.tool, live, d.color || COLORS[S.tool], true, null, true, d.style || 'solid', 0);
+    if (S.tool === 'dimension') drawDim(live); else if (!S.progTrace) drawShape(S.tool, live, d.color || COLORS[S.tool], true, null, true, d.style || 'solid', 0);
   }
+}
+function drawProgress() {
+  const wk = S.week.date; const z = renderedZoom;
+  S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => {
+    const prev = prevDoneParts(it.itemId, wk); const e = S.week.entries[it.itemId];
+    const prevTraced = S.progress.filter(p => p.itemId === it.itemId && p.weekEnding < wk).flatMap(p => p.geometry?.traced || []);
+    const paint = (pts, col, dash) => { octx.save(); octx.lineWidth = 7; octx.strokeStyle = col; octx.fillStyle = col.replace(')', ',.28)').replace('rgb', 'rgba'); octx.lineCap = 'round'; octx.lineJoin = 'round'; octx.setLineDash(dash || []);
+      if (it.type === 'count') { pts.forEach(p => { octx.beginPath(); octx.arc(p.x * z, p.y * z, 12, 0, Math.PI * 2); octx.fillStyle = col; octx.fill(); octx.strokeStyle = '#fff'; octx.lineWidth = 2.5; octx.beginPath(); octx.moveTo(p.x * z - 5, p.y * z); octx.lineTo(p.x * z - 1, p.y * z + 4); octx.lineTo(p.x * z + 6, p.y * z - 4); octx.stroke(); }); }
+      else { octx.beginPath(); pts.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); if (it.type !== 'linear' && pts.length > 2) { octx.closePath(); octx.fill(); } octx.stroke(); }
+      octx.restore(); };
+    it.parts.forEach((pts, idx) => { if (prev.has(idx)) paint(pts, 'rgb(21,128,61)'); else if (e && e.doneParts.has(idx)) paint(pts, 'rgb(22,163,74)'); });
+    prevTraced.forEach(pts => paint(pts, 'rgb(21,128,61)'));
+    if (e) e.traced.forEach(pts => paint(pts, 'rgb(22,163,74)', [10, 6]));
+  });
+  if (S.progTrace && S.pts.length) { const live = S.mouse ? [...S.pts, S.mouse] : S.pts; drawShape(S.tool, live, '#16a34a', true, null, true, 'solid', 0); }
 }
 function drawDim(pts) {
   if (pts.length < 2) { drawShape('linear', pts, '#475569', true, null, true, 'solid', 0); return; }
@@ -700,6 +742,7 @@ document.querySelectorAll('.tool[data-tool]').forEach(b => b.onclick = () => {
   const t = b.dataset.tool;
   if (t === 'select' || t === 'calibrate' || t === 'dimension') { closeDraft(); setTool(t); return; }
   if (!S.pdfDoc && !S.img) return toast('Open a plan first');
+  if (S.mode === 'progress') setMode('takeoff');
   openDraft(null, t); // name it first, then trace
 });
 function setTool(t) {
@@ -715,7 +758,10 @@ ov.addEventListener('click', e => {
   if (S.suppressClick) { S.suppressClick = false; return; } // it was a drag-pan, not a click
   if (!S.pdfDoc && !S.img) return;
   const p = toPage(e);
-  if (S.tool === 'select') { S.hl = hitTest(p); draw(); renderItems(); return; }
+  if (S.tool === 'select') {
+    if (S.mode === 'progress') { const h = hitTestPart(p); if (h) markPart(h.itemId, h.idx); else { S.progSel = null; renderItems(); draw(); } return; }
+    S.hl = hitTest(p); draw(); renderItems(); renderTree(); return;
+  }
   S.pts.push(p);
   if (S.tool === 'calibrate' && S.pts.length === 2) { S.pending = { pts: S.pts.slice() }; S.pts = []; draw(); openCal(); return; }
   if (S.tool === 'dimension' && S.pts.length === 2) { S.dim = S.pts.slice(); S.pts = []; S.mouse = null; draw(); $('#live').textContent = fmt(measure('linear', S.dim), 3) + ' ' + UNITS.linear; return; }
@@ -725,7 +771,7 @@ ov.addEventListener('dblclick', e => { e.preventDefault(); finishSketch(); });
 document.addEventListener('keydown', e => {
   if ($('#calModal').classList.contains('open') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   if (e.key === 'Enter') finishSketch();
-  if (e.key === 'Escape') { if (S.pts.length) cancelSketch(); else if (S.dim) { S.dim = null; draw(); } else if (S.draft) closeDraft(); }
+  if (e.key === 'Escape') { if (S.pts.length) cancelSketch(); else if (S.progTrace) stopProgTrace(); else if (S.dim) { S.dim = null; draw(); } else if (S.draft) closeDraft(); }
   if (e.key === 'Backspace' && S.pts.length) { S.pts.pop(); draw(); }
 });
 function liveReadout() {
@@ -740,22 +786,25 @@ function liveReadout() {
 }
 async function finishSketch() {
   const t = S.tool, n = S.pts.length;
-  if (t === 'select' || t === 'calibrate' || !n || !S.draft) return;
+  if (t === 'select' || t === 'calibrate' || t === 'dimension' || !n || (!S.draft && !S.progTrace)) return;
   if (n > 1 && dist(S.pts[n - 1], S.pts[n - 2]) < 1) S.pts.pop(); // dblclick duplicate
   if (t === 'linear' && S.pts.length < 2) return toast('Need at least 2 points');
   if ((t === 'area' || t === 'volume') && S.pts.length < 3) return toast('Need at least 3 corners');
   const part = S.pts.slice(); S.pts = []; S.mouse = null;
+  if (S.progTrace) return commitProgTrace(part);
   await commitPart(part);
 }
-function hitTest(p) {
+function hitTestPart(p) {
   const tol = 8 / S.zoom; let best = null;
-  S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => it.parts.forEach(g => {
-    if (it.type === 'count') { if (g.some(q => dist(q, p) < tol * 1.5)) best = it.itemId; return; }
-    if ((it.type === 'area' || it.type === 'volume') && pointInPoly(p, g)) { best = it.itemId; return; }
-    for (let i = 1; i < g.length; i++) if (segDist(p, g[i - 1], g[i]) < tol) { best = it.itemId; return; }
+  S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => it.parts.forEach((g, idx) => {
+    if (best) return;
+    if (it.type === 'count') { if (g.some(q => dist(q, p) < tol * 1.5)) best = { itemId: it.itemId, idx }; return; }
+    if ((it.type === 'area' || it.type === 'volume') && pointInPoly(p, g)) { best = { itemId: it.itemId, idx }; return; }
+    for (let i = 1; i < g.length; i++) if (segDist(p, g[i - 1], g[i]) < tol) { best = { itemId: it.itemId, idx }; return; }
   }));
   return best;
 }
+function hitTest(p) { const h = hitTestPart(p); return h ? h.itemId : null; }
 function pointInPoly(p, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; }
 function segDist(p, a, b) { const l2 = dist(a, b) ** 2; if (!l2) return dist(p, a); let t = ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / l2; t = Math.max(0, Math.min(1, t)); return dist(p, { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) }); }
 
@@ -789,7 +838,7 @@ function openDraft(existing, type) {
   $('#dStyleF').style.display = S.draft.type === 'count' ? 'none' : 'flex';
   $('#dDelete').style.display = existing ? 'inline-flex' : 'none';
   $('#dStart').innerHTML = existing ? '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save' : '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg>Start tracing';
-  document.querySelector('.tab[data-tab=items]').click();
+  if (S.mode !== 'takeoff') setMode('takeoff');
   $('#draftCard').style.display = 'block'; $('#traceCard').style.display = 'none';
   syncDraftUI(); renderItems(); draw();
   $('#dName').focus();
@@ -930,17 +979,93 @@ async function openPlan(planId, b64) {
   await loadDoc(b64, S.plan.name); $('#stageInner').style.opacity = 1;
   S.items = (await api('listItems', planId)).map(normalizeItem);
   S.progress = await api('listProgress', planId);
+  loadWeek($('#weekEnd').value); if (S.mode === 'progress') setMode('progress');
   updateScalePill(); renderAll(); await fitToScreen();
   if (!Number(S.plan.pxPerM)) setTool('calibrate');
 }
 $('#dbBtn').onclick = async () => { const u = await api('getDatabaseUrl'); if (u && u !== '#') window.open(u, '_blank'); else toast('Demo mode — no Sheet yet'); };
 
 /* ================= PANEL RENDERING ================= */
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => { document.querySelectorAll('.tab,.tabbody').forEach(x => x.classList.remove('active')); t.classList.add('active'); $('#tab-' + t.dataset.tab).classList.add('active'); });
-const doneBefore = (id, wk) => S.progress.filter(p => p.itemId === id && (!wk || p.weekEnding < wk)).reduce((s, p) => s + Number(p.qtyDone || 0), 0);
-const doneOn = (id, wk) => S.progress.filter(p => p.itemId === id && p.weekEnding === wk).reduce((s, p) => s + Number(p.qtyDone || 0), 0);
+/* ================= MODES: Takeoff / Progress on ONE list ================= */
+S.mode = 'takeoff'; S.week = { date: '', entries: {} }; S.progSel = null; S.progTrace = null;
+const progQ = p => Number(p.qtyDone || 0);
+const doneBefore = (id, wk) => S.progress.filter(p => p.itemId === id && (!wk || p.weekEnding < wk)).reduce((s, p) => s + progQ(p), 0);
+const doneOn = (id, wk) => S.progress.filter(p => p.itemId === id && p.weekEnding === wk).reduce((s, p) => s + progQ(p), 0);
 const doneAll = id => doneBefore(id, null);
-function renderAll() { draw(); renderItems(); renderTree(); renderProgress(); renderBilling(); }
+const prevDoneParts = (id, wk) => new Set(S.progress.filter(p => p.itemId === id && p.weekEnding < wk).flatMap(p => (p.geometry?.doneParts) || []));
+function setMode(m) {
+  S.mode = m; S.progSel = null; if (S.progTrace) stopProgTrace();
+  document.querySelectorAll('.mode').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
+  $('#weekBar').style.display = m === 'progress' ? 'flex' : 'none';
+  $('#takeKpis').style.display = m === 'takeoff' ? 'grid' : 'none';
+  $('#progHint').style.display = m === 'progress' ? 'block' : 'none';
+  document.querySelectorAll('.tool[data-tool]').forEach(b => { if (!['select', 'calibrate', 'dimension'].includes(b.dataset.tool)) b.classList.toggle('locked', m === 'progress'); });
+  if (m === 'progress') { closeDraft(); loadWeek($('#weekEnd').value); hint('Progress: click a part on the plan to mark it done this week'); } else { hint(''); }
+  renderItems(); draw();
+}
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+$('#rbProgress').onclick = () => setMode('progress');
+$('#rbBilling').onclick = () => openReport();
+$('#reportBtn').onclick = () => openReport();
+$('#reportClose').onclick = () => $('#report').classList.remove('open');
+function openReport() { renderBilling(); $('#report').classList.add('open'); }
+$('#printBtn').onclick = () => { openReport(); setTimeout(() => window.print(), 200); };
+
+/* week entries kept in memory until saved */
+function loadWeek(wk) {
+  S.week = { date: wk, entries: {} };
+  S.progress.filter(p => p.weekEnding === wk).forEach(p => { S.week.entries[p.itemId] = { doneParts: new Set(p.geometry?.doneParts || []), traced: p.geometry?.traced || [], manual: (p.geometry && (p.geometry.doneParts?.length || p.geometry.traced?.length)) ? null : progQ(p), confirmed: true, dirty: false }; });
+}
+function entryFor(id) { return S.week.entries[id] || (S.week.entries[id] = { doneParts: new Set(), traced: [], manual: null, confirmed: false, dirty: false }); }
+function weekQty(it) {
+  const e = S.week.entries[it.itemId]; if (!e) return 0;
+  const before = doneBefore(it.itemId, S.week.date), remaining = Math.max(0, it.qty - before);
+  if (e.manual != null) return Math.min(e.manual, remaining * 1.0001);
+  let q = 0; e.doneParts.forEach(i => { if (it.parts[i]) q += measure(it.type, it.parts[i], it.depth); });
+  e.traced.forEach(pts => q += measure(it.type, pts, it.depth));
+  return Math.min(q, remaining);
+}
+$('#weekEnd').onchange = () => { const dirty = Object.values(S.week.entries).some(e => e.dirty); if (dirty && !confirm('Unsaved marks for this week will be lost. Switch week?')) { $('#weekEnd').value = S.week.date; return; } loadWeek($('#weekEnd').value); S.progSel = null; renderItems(); draw(); };
+
+function markPart(itemId, idx) {
+  const it = S.items.find(i => i.itemId === itemId); if (!it) return;
+  if (prevDoneParts(itemId, S.week.date).has(idx)) return toast('That part was already done in an earlier week');
+  const e = entryFor(itemId); e.manual = null;
+  e.doneParts.has(idx) ? e.doneParts.delete(idx) : e.doneParts.add(idx);
+  e.dirty = true; e.confirmed = false; S.progSel = itemId; renderItems(); draw();
+}
+function startProgTrace(itemId) {
+  const it = S.items.find(i => i.itemId === itemId); S.progTrace = itemId; S.progSel = itemId;
+  if (it.page !== S.page) { S.page = it.page; renderPage(); }
+  S.tool = it.type; cancelSketch(); ov.style.cursor = 'crosshair';
+  hint('Trace only the DONE portion of "' + it.name + '" · Enter finishes · Esc stops');
+  renderItems();
+}
+function stopProgTrace() { S.progTrace = null; S.pts = []; S.tool = 'select'; ov.style.cursor = 'grab'; hint('Progress: click a part on the plan to mark it done this week'); renderItems(); draw(); }
+async function commitProgTrace(part) {
+  const e = entryFor(S.progTrace); e.traced.push(part); e.manual = null; e.dirty = true; e.confirmed = false;
+  renderItems(); draw(); const it = S.items.find(i => i.itemId === S.progTrace); toast('Done so far: ' + fmt(weekQty(it), it.type === 'count' ? 0 : 2) + ' ' + it.unit);
+}
+async function confirmEntry(itemId) {
+  const it = S.items.find(i => i.itemId === itemId); const e = entryFor(itemId); if (!S.week.date) return toast('Pick the week-ending date first');
+  const q = Number(weekQty(it).toFixed(3));
+  const payload = { itemId, weekEnding: S.week.date, qtyDone: q, geometry: { doneParts: [...e.doneParts], traced: e.traced } };
+  await api('saveProgressBatch', [payload]);
+  const k = S.progress.find(p => p.itemId === itemId && p.weekEnding === S.week.date);
+  if (k) { k.qtyDone = q; k.geometry = payload.geometry; } else S.progress.push({ progressId: uid('PRG'), ...payload });
+  e.confirmed = true; e.dirty = false; renderItems(); renderTree(); draw();
+}
+$('#saveProg').onclick = async () => {
+  if (!S.week.date) return toast('Pick the week-ending date first');
+  const ids = Object.keys(S.week.entries).filter(id => S.week.entries[id].dirty || !S.week.entries[id].confirmed);
+  if (!ids.length) return toast('Everything is already saved');
+  $('#saveProg').innerHTML = '<span class="spin"></span>';
+  for (const id of ids) await confirmEntry(id);
+  $('#saveProg').innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save week';
+  toast('Week ' + S.week.date + ' saved'); renderAll();
+};
+
+function renderAll() { draw(); renderItems(); renderTree(); renderStrip(); }
 const TYPE_LABEL = { linear: 'Linear', area: 'Area', volume: 'Volume', count: 'Count' };
 function renderTree() {
   const tree = $('#tree'); const items = S.items; $('#treeCnt').textContent = items.length + (items.length === 1 ? ' item' : ' items');
@@ -961,19 +1086,21 @@ function renderTree() {
   tree.querySelectorAll('[data-item]').forEach(el => el.onclick = e => {
     const id = el.dataset.item;
     if (e.target.closest('[data-eye]')) { S.hidden.has(id) ? S.hidden.delete(id) : S.hidden.add(id); localStorage.setItem('planbill_hidden', JSON.stringify([...S.hidden])); draw(); renderTree(); return; }
-    const it = S.items.find(i => i.itemId === id); S.hl = id; if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw(); renderItems(); renderTree();
+    const it = S.items.find(i => i.itemId === id); S.hl = id; if (S.mode === 'progress') S.progSel = id; if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw(); renderItems(); renderTree();
   });
-  tree.querySelectorAll('[data-item]').forEach(el => el.ondblclick = () => openDraft(S.items.find(i => i.itemId === el.dataset.item)));
-  // summary by type + money
+  tree.querySelectorAll('[data-item]').forEach(el => el.ondblclick = () => { if (S.mode === 'takeoff') openDraft(S.items.find(i => i.itemId === el.dataset.item)); });
   const byType = {}; items.forEach(i => { byType[i.type] = byType[i.type] || { q: 0, n: 0 }; byType[i.type].q += i.qty; byType[i.type].n++; });
   const total = items.reduce((s, i) => s + i.qty * i.unitPrice, 0), done = items.reduce((s, i) => s + Math.min(doneAll(i.itemId), i.qty) * i.unitPrice, 0);
   $('#sumBody').innerHTML = Object.keys(byType).map(t => `<div class="sumrow"><span><span class="sw" style="background:${COLORS[t]}"></span>${TYPE_LABEL[t]} · ${byType[t].n}</span><b>${fmt(byType[t].q, t === 'count' ? 0 : 2)} ${UNIT_SETS[S.units][t]}</b></div>`).join('')
     + `<div class="sumrow"><span>Contract</span><b>${peso(total)}</b></div><div class="sumrow"><span>Accomplished</span><b>${peso(done)}</b></div>`;
 }
+
 function renderItems() {
   const total = S.items.reduce((s, i) => s + i.qty * i.unitPrice, 0);
   $('#kItems').textContent = S.items.length; $('#kTotal').textContent = peso(total);
-  $('#itemList').innerHTML = S.items.map(it => {
+  const list = $('#itemList');
+  if (S.mode === 'progress') { renderProgressList(list); renderStrip(); return; }
+  list.innerHTML = S.items.map(it => {
     const pct = it.qty ? Math.min(100, doneAll(it.itemId) / it.qty * 100) : 0;
     return `<div class="card item ${it.itemId === S.hl ? 'hl' : ''}" data-id="${it.itemId}">
       <div class="sw" style="background:${it.color}"><svg viewBox="0 0 24 24">${ICON[it.type]}</svg></div>
@@ -982,41 +1109,59 @@ function renderItems() {
       <div class="q">${fmt(it.qty, it.type === 'count' ? 0 : 2)} ${it.unit}<small>${pct.toFixed(0)}% done</small>
         <div class="row" style="justify-content:flex-end;gap:4px;margin-top:4px"><button class="btn" style="padding:3px 7px;font-size:11px" data-edit="${it.itemId}">Edit</button><button class="btn danger" style="padding:3px 7px;font-size:11px" data-del="${it.itemId}">✕</button></div></div>
     </div>`;
-  }).join('') || '<div class="muted" style="text-align:center;padding:30px 10px">No items yet. Pick a tool on the left and trace the plan.</div>';
-  $('#itemList').querySelectorAll('.item').forEach(el => el.onclick = e => {
+  }).join('') || '<div class="muted" style="text-align:center;padding:30px 10px">No items yet. Pick a tool in the ribbon and trace the plan.</div>';
+  list.querySelectorAll('.item').forEach(el => el.onclick = e => {
     if (e.target.dataset.edit) return openDraft(S.items.find(i => i.itemId === e.target.dataset.edit));
     if (e.target.dataset.del) return delItem(e.target.dataset.del);
     const it = S.items.find(i => i.itemId === el.dataset.id); S.hl = it.itemId;
     if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw();
     renderItems(); renderTree();
   });
+  renderStrip();
+}
+function renderProgressList(list) {
+  const wk = S.week.date;
+  list.innerHTML = S.items.map(it => {
+    const e = S.week.entries[it.itemId]; const before = doneBefore(it.itemId, wk); const cur = e ? weekQty(it) : 0;
+    const pPrev = it.qty ? Math.min(100, before / it.qty * 100) : 0, pCur = it.qty ? Math.min(100 - pPrev, cur / it.qty * 100) : 0;
+    const remaining = Math.max(0, it.qty - before); const allDone = remaining <= 0.0005;
+    const d = it.type === 'count' ? 0 : 2; const tracing = S.progTrace === it.itemId;
+    const state = allDone ? 'Completed' : (e && e.confirmed && !e.dirty ? 'Confirmed' : (e && e.dirty ? 'Unsaved' : ''));
+    return `<div class="card pitem ${it.itemId === S.progSel ? 'sel' : ''}" data-pid="${it.itemId}">
+      <div class="top"><div class="sw" style="background:${it.color}"><svg viewBox="0 0 24 24">${ICON[it.type]}</svg></div><div class="n" title="${esc(it.name)}">${esc(it.name)}</div><div class="st">${fmt(before + cur, d)} / ${fmt(it.qty, d)} ${it.unit}</div></div>
+      <div class="pbar"><i class="prev" style="width:${pPrev}%"></i><i class="cur" style="width:${pCur}%"></i></div>
+      ${allDone ? `<div class="st" style="color:var(--done);font-weight:600">✓ Completed in earlier weeks</div>` : `<div class="ctl">
+        <input type="number" step="0.01" min="0" max="${remaining.toFixed(3)}" data-wq="${it.itemId}" value="${cur ? Number(cur.toFixed(3)) : ''}" placeholder="0"><span class="u">${it.unit} this week${e && e.manual == null && cur ? ' · from plan' : ''}</span>
+        <button class="btn ptrace ${tracing ? 'on' : ''}" data-ptrace="${it.itemId}" style="padding:6px 10px;font-size:12px">${tracing ? 'Stop' : 'Trace done'}</button>
+        <button class="tick ${e && e.confirmed && !e.dirty ? 'on' : (e && e.dirty ? 'dirty' : '')}" data-confirm="${it.itemId}" title="Confirm this item for the week"><span class="bx"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>${e && e.confirmed && !e.dirty ? 'Confirmed' : 'Confirm'}</button>
+      </div>`}
+      ${state === 'Unsaved' ? '' : ''}
+    </div>`;
+  }).join('') || '<div class="muted" style="text-align:center;padding:30px 10px">Trace items in Takeoff first.</div>';
+  list.querySelectorAll('.pitem').forEach(el => el.onclick = e => {
+    const id = el.dataset.pid;
+    if (e.target.closest('[data-ptrace]')) { S.progTrace === id ? stopProgTrace() : startProgTrace(id); return; }
+    if (e.target.closest('[data-confirm]')) { confirmEntry(id); return; }
+    if (e.target.tagName === 'INPUT') return;
+    const it = S.items.find(i => i.itemId === id); S.progSel = id; S.hl = id; if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw(); renderItems(); renderTree();
+  });
+  list.querySelectorAll('input[data-wq]').forEach(inp => {
+    inp.onchange = () => { const e = entryFor(inp.dataset.wq); const v = inp.value === '' ? null : Number(inp.value); e.manual = v; if (v == null) { e.doneParts.clear(); e.traced = []; } e.dirty = true; e.confirmed = false; renderItems(); draw(); };
+    inp.onclick = ev => ev.stopPropagation();
+  });
+}
+function renderStrip() {
+  const wk = S.mode === 'progress' ? S.week.date : ([...new Set(S.progress.map(p => p.weekEnding))].sort().pop() || '');
+  let contract = 0, week = 0, toDate = 0;
+  S.items.forEach(it => {
+    contract += it.qty * it.unitPrice;
+    const cur = S.mode === 'progress' && S.week.entries[it.itemId] ? weekQty(it) : doneOn(it.itemId, wk);
+    week += cur * it.unitPrice; toDate += (doneBefore(it.itemId, wk) + cur) * it.unitPrice;
+  });
+  $('#sContract').textContent = peso(contract); $('#sWeek').textContent = peso(week); $('#sToDate').textContent = peso(toDate);
+  $('#sBar').style.width = (contract ? toDate / contract * 100 : 0) + '%';
 }
 async function delItem(id) { if (!confirm('Delete this item and its progress records?')) return; await api('deleteItem', id); S.items = S.items.filter(i => i.itemId !== id); S.progress = S.progress.filter(p => p.itemId !== id); S.hl = null; renderAll(); toast('Deleted'); }
-
-function renderProgress() {
-  const wk = $('#weekEnd').value;
-  $('#progTable tbody').innerHTML = S.items.map(it => {
-    const before = doneBefore(it.itemId, wk), cur = doneOn(it.itemId, wk);
-    const pct = it.qty ? (before + cur) / it.qty * 100 : 0;
-    return `<tr><td><b>${esc(it.name)}</b><div class="muted">${esc(it.bomCode || '')}</div></td><td class="num">${fmt(it.qty)} ${it.unit}</td><td class="num muted">${fmt(before)}</td>
-      <td class="num"><input type="number" step="0.01" min="0" max="${(it.qty - before).toFixed(3)}" data-prog="${it.itemId}" value="${cur || ''}" placeholder="0"></td><td class="num" id="pct-${it.itemId}">${pct.toFixed(0)}%</td></tr>`;
-  }).join('') || '<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Trace items first.</td></tr>';
-  $('#progTable').querySelectorAll('input[data-prog]').forEach(inp => inp.oninput = () => { const it = S.items.find(i => i.itemId === inp.dataset.prog); const v = Number(inp.value) || 0; const p = it.qty ? (doneBefore(it.itemId, wk) + v) / it.qty * 100 : 0; $('#pct-' + it.itemId).textContent = p.toFixed(0) + '%'; if (p > 100.5) inp.style.borderColor = '#dc2626'; else inp.style.borderColor = ''; });
-}
-$('#weekEnd').onchange = () => { renderProgress(); };
-$('#saveProg').onclick = async () => {
-  const wk = $('#weekEnd').value; if (!wk) return toast('Pick the week-ending date first');
-  const entries = [...$('#progTable').querySelectorAll('input[data-prog]')].map(i => ({ itemId: i.dataset.prog, weekEnding: wk, qtyDone: Number(i.value) || 0 })).filter(e => e.qtyDone > 0 || doneOn(e.itemId, wk) > 0);
-  if (!entries.length) return toast('Nothing to save');
-  const over = entries.find(e => { const it = S.items.find(i => i.itemId === e.itemId); return doneBefore(e.itemId, wk) + e.qtyDone > it.qty * 1.005; });
-  if (over && !confirm('One item exceeds its traced quantity. Save anyway?')) return;
-  $('#saveProg').innerHTML = '<span class="spin"></span>';
-  await api('saveProgressBatch', entries);
-  entries.forEach(e => { const k = S.progress.find(p => p.itemId === e.itemId && p.weekEnding === wk); if (k) k.qtyDone = e.qtyDone; else S.progress.push({ progressId: uid('PRG'), ...e }); });
-  $('#saveProg').innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save week';
-  toast('Week ' + wk + ' saved'); renderAll();
-  $('#billWeek').value = wk; renderBilling();
-};
 
 function renderBilling() {
   const weeks = [...new Set(S.progress.map(p => p.weekEnding))].sort();
@@ -1049,7 +1194,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
   const d = new Date(); d.setDate(d.getDate() + (6 - d.getDay())); $('#weekEnd').value = d.toISOString().slice(0, 10);
   $('#connBtn').onclick = connectApi;
   if (HAS_GAS || DEFAULT_API_URL) $('#connBtn').style.display = 'none';
-  updateConnPill(); renderTree();
+  updateConnPill(); renderTree(); loadWeek($('#weekEnd').value); renderStrip();
   await refreshPlans(); showWelcome(1);
   if (!HAS_GAS && !API_URL) toast('Demo mode — press Connect and paste your Apps Script URL to save for real');
 })();

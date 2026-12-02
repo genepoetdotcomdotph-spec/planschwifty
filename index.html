@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlanBill — Takeoff &amp; Progress Billing</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PlanBill">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --accent:#0f766e; --accent-2:#14b8a6; --accent-soft:#e6f4f2;
+  --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f6f8fa; --card:#ffffff;
+  --linear:#2563eb; --area:#16a34a; --volume:#9333ea; --count:#ea580c; --calib:#dc2626;
+  --r:14px; --shadow:0 4px 16px rgba(15,23,42,.08), 0 1px 3px rgba(15,23,42,.06);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+body{display:grid;grid-template-rows:60px 1fr;overflow:hidden}
+
+/* top bar */
+header{display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow);z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.logo .tile{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;box-shadow:var(--shadow)}
+.logo .tile svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.logo small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.spacer{flex:1}
+select,input[type=text],input[type=number],input[type=date]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s}
+select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{font:inherit;font-weight:600;font-size:13px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:transform .25s var(--ease),box-shadow .25s,background .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:#b91c1c}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.pill.warn{background:#fff7ed;color:#c2410c}
+
+/* main layout */
+main{display:grid;grid-template-columns:76px 1fr 380px;min-height:0}
+aside.tools{background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px}
+.tool{width:56px;height:56px;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;gap:2px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:all .3s var(--ease);position:relative}
+.tool svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.tool span{font-size:9.5px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.tool:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.tool.active{background:var(--tc,var(--accent));border-color:var(--tc,var(--accent));box-shadow:0 8px 20px color-mix(in srgb,var(--tc,var(--accent)) 35%,transparent)}
+.tool.active svg{stroke:#fff}.tool.active span{color:#fff}
+.tool.sep{height:1px;width:40px;background:var(--line);border:0;border-radius:0;cursor:default;box-shadow:none;margin:4px 0}
+.tool.sep:hover{transform:none}
+
+/* canvas area */
+.stage{position:relative;overflow:auto;background:
+  radial-gradient(circle,#cbd5e1 1px,transparent 1px) 0 0/22px 22px, var(--bg)}
+.stage-inner{position:relative;display:inline-block;margin:28px;box-shadow:0 20px 50px rgba(15,23,42,.15);border-radius:6px;overflow:hidden;background:#fff;transition:opacity .4s}
+#pdf,#ov{display:block}
+#ov{position:absolute;inset:0;cursor:crosshair}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:40px}
+.empty .tile{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;margin:0 auto 14px;box-shadow:var(--shadow)}
+.empty .tile svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.empty h2{margin:0 0 6px;color:var(--ink);font-size:20px;letter-spacing:-.01em}
+.hud{position:absolute;left:18px;bottom:18px;display:flex;gap:8px;align-items:center;z-index:3}
+.hud .card{padding:8px 12px;font-size:12.5px;display:flex;gap:10px;align-items:center}
+.hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12.5px;padding:8px 14px;border-radius:999px;box-shadow:var(--shadow);z-index:3;opacity:0;transition:opacity .3s,transform .4s var(--ease);pointer-events:none;white-space:nowrap}
+.hint.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+
+/* right panel */
+.panel{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;padding:10px 12px 0;gap:4px;border-bottom:1px solid var(--line)}
+.tab{flex:1;text-align:center;padding:10px 6px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:color .2s,border .3s;display:flex;justify-content:center;align-items:center;gap:6px}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tabbody{flex:1;overflow:auto;padding:14px;display:none;flex-direction:column;gap:12px}
+.tabbody.active{display:flex;animation:fade .35s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{padding:12px 14px}
+.kpi .l{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.kpi .v{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.kpi.accent{background:linear-gradient(135deg,var(--accent),var(--accent-2));border:0;color:#fff}
+.kpi.accent .l{color:rgba(255,255,255,.8)}
+.item{padding:10px 12px;display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s}
+.item:hover,.item.hl{transform:translateX(3px);box-shadow:0 8px 20px rgba(15,23,42,.12)}
+.item .sw{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;box-shadow:var(--shadow)}
+.item .sw svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.item .n{font-weight:600;font-size:13.5px}
+.item .m{font-size:11.5px;color:var(--muted)}
+.item .q{text-align:right;font-weight:700;font-size:14px}
+.item .q small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .8s var(--ease)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input{width:84px;padding:6px 8px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:50;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal.open{opacity:1;pointer-events:auto}
+.modal .box{width:420px;max-width:92vw;padding:22px;transform:translateY(16px) scale(.98);transition:transform .45s var(--ease)}
+.modal.open .box{transform:none}
+.modal h3{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}
+.modal p{margin:0 0 14px;color:var(--muted);font-size:13px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.field label{font-size:12px;font-weight:600;color:var(--muted)}
+.field input,.field select{width:100%}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:var(--shadow);transform:translateY(20px);opacity:0;transition:all .4s var(--ease);z-index:60}
+.toast.show{transform:none;opacity:1}
+.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media print{header,aside,.hud,.hint{display:none!important}main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="tile"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-6h6v6"/></svg></div>
+    <div>PlanBill<small>Takeoff · Weekly Progress · Billing</small></div>
+  </div>
+  <div class="spacer"></div>
+  <select id="planSel" style="min-width:220px"><option value="">— choose a plan —</option></select>
+  <label class="btn" for="pdfFile"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v3h16v-3"/></svg>Upload PDF</label>
+  <input type="file" id="pdfFile" accept="application/pdf" hidden>
+  <span id="scalePill" class="pill warn">Not calibrated</span>
+  <button class="btn primary" id="installBtn" style="display:none" title="Install PlanBill as an app"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>Install app</button>
+  <button class="btn" id="connBtn" title="Connect to your Apps Script backend"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg><span id="connPill" class="pill warn">Demo</span></button>
+  <button class="btn" id="dbBtn" title="Open the Google Sheet"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Sheet</button>
+</header>
+
+<main>
+  <!-- TOOLS -->
+  <aside class="tools">
+    <button class="tool active" data-tool="select" title="Select / pan"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg><span>SELECT</span></button>
+    <button class="tool" data-tool="calibrate" style="--tc:var(--calib)" title="Calibrate: click 2 points on a known dimension"><svg viewBox="0 0 24 24"><path d="M3 17L17 3"/><path d="M14 3h3v3M3 14v3h3"/><path d="M7 13l1 1M10 10l1 1M13 7l1 1"/></svg><span>SCALE</span></button>
+    <div class="tool sep"></div>
+    <button class="tool" data-tool="linear" style="--tc:var(--linear)" title="Linear (m)"><svg viewBox="0 0 24 24"><path d="M4 18L10 8l4 6 6-10"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg><span>LINEAR</span></button>
+    <button class="tool" data-tool="area" style="--tc:var(--area)" title="Area (m²)"><svg viewBox="0 0 24 24"><path d="M5 5h10l4 6-3 8H5z"/></svg><span>AREA</span></button>
+    <button class="tool" data-tool="volume" style="--tc:var(--volume)" title="Volume (m³) = area × depth"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>VOLUME</span></button>
+    <button class="tool" data-tool="count" style="--tc:var(--count)" title="Count (pcs)"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span>COUNT</span></button>
+    <div class="tool sep"></div>
+    <button class="tool" id="zoomIn" title="Zoom in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M11 8v6M8 11h6"/></svg><span>ZOOM +</span></button>
+    <button class="tool" id="zoomOut" title="Zoom out"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M8 11h6"/></svg><span>ZOOM −</span></button>
+  </aside>
+
+  <!-- STAGE -->
+  <section class="stage" id="stage">
+    <div class="hint" id="hint"></div>
+    <div class="empty" id="empty">
+      <div>
+        <div class="tile"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></div>
+        <h2>Upload a layout plan (PDF)</h2>
+        <div>Then press <b>SCALE</b>, click two points of a known dimension, and start tracing.</div>
+      </div>
+    </div>
+    <div class="stage-inner" id="stageInner" style="display:none">
+      <canvas id="pdf"></canvas>
+      <canvas id="ov"></canvas>
+    </div>
+    <div class="hud">
+      <div class="card">
+        <button class="btn" id="prevPg" style="padding:5px 9px">‹</button>
+        <span id="pgLbl">Page 1 / 1</span>
+        <button class="btn" id="nextPg" style="padding:5px 9px">›</button>
+      </div>
+      <div class="card" id="live">—</div>
+    </div>
+  </section>
+
+  <!-- PANEL -->
+  <aside class="panel">
+    <div class="tabs">
+      <div class="tab active" data-tab="items"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Takeoff</div>
+      <div class="tab" data-tab="progress"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-6 4 3 4-7"/></svg>Progress</div>
+      <div class="tab" data-tab="billing"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Billing</div>
+    </div>
+
+    <div class="tabbody active" id="tab-items">
+      <div class="kpis">
+        <div class="card kpi"><div class="l">Items traced</div><div class="v" id="kItems">0</div></div>
+        <div class="card kpi accent"><div class="l">Contract amount</div><div class="v" id="kTotal">₱0</div></div>
+      </div>
+      <div id="itemList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+
+    <div class="tabbody" id="tab-progress">
+      <div class="card" style="padding:12px 14px">
+        <div class="row" style="justify-content:space-between">
+          <div><div class="muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Week ending</div>
+          <input type="date" id="weekEnd" style="margin-top:4px"></div>
+          <button class="btn primary" id="saveProg"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save week</button>
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:8px">After the site inspection, enter the quantity <b>done this week</b> per item. Earlier weeks stay recorded.</div>
+      </div>
+      <div class="card" style="padding:4px 8px;overflow:auto">
+        <table id="progTable"><thead><tr><th>Item</th><th class="num">Total</th><th class="num">Before</th><th class="num">This week</th><th class="num">%</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div class="tabbody" id="tab-billing">
+      <div class="kpis">
+        <div class="card kpi"><div class="l">Contract</div><div class="v" id="bContract">₱0</div></div>
+        <div class="card kpi accent"><div class="l">This week's bill</div><div class="v" id="bWeek">₱0</div></div>
+        <div class="card kpi"><div class="l">Billed to date</div><div class="v" id="bToDate">₱0</div></div>
+        <div class="card kpi"><div class="l">Overall progress</div><div class="v" id="bPct">0%</div><div class="bar"><i id="bBar"></i></div></div>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <select id="billWeek"></select>
+        <div class="row">
+          <button class="btn" id="csvBtn"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>CSV</button>
+          <button class="btn" onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M6 14h12v7H6z"/></svg>Print</button>
+        </div>
+      </div>
+      <div class="card" style="padding:4px 8px;overflow:auto">
+        <table id="billTable"><thead><tr><th>BOM / Item</th><th class="num">Qty</th><th class="num">Unit ₱</th><th class="num">This week</th><th class="num">To date</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- ITEM MODAL -->
+<div class="modal" id="modal">
+  <div class="card box">
+    <h3 id="mTitle">New item</h3>
+    <p id="mSub">Measured: —</p>
+    <div class="field"><label>Item name</label><input type="text" id="mName" placeholder="e.g. 50mm PVC sanitary line"></div>
+    <div class="field"><label>BOM code / pay item</label><input type="text" id="mBom" placeholder="e.g. PL-04"></div>
+    <div class="field" id="mDepthF" style="display:none"><label>Depth / thickness (m)</label><input type="number" id="mDepth" step="0.01" value="0.10"></div>
+    <div class="field"><label>Unit price (₱ per unit)</label><input type="number" id="mPrice" step="0.01" placeholder="0.00"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:6px">
+      <button class="btn" id="mCancel">Cancel</button>
+      <button class="btn primary" id="mSave"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save item</button>
+    </div>
+  </div>
+</div>
+
+<!-- CALIBRATE MODAL -->
+<div class="modal" id="calModal">
+  <div class="card box">
+    <h3>Set the scale</h3>
+    <p>How long is the line you just clicked, in real life?</p>
+    <div class="field"><label>Known dimension (metres)</label><input type="number" id="calLen" step="0.001" placeholder="e.g. 5"></div>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn" id="calCancel">Cancel</button>
+      <button class="btn primary" id="calSave">Apply scale</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= BACKEND BRIDGE (Apps Script or local demo) ================= */
+/* Paste your Apps Script web-app URL here (…/exec) OR use the Connect button — it is remembered in this browser. */
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwI8eC1JX89JOR--gbhYXEfDw-kkddzjqgNKA2cHt7Dm62iH8R6245m4fSDzSFXbIMKFA/exec';
+const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+let API_URL = localStorage.getItem('planbill_api') || DEFAULT_API_URL;
+const demo = { plans: [], items: [], progress: [], files: {} };
+function api(fn, ...args) {
+  return new Promise((res, rej) => {
+    const fail = e => { toast('Error: ' + (e.message || e)); rej(e); };
+    if (HAS_GAS) {
+      google.script.run.withSuccessHandler(res).withFailureHandler(fail)[fn](...args);
+    } else if (API_URL) {
+      // text/plain avoids a CORS preflight; Apps Script answers after a redirect which fetch follows
+      fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: fn, args }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
+        .then(r => r.json()).then(j => j.ok ? res(j.data) : fail(j.error)).catch(fail);
+    } else {
+      setTimeout(() => res(localApi[fn](...args)), 60);
+    }
+  });
+}
+function connectApi() {
+  const u = prompt('Paste your Apps Script web-app URL (ends with /exec).\nLeave blank to run in demo mode.', API_URL || '');
+  if (u === null) return;
+  API_URL = u.trim(); localStorage.setItem('planbill_api', API_URL);
+  updateConnPill(); refreshPlans(); toast(API_URL ? 'Connected to Apps Script' : 'Demo mode');
+}
+function updateConnPill() {
+  const p = document.getElementById('connPill'); if (!p) return;
+  const on = HAS_GAS || !!API_URL;
+  p.textContent = on ? 'Connected' : 'Demo';
+  p.className = 'pill' + (on ? '' : ' warn');
+}
+const uid = p => p + '_' + Math.random().toString(36).slice(2, 10);
+const localApi = {
+  listPlans: () => demo.plans,
+  savePlan: p => { const pl = { planId: uid('PLN'), name: p.name, fileId: uid('F'), pxPerM: '', page: 1 }; demo.files[pl.fileId] = p.base64; demo.plans.push(pl); return pl; },
+  getPlanFile: id => ({ base64: demo.files[id] }),
+  updatePlanScale: (id, s, pg) => { const p = demo.plans.find(x => x.planId === id); p.pxPerM = s; p.page = pg; return true; },
+  listItems: pid => demo.items.filter(i => i.planId === pid),
+  saveItem: it => { if (!it.itemId) { it.itemId = uid('ITM'); demo.items.push(it); } else Object.assign(demo.items.find(x => x.itemId === it.itemId), it); return it; },
+  deleteItem: id => { demo.items = demo.items.filter(i => i.itemId !== id); demo.progress = demo.progress.filter(p => p.itemId !== id); return true; },
+  listProgress: pid => { const ids = new Set(demo.items.filter(i => i.planId === pid).map(i => i.itemId)); return demo.progress.filter(p => ids.has(p.itemId)); },
+  saveProgressBatch: es => es.map(e => { const k = demo.progress.find(p => p.itemId === e.itemId && p.weekEnding === e.weekEnding); if (k) Object.assign(k, e); else demo.progress.push({ progressId: uid('PRG'), ...e }); return e; }),
+  getDatabaseUrl: () => '#'
+};
+
+/* ================= STATE ================= */
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const S = {
+  pdfDoc: null, page: 1, zoom: 1.2, plan: null, items: [], progress: [],
+  tool: 'select', pts: [], mouse: null, hl: null, pending: null
+};
+const COLORS = { linear: '#2563eb', area: '#16a34a', volume: '#9333ea', count: '#ea580c', calibrate: '#dc2626' };
+const UNITS = { linear: 'm', area: 'm²', volume: 'm³', count: 'pcs' };
+const $ = s => document.querySelector(s);
+const pdfC = $('#pdf'), ov = $('#ov'), octx = ov.getContext('2d');
+const peso = n => '₱' + (Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = (n, d = 2) => (Number(n) || 0).toLocaleString('en-PH', { maximumFractionDigits: d });
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+function hint(m) { const h = $('#hint'); if (!m) return h.classList.remove('show'); h.textContent = m; h.classList.add('show'); }
+
+/* ================= PDF RENDER ================= */
+async function loadPdfBase64(b64) {
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  S.pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
+  $('#empty').style.display = 'none'; $('#stageInner').style.display = 'inline-block';
+  await renderPage();
+}
+async function renderPage() {
+  if (!S.pdfDoc) return;
+  const page = await S.pdfDoc.getPage(S.page);
+  const vp = page.getViewport({ scale: S.zoom });
+  pdfC.width = ov.width = vp.width; pdfC.height = ov.height = vp.height;
+  await page.render({ canvasContext: pdfC.getContext('2d'), viewport: vp }).promise;
+  $('#pgLbl').textContent = `Page ${S.page} / ${S.pdfDoc.numPages}`;
+  draw();
+}
+$('#zoomIn').onclick = () => { S.zoom = Math.min(S.zoom * 1.25, 6); renderPage(); };
+$('#zoomOut').onclick = () => { S.zoom = Math.max(S.zoom / 1.25, .3); renderPage(); };
+$('#prevPg').onclick = () => { if (S.page > 1) { S.page--; cancelSketch(); renderPage(); } };
+$('#nextPg').onclick = () => { if (S.pdfDoc && S.page < S.pdfDoc.numPages) { S.page++; cancelSketch(); renderPage(); } };
+
+/* ================= GEOMETRY (stored in page units at zoom 1) ================= */
+const toPage = e => { const r = ov.getBoundingClientRect(); return { x: (e.clientX - r.left) / S.zoom, y: (e.clientY - r.top) / S.zoom }; };
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const polyLen = p => p.reduce((s, q, i) => i ? s + dist(p[i - 1], q) : 0, 0);
+const polyArea = p => { let a = 0; for (let i = 0; i < p.length; i++) { const j = (i + 1) % p.length; a += p[i].x * p[j].y - p[j].x * p[i].y; } return Math.abs(a) / 2; };
+function measure(type, pts, depth) {
+  const k = Number(S.plan?.pxPerM) || 0;
+  if (type === 'count') return pts.length;
+  if (!k) return 0;
+  if (type === 'linear') return polyLen(pts) / k;
+  if (type === 'area') return polyArea(pts) / (k * k);
+  if (type === 'volume') return polyArea(pts) / (k * k) * (Number(depth) || 0);
+  return 0;
+}
+
+/* ================= DRAWING ================= */
+function draw() {
+  octx.clearRect(0, 0, ov.width, ov.height);
+  const z = S.zoom;
+  S.items.filter(i => i.page === S.page).forEach(it => drawShape(it.type, it.geometry, it.color, it.itemId === S.hl, it.name));
+  if (S.pts.length) {
+    const live = S.mouse ? [...S.pts, S.mouse] : S.pts;
+    drawShape(S.tool, live, COLORS[S.tool], true, null, true);
+  }
+}
+function drawShape(type, pts, color, hl, label, sketching) {
+  const z = S.zoom; if (!pts || !pts.length) return;
+  octx.save(); octx.lineWidth = hl ? 3.5 : 2.5; octx.strokeStyle = color; octx.fillStyle = color + '33';
+  octx.lineJoin = 'round'; octx.lineCap = 'round';
+  if (type === 'count') {
+    pts.forEach((p, i) => { octx.beginPath(); octx.arc(p.x * z, p.y * z, hl ? 9 : 7, 0, Math.PI * 2); octx.fillStyle = color; octx.fill(); octx.fillStyle = '#fff'; octx.font = 'bold 10px Inter'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(i + 1, p.x * z, p.y * z); });
+  } else {
+    octx.beginPath(); pts.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z));
+    if ((type === 'area' || type === 'volume') && pts.length > 2) { octx.closePath(); octx.fill(); }
+    if (sketching) octx.setLineDash([6, 4]);
+    octx.stroke();
+    pts.forEach(p => { octx.beginPath(); octx.arc(p.x * z, p.y * z, 3.5, 0, Math.PI * 2); octx.fillStyle = '#fff'; octx.fill(); octx.stroke(); });
+  }
+  if (label) { const c = pts.reduce((a, p) => ({ x: a.x + p.x / pts.length, y: a.y + p.y / pts.length }), { x: 0, y: 0 }); octx.font = '600 11px Inter'; octx.textAlign = 'center'; octx.fillStyle = '#fff'; const w = octx.measureText(label).width + 12; octx.fillStyle = color; roundRect(c.x * z - w / 2, c.y * z - 9, w, 18, 6); octx.fillStyle = '#fff'; octx.textBaseline = 'middle'; octx.fillText(label, c.x * z, c.y * z); }
+  octx.restore();
+}
+function roundRect(x, y, w, h, r) { octx.beginPath(); octx.moveTo(x + r, y); octx.arcTo(x + w, y, x + w, y + h, r); octx.arcTo(x + w, y + h, x, y + h, r); octx.arcTo(x, y + h, x, y, r); octx.arcTo(x, y, x + w, y, r); octx.closePath(); octx.fill(); }
+
+/* ================= TOOLS & SKETCHING ================= */
+document.querySelectorAll('.tool[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+function setTool(t) {
+  cancelSketch(); S.tool = t;
+  document.querySelectorAll('.tool[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+  ov.style.cursor = t === 'select' ? 'default' : 'crosshair';
+  const msgs = { select: '', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click to finish · Esc to cancel', area: 'Click the corners · Enter / double-click to close the shape', volume: 'Trace the footprint · you will be asked for the depth', count: 'Click each piece · Enter / double-click when done' };
+  hint(msgs[t]);
+  if (t !== 'select' && t !== 'calibrate' && !Number(S.plan?.pxPerM) && t !== 'count') toast('Set the SCALE first — quantities will be 0 until then.');
+}
+function cancelSketch() { S.pts = []; S.mouse = null; draw(); $('#live').textContent = '—'; }
+ov.addEventListener('mousemove', e => { if (S.tool === 'select' || !S.pts.length) return; S.mouse = toPage(e); draw(); liveReadout(); });
+ov.addEventListener('click', e => {
+  if (!S.pdfDoc) return;
+  const p = toPage(e);
+  if (S.tool === 'select') { S.hl = hitTest(p); draw(); renderItems(); return; }
+  S.pts.push(p);
+  if (S.tool === 'calibrate' && S.pts.length === 2) { S.pending = { pts: S.pts.slice() }; S.pts = []; draw(); openCal(); return; }
+  draw(); liveReadout();
+});
+ov.addEventListener('dblclick', e => { e.preventDefault(); finishSketch(); });
+document.addEventListener('keydown', e => {
+  if ($('#modal').classList.contains('open') || $('#calModal').classList.contains('open')) return;
+  if (e.key === 'Enter') finishSketch();
+  if (e.key === 'Escape') cancelSketch();
+  if (e.key === 'Backspace' && S.pts.length) { S.pts.pop(); draw(); }
+});
+function liveReadout() {
+  const live = S.mouse ? [...S.pts, S.mouse] : S.pts;
+  const t = S.tool; let v;
+  if (t === 'count') v = S.pts.length + ' pcs';
+  else if (t === 'calibrate') v = fmt(polyLen(live), 0) + ' px';
+  else if (t === 'linear') v = fmt(measure('linear', live)) + ' m';
+  else v = fmt(measure('area', live)) + ' m²' + (t === 'volume' ? ' footprint' : '');
+  $('#live').textContent = v;
+}
+function finishSketch() {
+  const t = S.tool, n = S.pts.length;
+  if (t === 'select' || t === 'calibrate') return;
+  if (!n) return;
+  // dblclick adds a duplicate point — drop it
+  if (n > 1 && dist(S.pts[n - 1], S.pts[n - 2]) < 1) S.pts.pop();
+  if (t === 'linear' && S.pts.length < 2) return toast('Need at least 2 points');
+  if ((t === 'area' || t === 'volume') && S.pts.length < 3) return toast('Need at least 3 corners');
+  S.pending = { type: t, pts: S.pts.slice() }; S.pts = []; S.mouse = null; draw();
+  openItemModal();
+}
+function hitTest(p) {
+  const tol = 8 / S.zoom; let best = null;
+  S.items.filter(i => i.page === S.page).forEach(it => {
+    const g = it.geometry || [];
+    if (it.type === 'count') { if (g.some(q => dist(q, p) < tol * 1.5)) best = it.itemId; return; }
+    if ((it.type === 'area' || it.type === 'volume') && pointInPoly(p, g)) { best = it.itemId; return; }
+    for (let i = 1; i < g.length; i++) if (segDist(p, g[i - 1], g[i]) < tol) { best = it.itemId; return; }
+  });
+  return best;
+}
+function pointInPoly(p, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; }
+function segDist(p, a, b) { const l2 = dist(a, b) ** 2; if (!l2) return dist(p, a); let t = ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / l2; t = Math.max(0, Math.min(1, t)); return dist(p, { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) }); }
+
+/* ================= CALIBRATION ================= */
+function openCal() { $('#calLen').value = ''; $('#calModal').classList.add('open'); setTimeout(() => $('#calLen').focus(), 200); }
+$('#calCancel').onclick = () => { $('#calModal').classList.remove('open'); S.pending = null; };
+$('#calSave').onclick = async () => {
+  const m = Number($('#calLen').value); if (!m) return toast('Enter the real length in metres');
+  const px = polyLen(S.pending.pts); S.plan.pxPerM = px / m; S.plan.page = S.page;
+  $('#calModal').classList.remove('open'); S.pending = null; updateScalePill();
+  await api('updatePlanScale', S.plan.planId, S.plan.pxPerM, S.page);
+  toast('Scale set: 1 m = ' + fmt(S.plan.pxPerM, 1) + ' px'); setTool('select'); renderAll();
+};
+function updateScalePill() { const p = $('#scalePill'); const k = Number(S.plan?.pxPerM); p.textContent = k ? '1 m = ' + fmt(k, 1) + ' px' : 'Not calibrated'; p.className = 'pill' + (k ? '' : ' warn'); }
+
+/* ================= ITEM MODAL ================= */
+function openItemModal(existing) {
+  const t = existing ? existing.type : S.pending.type;
+  const pts = existing ? existing.geometry : S.pending.pts;
+  $('#mTitle').textContent = existing ? 'Edit item' : 'New ' + t + ' item';
+  $('#mDepthF').style.display = t === 'volume' ? 'flex' : 'none';
+  $('#mDepth').value = existing?.depth || 0.10;
+  $('#mName').value = existing?.name || ''; $('#mBom').value = existing?.bomCode || ''; $('#mPrice').value = existing?.unitPrice || '';
+  const upd = () => { const q = measure(t, pts, $('#mDepth').value); $('#mSub').textContent = 'Measured: ' + fmt(q, t === 'count' ? 0 : 3) + ' ' + UNITS[t]; };
+  $('#mDepth').oninput = upd; upd();
+  $('#modal').classList.add('open'); $('#modal').dataset.edit = existing ? existing.itemId : '';
+  setTimeout(() => $('#mName').focus(), 200);
+}
+$('#mCancel').onclick = () => { $('#modal').classList.remove('open'); S.pending = null; };
+$('#mSave').onclick = async () => {
+  const editId = $('#modal').dataset.edit;
+  const base = editId ? S.items.find(i => i.itemId === editId) : { planId: S.plan.planId, type: S.pending.type, geometry: S.pending.pts, page: S.page, color: COLORS[S.pending.type] };
+  const t = base.type;
+  const it = { ...base, name: $('#mName').value.trim() || (t + ' item'), bomCode: $('#mBom').value.trim(), depth: t === 'volume' ? Number($('#mDepth').value) : '', unitPrice: Number($('#mPrice').value) || 0, unit: UNITS[t] };
+  it.qty = Number(measure(t, it.geometry, it.depth).toFixed(3));
+  it.geometry = { page: it.page, pts: it.geometry.pts ? it.geometry.pts : it.geometry }; // persisted shape
+  $('#modal').classList.remove('open'); S.pending = null;
+  const saved = await api('saveItem', { ...it, geometry: it.geometry });
+  const norm = normalizeItem(saved);
+  const i = S.items.findIndex(x => x.itemId === norm.itemId); if (i >= 0) S.items[i] = norm; else S.items.push(norm);
+  toast('Saved ' + norm.name); setTool('select'); renderAll();
+};
+function normalizeItem(it) { const g = it.geometry || {}; return { ...it, page: g.page || 1, geometry: g.pts || [], qty: Number(it.qty) || 0, unitPrice: Number(it.unitPrice) || 0 }; }
+
+/* ================= PLANS ================= */
+$('#pdfFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(f); });
+  toast('Uploading ' + f.name + '…');
+  const plan = await api('savePlan', { name: f.name, base64: b64, mimeType: f.type });
+  await refreshPlans(); $('#planSel').value = plan.planId; await openPlan(plan.planId, b64);
+  e.target.value = '';
+};
+async function refreshPlans() {
+  const plans = await api('listPlans'); const sel = $('#planSel');
+  sel.innerHTML = '<option value="">— choose a plan —</option>' + plans.map(p => `<option value="${p.planId}">${p.name}</option>`).join('');
+  S.plansCache = plans;
+}
+$('#planSel').onchange = e => e.target.value && openPlan(e.target.value);
+async function openPlan(planId, b64) {
+  S.plan = S.plansCache.find(p => p.planId === planId); S.page = Number(S.plan.page) || 1; S.hl = null; cancelSketch();
+  $('#stageInner').style.opacity = .3;
+  if (!b64) b64 = (await api('getPlanFile', S.plan.fileId)).base64;
+  await loadPdfBase64(b64); $('#stageInner').style.opacity = 1;
+  S.items = (await api('listItems', planId)).map(normalizeItem);
+  S.progress = await api('listProgress', planId);
+  updateScalePill(); renderAll();
+  if (!Number(S.plan.pxPerM)) setTool('calibrate');
+}
+$('#dbBtn').onclick = async () => { const u = await api('getDatabaseUrl'); if (u && u !== '#') window.open(u, '_blank'); else toast('Demo mode — no Sheet yet'); };
+
+/* ================= PANEL RENDERING ================= */
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { document.querySelectorAll('.tab,.tabbody').forEach(x => x.classList.remove('active')); t.classList.add('active'); $('#tab-' + t.dataset.tab).classList.add('active'); });
+const doneBefore = (id, wk) => S.progress.filter(p => p.itemId === id && (!wk || p.weekEnding < wk)).reduce((s, p) => s + Number(p.qtyDone || 0), 0);
+const doneOn = (id, wk) => S.progress.filter(p => p.itemId === id && p.weekEnding === wk).reduce((s, p) => s + Number(p.qtyDone || 0), 0);
+const doneAll = id => doneBefore(id, null);
+const ICON = { linear: '<path d="M4 18L10 8l4 6 6-10"/>', area: '<path d="M5 5h10l4 6-3 8H5z"/>', volume: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>', count: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/>' };
+
+function renderAll() { draw(); renderItems(); renderProgress(); renderBilling(); }
+function renderItems() {
+  const total = S.items.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+  $('#kItems').textContent = S.items.length; $('#kTotal').textContent = peso(total);
+  $('#itemList').innerHTML = S.items.map(it => {
+    const pct = it.qty ? Math.min(100, doneAll(it.itemId) / it.qty * 100) : 0;
+    return `<div class="card item ${it.itemId === S.hl ? 'hl' : ''}" data-id="${it.itemId}">
+      <div class="sw" style="background:${it.color}"><svg viewBox="0 0 24 24">${ICON[it.type]}</svg></div>
+      <div><div class="n">${esc(it.name)}</div><div class="m">${it.bomCode ? esc(it.bomCode) + ' · ' : ''}p.${it.page} · ${peso(it.unitPrice)}/${it.unit}${it.type === 'volume' ? ' · d=' + it.depth + ' m' : ''}</div>
+        <div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="q">${fmt(it.qty, it.type === 'count' ? 0 : 2)} ${it.unit}<small>${pct.toFixed(0)}% done</small>
+        <div class="row" style="justify-content:flex-end;gap:4px;margin-top:4px"><button class="btn" style="padding:3px 7px;font-size:11px" data-edit="${it.itemId}">Edit</button><button class="btn danger" style="padding:3px 7px;font-size:11px" data-del="${it.itemId}">✕</button></div></div>
+    </div>`;
+  }).join('') || '<div class="muted" style="text-align:center;padding:30px 10px">No items yet. Pick a tool on the left and trace the plan.</div>';
+  $('#itemList').querySelectorAll('.item').forEach(el => el.onclick = e => {
+    if (e.target.dataset.edit) return openItemModal(S.items.find(i => i.itemId === e.target.dataset.edit));
+    if (e.target.dataset.del) return delItem(e.target.dataset.del);
+    const it = S.items.find(i => i.itemId === el.dataset.id); S.hl = it.itemId;
+    if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw();
+    renderItems();
+  });
+}
+async function delItem(id) { if (!confirm('Delete this item and its progress records?')) return; await api('deleteItem', id); S.items = S.items.filter(i => i.itemId !== id); S.progress = S.progress.filter(p => p.itemId !== id); S.hl = null; renderAll(); toast('Deleted'); }
+
+function renderProgress() {
+  const wk = $('#weekEnd').value;
+  $('#progTable tbody').innerHTML = S.items.map(it => {
+    const before = doneBefore(it.itemId, wk), cur = doneOn(it.itemId, wk);
+    const pct = it.qty ? (before + cur) / it.qty * 100 : 0;
+    return `<tr><td><b>${esc(it.name)}</b><div class="muted">${esc(it.bomCode || '')}</div></td><td class="num">${fmt(it.qty)} ${it.unit}</td><td class="num muted">${fmt(before)}</td>
+      <td class="num"><input type="number" step="0.01" min="0" max="${(it.qty - before).toFixed(3)}" data-prog="${it.itemId}" value="${cur || ''}" placeholder="0"></td><td class="num" id="pct-${it.itemId}">${pct.toFixed(0)}%</td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Trace items first.</td></tr>';
+  $('#progTable').querySelectorAll('input[data-prog]').forEach(inp => inp.oninput = () => { const it = S.items.find(i => i.itemId === inp.dataset.prog); const v = Number(inp.value) || 0; const p = it.qty ? (doneBefore(it.itemId, wk) + v) / it.qty * 100 : 0; $('#pct-' + it.itemId).textContent = p.toFixed(0) + '%'; if (p > 100.5) inp.style.borderColor = '#dc2626'; else inp.style.borderColor = ''; });
+}
+$('#weekEnd').onchange = () => { renderProgress(); };
+$('#saveProg').onclick = async () => {
+  const wk = $('#weekEnd').value; if (!wk) return toast('Pick the week-ending date first');
+  const entries = [...$('#progTable').querySelectorAll('input[data-prog]')].map(i => ({ itemId: i.dataset.prog, weekEnding: wk, qtyDone: Number(i.value) || 0 })).filter(e => e.qtyDone > 0 || doneOn(e.itemId, wk) > 0);
+  if (!entries.length) return toast('Nothing to save');
+  const over = entries.find(e => { const it = S.items.find(i => i.itemId === e.itemId); return doneBefore(e.itemId, wk) + e.qtyDone > it.qty * 1.005; });
+  if (over && !confirm('One item exceeds its traced quantity. Save anyway?')) return;
+  $('#saveProg').innerHTML = '<span class="spin"></span>';
+  await api('saveProgressBatch', entries);
+  entries.forEach(e => { const k = S.progress.find(p => p.itemId === e.itemId && p.weekEnding === wk); if (k) k.qtyDone = e.qtyDone; else S.progress.push({ progressId: uid('PRG'), ...e }); });
+  $('#saveProg').innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save week';
+  toast('Week ' + wk + ' saved'); renderAll();
+  $('#billWeek').value = wk; renderBilling();
+};
+
+function renderBilling() {
+  const weeks = [...new Set(S.progress.map(p => p.weekEnding))].sort();
+  const sel = $('#billWeek'); const keep = sel.value;
+  sel.innerHTML = weeks.map(w => `<option value="${w}">Week ending ${w}</option>`).join('') || '<option value="">No weeks recorded</option>';
+  sel.value = weeks.includes(keep) ? keep : (weeks[weeks.length - 1] || '');
+  sel.onchange = renderBilling;
+  const wk = sel.value;
+  let contract = 0, week = 0, toDate = 0;
+  const rows = S.items.map(it => {
+    const amt = it.qty * it.unitPrice; const w = doneOn(it.itemId, wk) * it.unitPrice; const td = (doneBefore(it.itemId, wk) + doneOn(it.itemId, wk)) * it.unitPrice;
+    contract += amt; week += w; toDate += td;
+    return `<tr><td><b>${esc(it.bomCode || '—')}</b><div class="muted">${esc(it.name)}</div></td><td class="num">${fmt(it.qty)} ${it.unit}</td><td class="num">${fmt(it.unitPrice)}</td><td class="num"><b>${peso(w)}</b></td><td class="num muted">${peso(td)}</td></tr>`;
+  });
+  $('#billTable tbody').innerHTML = rows.join('') || '<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Nothing to bill yet.</td></tr>';
+  $('#bContract').textContent = peso(contract); $('#bWeek').textContent = peso(week); $('#bToDate').textContent = peso(toDate);
+  const pct = contract ? toDate / contract * 100 : 0; $('#bPct').textContent = pct.toFixed(1) + '%'; $('#bBar').style.width = pct + '%';
+}
+$('#csvBtn').onclick = () => {
+  const wk = $('#billWeek').value;
+  const lines = [['BOM code', 'Item', 'Unit', 'Qty', 'Unit price', 'Done before', 'Done this week', 'Done to date', 'Amount this week', 'Amount to date']];
+  S.items.forEach(it => { const b = doneBefore(it.itemId, wk), c = doneOn(it.itemId, wk); lines.push([it.bomCode, it.name, it.unit, it.qty, it.unitPrice, b, c, b + c, c * it.unitPrice, (b + c) * it.unitPrice]); });
+  const csv = lines.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `billing_${(S.plan?.name || 'plan').replace(/\.pdf$/i, '')}_${wk || 'all'}.csv`; a.click();
+};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ================= INIT ================= */
+(async () => {
+  const d = new Date(); d.setDate(d.getDate() + (6 - d.getDay())); $('#weekEnd').value = d.toISOString().slice(0, 10);
+  $('#connBtn').onclick = connectApi;
+  if (HAS_GAS) $('#connBtn').style.display = 'none';
+  updateConnPill();
+  await refreshPlans();
+  if (!HAS_GAS && !API_URL) toast('Demo mode — press Connect and paste your Apps Script URL to save for real');
+})();
+
+/* ================= PWA: install + offline shell ================= */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('#installBtn').style.display = 'inline-flex'; });
+$('#installBtn').onclick = async () => {
+  if (!deferredInstall) return toast('On iPhone: Share → Add to Home Screen');
+  deferredInstall.prompt(); const r = await deferredInstall.userChoice; deferredInstall = null;
+  $('#installBtn').style.display = 'none'; if (r.outcome === 'accepted') toast('PlanBill installed');
+};
+window.addEventListener('appinstalled', () => { $('#installBtn').style.display = 'none'; });
+</script>
+</body>
+</html>

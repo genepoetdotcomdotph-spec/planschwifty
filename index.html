@@ -499,7 +499,7 @@ function hint(m) { const h = $('#hint'); if (!m) return h.classList.remove('show
 /* ================= PDF RENDER ================= */
 const isPdfName = n => /\.pdf$/i.test(n || '');
 async function loadDoc(b64, name) {
-  S.pdfDoc = null; S.img = null;
+  S.pdfDoc = null; S.img = null; cache = null;
   if (isPdfName(name)) {
     const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
     S.pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise; S.numPages = S.pdfDoc.numPages;
@@ -512,36 +512,66 @@ async function loadDoc(b64, name) {
   await renderPage();
 }
 async function pageSize() { // in page units (zoom 1)
-  if (S.pdfDoc) { const vp = (await S.pdfDoc.getPage(S.page)).getViewport({ scale: 1 }); return { w: vp.width, h: vp.height }; }
+  if (S.pdfDoc) { if (cache && cache.page === S.page) return { w: cache.w, h: cache.h }; const vp = (await S.pdfDoc.getPage(S.page)).getViewport({ scale: 1 }); return { w: vp.width, h: vp.height }; }
   return { w: S.img.naturalWidth, h: S.img.naturalHeight };
 }
-let rendering = false, renderAgain = false;
+/* ---- fast rendering: the PDF page is rasterised ONCE into an offscreen bitmap and
+   zoom/pan only re-blit that bitmap (instant). A sharper bitmap is rendered in the
+   background after zooming stops, so heavy CAD PDFs never stall the mouse. ---- */
+const MAX_BITMAP = 4096; // px on the longest side
+let cache = null, renderTask = null, sharpenTimer = null, cacheSeq = 0;
+async function buildCache(pageNo, wantScale) {
+  const page = await S.pdfDoc.getPage(pageNo);
+  const vp1 = page.getViewport({ scale: 1 });
+  const maxScale = MAX_BITMAP / Math.max(vp1.width, vp1.height);
+  const scale = Math.max(0.5, Math.min(wantScale, maxScale));
+  if (cache && cache.page === pageNo && Math.abs(cache.scale - scale) < 0.01) return cache;
+  const seq = ++cacheSeq;
+  if (renderTask) { try { renderTask.cancel(); } catch (e) {} }
+  const vp = page.getViewport({ scale }); const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+  renderTask = page.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: vp });
+  try { await renderTask.promise; } catch (e) { return cache; } finally { if (seq === cacheSeq) renderTask = null; }
+  if (seq !== cacheSeq) return cache;
+  cache = { page: pageNo, scale, canvas: c, w: vp1.width, h: vp1.height, maxScale };
+  return cache;
+}
+function blit() {
+  const z = S.zoom;
+  if (S.img) {
+    pdfC.width = ov.width = Math.round(S.img.naturalWidth * z); pdfC.height = ov.height = Math.round(S.img.naturalHeight * z);
+    pdfC.getContext('2d').drawImage(S.img, 0, 0, pdfC.width, pdfC.height);
+  } else if (cache) {
+    pdfC.width = ov.width = Math.round(cache.w * z); pdfC.height = ov.height = Math.round(cache.h * z);
+    const ctx = pdfC.getContext('2d', { alpha: false }); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(cache.canvas, 0, 0, pdfC.width, pdfC.height);
+  }
+  $('#pgLbl').textContent = `Page ${S.page} / ${S.numPages}`;
+  draw();
+}
 async function renderPage() {
   if (!S.pdfDoc && !S.img) return;
-  if (rendering) { renderAgain = true; return; }
-  rendering = true;
-  try {
-    if (S.pdfDoc) {
-      const page = await S.pdfDoc.getPage(S.page);
-      const vp = page.getViewport({ scale: S.zoom });
-      pdfC.width = ov.width = vp.width; pdfC.height = ov.height = vp.height;
-      await page.render({ canvasContext: pdfC.getContext('2d'), viewport: vp }).promise;
-    } else {
-      pdfC.width = ov.width = Math.round(S.img.naturalWidth * S.zoom); pdfC.height = ov.height = Math.round(S.img.naturalHeight * S.zoom);
-      pdfC.getContext('2d').drawImage(S.img, 0, 0, pdfC.width, pdfC.height);
-    }
-    $('#pgLbl').textContent = `Page ${S.page} / ${S.numPages}`;
-    draw();
-  } finally { rendering = false; if (renderAgain) { renderAgain = false; renderPage(); } }
+  if (S.pdfDoc && (!cache || cache.page !== S.page)) { cache = null; await buildCache(S.page, Math.max(S.zoom, 1.5) * (window.devicePixelRatio || 1)); }
+  blit();
+  // sharpen after zooming stops, only if the current zoom out-resolves the bitmap
+  if (S.pdfDoc && cache && S.zoom * (window.devicePixelRatio || 1) > cache.scale * 1.15 && cache.scale < cache.maxScale - 0.01) {
+    clearTimeout(sharpenTimer);
+    sharpenTimer = setTimeout(async () => { const z = S.zoom; await buildCache(S.page, z * (window.devicePixelRatio || 1) * 1.25); if (S.zoom === z) blit(); }, 280);
+  }
 }
 const stage = $('#stage');
 /* zoom keeping the point under (sx, sy) [stage-relative] fixed */
-async function zoomTo(newZoom, sx, sy) {
+let zoomReq = null;
+function zoomTo(newZoom, sx, sy) {
   newZoom = Math.max(.15, Math.min(8, newZoom)); if (!S.pdfDoc && !S.img) return;
-  const inner = $('#stageInner'); const m = parseFloat(getComputedStyle(inner).marginLeft) || 0;
-  const px = (stage.scrollLeft + sx - m) / S.zoom, py = (stage.scrollTop + sy - m) / S.zoom; // page coords under cursor
-  S.zoom = newZoom; await renderPage();
-  stage.scrollLeft = px * S.zoom + m - sx; stage.scrollTop = py * S.zoom + m - sy;
+  zoomReq = { newZoom, sx, sy };
+  if (zoomReq.raf) return; // coalesce wheel events into one frame
+  zoomReq.raf = requestAnimationFrame(async () => {
+    const r = zoomReq; zoomReq = null;
+    const m = 28; // .stage-inner margin
+    const px = (stage.scrollLeft + r.sx - m) / S.zoom, py = (stage.scrollTop + r.sy - m) / S.zoom; // page coords under cursor
+    S.zoom = r.newZoom; await renderPage();
+    stage.scrollLeft = px * S.zoom + m - r.sx; stage.scrollTop = py * S.zoom + m - r.sy;
+  });
 }
 function centerZoom(f) { const r = stage.getBoundingClientRect(); zoomTo(S.zoom * f, r.width / 2, r.height / 2); }
 $('#zoomIn').onclick = () => centerZoom(1.25);
@@ -559,6 +589,24 @@ $('#rbProgress').onclick = () => document.querySelector('.tab[data-tab=progress]
 $('#rbBilling').onclick = () => document.querySelector('.tab[data-tab=billing]').click();
 $('#rbCsv').onclick = () => $('#csvBtn').click();
 document.querySelectorAll('.acc .ah').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
+/* ---- pan: middle-button drag anywhere, or left-drag in Select mode ---- */
+let pan = null;
+stage.addEventListener('mousedown', e => {
+  const mid = e.button === 1, sel = e.button === 0 && S.tool === 'select' && !S.pts.length;
+  if (!mid && !sel) return;
+  if (mid) e.preventDefault(); // stop Chrome's auto-scroll icon
+  pan = { x: e.clientX, y: e.clientY, sl: stage.scrollLeft, st: stage.scrollTop, moved: false, mid };
+  if (mid) stage.style.cursor = 'grabbing';
+});
+window.addEventListener('mousemove', e => {
+  if (!pan) return;
+  const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+  if (!pan.moved && Math.hypot(dx, dy) < 4) return;
+  pan.moved = true; stage.style.cursor = 'grabbing';
+  stage.scrollLeft = pan.sl - dx; stage.scrollTop = pan.st - dy;
+});
+window.addEventListener('mouseup', () => { if (!pan) return; if (pan.moved) S.suppressClick = true; pan = null; stage.style.cursor = ''; });
+stage.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); });
 stage.addEventListener('wheel', e => {
   if (!S.pdfDoc && !S.img) return;
   e.preventDefault();
@@ -629,7 +677,7 @@ function drawShape(type, pts, color, hl, label, sketching, style, countOffset) {
 function roundRect(x, y, w, h, r) { octx.beginPath(); octx.moveTo(x + r, y); octx.arcTo(x + w, y, x + w, y + h, r); octx.arcTo(x + w, y + h, x, y + h, r); octx.arcTo(x, y + h, x, y, r); octx.arcTo(x, y, x + w, y, r); octx.closePath(); octx.fill(); }
 
 /* ================= TOOLS & SKETCHING ================= */
-const HINTS = { dimension: 'Click two points to measure · Esc clears', select: '', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click finishes this part · Esc cancels', area: 'Click the corners · Enter / double-click closes the shape', volume: 'Trace the footprint · depth is taken from the item', count: 'Click each piece · Enter when done' };
+const HINTS = { dimension: 'Click two points to measure · Esc clears', select: 'Drag to pan · scroll to zoom · click an item to select it', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click finishes this part · Esc cancels', area: 'Click the corners · Enter / double-click closes the shape', volume: 'Trace the footprint · depth is taken from the item', count: 'Click each piece · Enter when done' };
 document.querySelectorAll('.tool[data-tool]').forEach(b => b.onclick = () => {
   const t = b.dataset.tool;
   if (t === 'select' || t === 'calibrate' || t === 'dimension') { closeDraft(); setTool(t); return; }
@@ -639,13 +687,14 @@ document.querySelectorAll('.tool[data-tool]').forEach(b => b.onclick = () => {
 function setTool(t) {
   cancelSketch(); if (t !== 'dimension') S.dim = null; S.tool = t;
   document.querySelectorAll('.tool[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
-  ov.style.cursor = t === 'select' ? 'default' : 'crosshair';
+  ov.style.cursor = t === 'select' ? 'grab' : 'crosshair';
   hint(HINTS[t]);
   if (!['select', 'calibrate', 'count'].includes(t) && !Number(S.plan?.pxPerM)) toast('Set the SCALE first — quantities will be 0 until then.');
 }
 function cancelSketch() { S.pts = []; S.mouse = null; draw(); $('#live').textContent = '—'; }
 ov.addEventListener('mousemove', e => { if (S.tool === 'select' || !S.pts.length) return; S.mouse = toPage(e); draw(); liveReadout(); });
 ov.addEventListener('click', e => {
+  if (S.suppressClick) { S.suppressClick = false; return; } // it was a drag-pan, not a click
   if (!S.pdfDoc && !S.img) return;
   const p = toPage(e);
   if (S.tool === 'select') { S.hl = hitTest(p); draw(); renderItems(); return; }

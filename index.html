@@ -16,7 +16,7 @@
 <style>
 :root{
   --accent:#0f766e; --accent-2:#14b8a6; --accent-soft:#e6f4f2;
-  --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f6f8fa; --card:#ffffff;
+  --ink:#0f172a; --muted:#526071; --line:#e2e8f0; --bg:#f6f8fa; --card:#ffffff;
   --linear:#2563eb; --area:#16a34a; --volume:#9333ea; --count:#ea580c; --calib:#dc2626;
   --r:14px; --shadow:0 4px 16px rgba(15,23,42,.08), 0 1px 3px rgba(15,23,42,.06);
   --ease:cubic-bezier(.22,1,.36,1);
@@ -117,6 +117,26 @@ td input{width:84px;padding:6px 8px}
 .toast.show{transform:none;opacity:1}
 .spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* item draft (PlanSwift-style: name it first, then trace) */
+.draft{padding:14px;border:2px solid var(--accent);animation:fade .35s var(--ease)}
+.draft .dh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.draft .dh .sw{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;box-shadow:var(--shadow);transition:background .3s}
+.draft .dh .sw svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.draft .dh b{font-size:14px}.draft .dh small{display:block;color:var(--muted);font-size:11.5px}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.swatch{width:26px;height:26px;border-radius:8px;cursor:pointer;border:2px solid transparent;box-shadow:inset 0 0 0 2px #fff;transition:transform .25s var(--ease),border .2s}
+.swatch:hover{transform:scale(1.12)}.swatch.sel{border-color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{flex:1;font:inherit;font-size:12px;font-weight:600;padding:8px 6px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s,color .2s}
+.seg button.sel{background:var(--ink);color:#fff}
+.seg svg{width:34px;height:10px;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round}
+.tracing{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tracing .l{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.65);font-weight:600}
+.tracing .v{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tracing .v small{font-size:13px;font-weight:500;color:rgba(255,255,255,.7);margin-left:4px}
+.tracing .btn{background:#fff;color:var(--ink);border-color:#fff}
+.tracing .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.tool.locked{opacity:.45;pointer-events:none}
 /* welcome / start screen */
 .welcome{position:fixed;inset:0;background:var(--bg);z-index:40;display:grid;place-items:center;overflow:auto;transition:opacity .5s var(--ease)}
 .welcome.hide{opacity:0;pointer-events:none}
@@ -219,6 +239,29 @@ td input{width:84px;padding:6px 8px}
         <div class="card kpi"><div class="l">Items traced</div><div class="v" id="kItems">0</div></div>
         <div class="card kpi accent"><div class="l">Contract amount</div><div class="v" id="kTotal">₱0</div></div>
       </div>
+      <div class="card draft" id="draftCard" style="display:none">
+        <div class="dh"><div class="sw" id="dSw"><svg viewBox="0 0 24 24" id="dIcon"></svg></div><div><b id="dTitle">New linear item</b><small id="dSub">Name it first, then trace it on the plan</small></div></div>
+        <div class="field"><label>Item name</label><input type="text" id="dName" placeholder="e.g. 50mm PVC sanitary line"></div>
+        <div class="row" style="gap:10px"><div class="field" style="flex:1;margin:0"><label>BOM code / pay item</label><input type="text" id="dBom" placeholder="PL-04"></div><div class="field" style="flex:1;margin:0"><label>Unit price (₱)</label><input type="number" id="dPrice" step="0.01" placeholder="0.00"></div></div>
+        <div class="field" id="dDepthF" style="display:none;margin-top:10px"><label id="dDepthL">Depth / thickness (m)</label><input type="number" id="dDepth" step="0.01" value="0.10"></div>
+        <div class="field" style="margin-top:10px"><label>Color</label><div class="swatches" id="dSwatches"></div></div>
+        <div class="field" id="dStyleF"><label>Line type</label><div class="seg" id="dStyle">
+          <button data-st="solid"><svg viewBox="0 0 34 10"><path d="M2 5h30"/></svg>Solid</button>
+          <button data-st="dashed"><svg viewBox="0 0 34 10"><path d="M2 5h30" stroke-dasharray="7 4"/></svg>Dashed</button>
+          <button data-st="dotted"><svg viewBox="0 0 34 10"><path d="M2 5h30" stroke-dasharray="1 5"/></svg>Dotted</button>
+        </div></div>
+        <div class="row" style="justify-content:space-between;margin-top:4px">
+          <button class="btn danger" id="dDelete" style="display:none">Delete item</button><span></span>
+          <div class="row"><button class="btn" id="dCancel">Cancel</button><button class="btn primary" id="dStart"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg>Start tracing</button></div>
+        </div>
+      </div>
+      <div class="card draft tracing" id="traceCard" style="display:none">
+        <div class="dh"><div class="sw" id="tSw"><svg viewBox="0 0 24 24" id="tIcon"></svg></div><div><b id="tName">Item</b><small id="tHint" style="color:rgba(255,255,255,.7)">Click along the run · Enter to finish this part</small></div></div>
+        <div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:4px">
+          <div><div class="l">Measured so far</div><div class="v" id="tQty">0<small>m</small></div><div class="l" id="tParts" style="margin-top:2px;text-transform:none;letter-spacing:0">0 parts</div></div>
+          <div class="row"><button class="btn ghost" id="tUndo">Undo part</button><button class="btn" id="tDone"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Done</button></div>
+        </div>
+      </div>
       <div id="itemList" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
 
@@ -297,22 +340,6 @@ td input{width:84px;padding:6px 8px}
   </div>
 </div>
 
-<!-- ITEM MODAL -->
-<div class="modal" id="modal">
-  <div class="card box">
-    <h3 id="mTitle">New item</h3>
-    <p id="mSub">Measured: —</p>
-    <div class="field"><label>Item name</label><input type="text" id="mName" placeholder="e.g. 50mm PVC sanitary line"></div>
-    <div class="field"><label>BOM code / pay item</label><input type="text" id="mBom" placeholder="e.g. PL-04"></div>
-    <div class="field" id="mDepthF" style="display:none"><label id="mDepthL">Depth / thickness (m)</label><input type="number" id="mDepth" step="0.01" value="0.10"></div>
-    <div class="field"><label>Unit price (₱ per unit)</label><input type="number" id="mPrice" step="0.01" placeholder="0.00"></div>
-    <div class="row" style="justify-content:flex-end;margin-top:6px">
-      <button class="btn" id="mCancel">Cancel</button>
-      <button class="btn primary" id="mSave"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save item</button>
-    </div>
-  </div>
-</div>
-
 <!-- CALIBRATE MODAL -->
 <div class="modal" id="calModal">
   <div class="card box">
@@ -369,6 +396,7 @@ const localApi = {
   updatePlanScale: (id, s, pg, u) => { const p = demo.plans.find(x => x.planId === id); p.pxPerM = s; p.page = pg; p.units = u || p.units; return true; },
   listItems: pid => demo.items.filter(i => i.planId === pid),
   saveItem: it => { if (!it.itemId) { it.itemId = uid('ITM'); demo.items.push(it); } else Object.assign(demo.items.find(x => x.itemId === it.itemId), it); return it; },
+  deletePlan: id => { demo.plans = demo.plans.filter(p => p.planId !== id); demo.items = demo.items.filter(i => i.planId !== id); return true; },
   deleteItem: id => { demo.items = demo.items.filter(i => i.itemId !== id); demo.progress = demo.progress.filter(p => p.itemId !== id); return true; },
   listProgress: pid => { const ids = new Set(demo.items.filter(i => i.planId === pid).map(i => i.itemId)); return demo.progress.filter(p => ids.has(p.itemId)); },
   saveProgressBatch: es => es.map(e => { const k = demo.progress.find(p => p.itemId === e.itemId && p.weekEnding === e.weekEnding); if (k) Object.assign(k, e); else demo.progress.push({ progressId: uid('PRG'), ...e }); return e; }),
@@ -379,7 +407,7 @@ const localApi = {
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const S = {
   pdfDoc: null, img: null, numPages: 1, page: 1, zoom: 1.2, plan: null, items: [], progress: [],
-  tool: 'select', pts: [], mouse: null, hl: null, pending: null, units: 'm'
+  tool: 'select', pts: [], mouse: null, hl: null, pending: null, units: 'm', draft: null
 };
 const COLORS = { linear: '#2563eb', area: '#16a34a', volume: '#9333ea', count: '#ea580c', calibrate: '#dc2626' };
 const UNIT_SETS = { m: { linear: 'm', area: 'm²', volume: 'm³', count: 'pcs', f: 1 }, ft: { linear: 'ft', area: 'ft²', volume: 'ft³', count: 'pcs', f: 3.28084 } };
@@ -476,47 +504,57 @@ function measure(type, pts, depth) {
 }
 
 /* ================= DRAWING ================= */
+const DASH = { solid: [], dashed: [10, 6], dotted: [2, 6] };
+const PALETTE = ['#2563eb', '#16a34a', '#9333ea', '#ea580c', '#dc2626', '#0891b2', '#ca8a04', '#db2777', '#0f766e', '#475569'];
 function draw() {
   octx.clearRect(0, 0, ov.width, ov.height);
-  const z = S.zoom;
-  S.items.filter(i => i.page === S.page).forEach(it => drawShape(it.type, it.geometry, it.color, it.itemId === S.hl, it.name));
+  S.items.filter(i => i.page === S.page).forEach(it => {
+    const active = it.itemId === S.hl || it.itemId === S.draft?.itemId;
+    it.parts.forEach((pts, i) => drawShape(it.type, pts, it.color, active, i === it.parts.length - 1 ? it.name : null, false, it.style, it.type === 'count' ? it.parts.slice(0, i).reduce((n, p) => n + p.length, 0) : 0));
+  });
   if (S.pts.length) {
     const live = S.mouse ? [...S.pts, S.mouse] : S.pts;
-    drawShape(S.tool, live, COLORS[S.tool], true, null, true);
+    const d = S.draft || {};
+    drawShape(S.tool, live, d.color || COLORS[S.tool], true, null, true, d.style || 'solid', 0);
   }
 }
-function drawShape(type, pts, color, hl, label, sketching) {
+function drawShape(type, pts, color, hl, label, sketching, style, countOffset) {
   const z = S.zoom; if (!pts || !pts.length) return;
   octx.save(); octx.lineWidth = hl ? 3.5 : 2.5; octx.strokeStyle = color; octx.fillStyle = color + '33';
   octx.lineJoin = 'round'; octx.lineCap = 'round';
   if (type === 'count') {
-    pts.forEach((p, i) => { octx.beginPath(); octx.arc(p.x * z, p.y * z, hl ? 9 : 7, 0, Math.PI * 2); octx.fillStyle = color; octx.fill(); octx.fillStyle = '#fff'; octx.font = 'bold 10px Inter'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(i + 1, p.x * z, p.y * z); });
+    pts.forEach((p, i) => { octx.beginPath(); octx.arc(p.x * z, p.y * z, hl ? 9 : 7, 0, Math.PI * 2); octx.fillStyle = color; octx.fill(); octx.fillStyle = '#fff'; octx.font = 'bold 10px Inter'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(countOffset + i + 1, p.x * z, p.y * z); });
   } else {
     octx.beginPath(); pts.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z));
     if ((type === 'area' || type === 'volume') && pts.length > 2) { octx.closePath(); octx.fill(); }
-    if (sketching) octx.setLineDash([6, 4]);
-    octx.stroke();
+    octx.setLineDash(sketching ? [6, 4] : (DASH[style] || []));
+    octx.stroke(); octx.setLineDash([]);
     pts.forEach(p => { octx.beginPath(); octx.arc(p.x * z, p.y * z, 3.5, 0, Math.PI * 2); octx.fillStyle = '#fff'; octx.fill(); octx.stroke(); });
   }
-  if (label) { const c = pts.reduce((a, p) => ({ x: a.x + p.x / pts.length, y: a.y + p.y / pts.length }), { x: 0, y: 0 }); octx.font = '600 11px Inter'; octx.textAlign = 'center'; octx.fillStyle = '#fff'; const w = octx.measureText(label).width + 12; octx.fillStyle = color; roundRect(c.x * z - w / 2, c.y * z - 9, w, 18, 6); octx.fillStyle = '#fff'; octx.textBaseline = 'middle'; octx.fillText(label, c.x * z, c.y * z); }
+  if (label) { const c = pts.reduce((a, p) => ({ x: a.x + p.x / pts.length, y: a.y + p.y / pts.length }), { x: 0, y: 0 }); octx.font = '600 11px Inter'; octx.textAlign = 'center'; const w = octx.measureText(label).width + 12; octx.fillStyle = color; roundRect(c.x * z - w / 2, c.y * z - 9, w, 18, 6); octx.fillStyle = '#fff'; octx.textBaseline = 'middle'; octx.fillText(label, c.x * z, c.y * z); }
   octx.restore();
 }
 function roundRect(x, y, w, h, r) { octx.beginPath(); octx.moveTo(x + r, y); octx.arcTo(x + w, y, x + w, y + h, r); octx.arcTo(x + w, y + h, x, y + h, r); octx.arcTo(x, y + h, x, y, r); octx.arcTo(x, y, x + w, y, r); octx.closePath(); octx.fill(); }
 
 /* ================= TOOLS & SKETCHING ================= */
-document.querySelectorAll('.tool[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+const HINTS = { select: '', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click finishes this part · Esc cancels', area: 'Click the corners · Enter / double-click closes the shape', volume: 'Trace the footprint · depth is taken from the item', count: 'Click each piece · Enter when done' };
+document.querySelectorAll('.tool[data-tool]').forEach(b => b.onclick = () => {
+  const t = b.dataset.tool;
+  if (t === 'select' || t === 'calibrate') { closeDraft(); setTool(t); return; }
+  if (!S.pdfDoc && !S.img) return toast('Open a plan first');
+  openDraft(null, t); // name it first, then trace
+});
 function setTool(t) {
   cancelSketch(); S.tool = t;
   document.querySelectorAll('.tool[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
   ov.style.cursor = t === 'select' ? 'default' : 'crosshair';
-  const msgs = { select: '', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click to finish · Esc to cancel', area: 'Click the corners · Enter / double-click to close the shape', volume: 'Trace the footprint · you will be asked for the depth', count: 'Click each piece · Enter / double-click when done' };
-  hint(msgs[t]);
-  if (t !== 'select' && t !== 'calibrate' && !Number(S.plan?.pxPerM) && t !== 'count') toast('Set the SCALE first — quantities will be 0 until then.');
+  hint(HINTS[t]);
+  if (t !== 'select' && t !== 'calibrate' && t !== 'count' && !Number(S.plan?.pxPerM)) toast('Set the SCALE first — quantities will be 0 until then.');
 }
 function cancelSketch() { S.pts = []; S.mouse = null; draw(); $('#live').textContent = '—'; }
 ov.addEventListener('mousemove', e => { if (S.tool === 'select' || !S.pts.length) return; S.mouse = toPage(e); draw(); liveReadout(); });
 ov.addEventListener('click', e => {
-  if (!S.pdfDoc) return;
+  if (!S.pdfDoc && !S.img) return;
   const p = toPage(e);
   if (S.tool === 'select') { S.hl = hitTest(p); draw(); renderItems(); return; }
   S.pts.push(p);
@@ -525,9 +563,9 @@ ov.addEventListener('click', e => {
 });
 ov.addEventListener('dblclick', e => { e.preventDefault(); finishSketch(); });
 document.addEventListener('keydown', e => {
-  if ($('#modal').classList.contains('open') || $('#calModal').classList.contains('open')) return;
+  if ($('#calModal').classList.contains('open') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   if (e.key === 'Enter') finishSketch();
-  if (e.key === 'Escape') cancelSketch();
+  if (e.key === 'Escape') { if (S.pts.length) cancelSketch(); else if (S.draft) closeDraft(); }
   if (e.key === 'Backspace' && S.pts.length) { S.pts.pop(); draw(); }
 });
 function liveReadout() {
@@ -539,25 +577,22 @@ function liveReadout() {
   else v = fmt(measure('area', live)) + ' ' + UNITS.area + (t === 'volume' ? ' footprint' : '');
   $('#live').textContent = v;
 }
-function finishSketch() {
+async function finishSketch() {
   const t = S.tool, n = S.pts.length;
-  if (t === 'select' || t === 'calibrate') return;
-  if (!n) return;
-  // dblclick adds a duplicate point — drop it
-  if (n > 1 && dist(S.pts[n - 1], S.pts[n - 2]) < 1) S.pts.pop();
+  if (t === 'select' || t === 'calibrate' || !n || !S.draft) return;
+  if (n > 1 && dist(S.pts[n - 1], S.pts[n - 2]) < 1) S.pts.pop(); // dblclick duplicate
   if (t === 'linear' && S.pts.length < 2) return toast('Need at least 2 points');
   if ((t === 'area' || t === 'volume') && S.pts.length < 3) return toast('Need at least 3 corners');
-  S.pending = { type: t, pts: S.pts.slice() }; S.pts = []; S.mouse = null; draw();
-  openItemModal();
+  const part = S.pts.slice(); S.pts = []; S.mouse = null;
+  await commitPart(part);
 }
 function hitTest(p) {
   const tol = 8 / S.zoom; let best = null;
-  S.items.filter(i => i.page === S.page).forEach(it => {
-    const g = it.geometry || [];
+  S.items.filter(i => i.page === S.page).forEach(it => it.parts.forEach(g => {
     if (it.type === 'count') { if (g.some(q => dist(q, p) < tol * 1.5)) best = it.itemId; return; }
     if ((it.type === 'area' || it.type === 'volume') && pointInPoly(p, g)) { best = it.itemId; return; }
     for (let i = 1; i < g.length; i++) if (segDist(p, g[i - 1], g[i]) < tol) { best = it.itemId; return; }
-  });
+  }));
   return best;
 }
 function pointInPoly(p, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; }
@@ -573,36 +608,89 @@ $('#calSave').onclick = async () => {
   await api('updatePlanScale', S.plan.planId, S.plan.pxPerM, S.page, S.units);
   toast('Scale set: 1 ' + UNITS.linear + ' = ' + fmt(S.plan.pxPerM / uf(), 1) + ' px'); setTool('select'); renderAll();
 };
-function updateScalePill() { const p = $('#scalePill'); const k = Number(S.plan?.pxPerM); p.textContent = k ? '1 ' + UNITS.linear + ' = ' + fmt(k / uf(), 1) + ' px' : 'Not calibrated'; p.className = 'pill' + (k ? '' : ' warn'); $('#calLenL').textContent = 'Known dimension (' + UNITS.linear + ')'; $('#mDepthL').textContent = 'Depth / thickness (' + UNITS.linear + ')'; }
+function updateScalePill() { const p = $('#scalePill'); const k = Number(S.plan?.pxPerM); p.textContent = k ? '1 ' + UNITS.linear + ' = ' + fmt(k / uf(), 1) + ' px' : 'Not calibrated'; p.className = 'pill' + (k ? '' : ' warn'); $('#calLenL').textContent = 'Known dimension (' + UNITS.linear + ')'; $('#dDepthL').textContent = 'Depth / thickness (' + UNITS.linear + ')'; }
 
-/* ================= ITEM MODAL ================= */
-function openItemModal(existing) {
-  const t = existing ? existing.type : S.pending.type;
-  const pts = existing ? existing.geometry : S.pending.pts;
-  $('#mTitle').textContent = existing ? 'Edit item' : 'New ' + t + ' item';
-  $('#mDepthF').style.display = t === 'volume' ? 'flex' : 'none';
-  $('#mDepth').value = existing?.depth || 0.10;
-  $('#mName').value = existing?.name || ''; $('#mBom').value = existing?.bomCode || ''; $('#mPrice').value = existing?.unitPrice || '';
-  const upd = () => { const q = measure(t, pts, $('#mDepth').value); $('#mSub').textContent = 'Measured: ' + fmt(q, t === 'count' ? 0 : 3) + ' ' + UNITS[t]; };
-  $('#mDepth').oninput = upd; upd();
-  $('#modal').classList.add('open'); $('#modal').dataset.edit = existing ? existing.itemId : '';
-  setTimeout(() => $('#mName').focus(), 200);
+/* ================= ITEM DRAFT (name → color → line type → trace) ================= */
+const ICON = { linear: '<path d="M4 18L10 8l4 6 6-10"/>', area: '<path d="M5 5h10l4 6-3 8H5z"/>', volume: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>', count: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/>' };
+$('#dSwatches').innerHTML = PALETTE.map(c => `<div class="swatch" data-c="${c}" style="background:${c}"></div>`).join('');
+$('#dSwatches').querySelectorAll('.swatch').forEach(el => el.onclick = () => { S.draft.color = el.dataset.c; syncDraftUI(); });
+$('#dStyle').querySelectorAll('button').forEach(b => b.onclick = () => { S.draft.style = b.dataset.st; syncDraftUI(); });
+function nextColor() { const used = new Set(S.items.map(i => i.color)); return PALETTE.find(c => !used.has(c)) || PALETTE[S.items.length % PALETTE.length]; }
+function openDraft(existing, type) {
+  setTool('select');
+  S.draft = existing
+    ? { itemId: existing.itemId, type: existing.type, name: existing.name, bomCode: existing.bomCode, unitPrice: existing.unitPrice, depth: existing.depth, color: existing.color, style: existing.style || 'solid', phase: 'setup' }
+    : { itemId: null, type, name: '', bomCode: '', unitPrice: '', depth: 0.10, color: nextColor(), style: 'solid', phase: 'setup' };
+  $('#dName').value = S.draft.name || ''; $('#dBom').value = S.draft.bomCode || ''; $('#dPrice').value = S.draft.unitPrice || ''; $('#dDepth').value = S.draft.depth || 0.10;
+  $('#dTitle').textContent = existing ? 'Edit ' + existing.type + ' item' : 'New ' + type + ' item';
+  $('#dSub').textContent = existing ? 'Change details, or add more parts on the plan' : 'Name it first, then trace it on the plan';
+  $('#dDepthF').style.display = S.draft.type === 'volume' ? 'flex' : 'none';
+  $('#dStyleF').style.display = S.draft.type === 'count' ? 'none' : 'flex';
+  $('#dDelete').style.display = existing ? 'inline-flex' : 'none';
+  $('#dStart').innerHTML = existing ? '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save' : '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg>Start tracing';
+  document.querySelector('.tab[data-tab=items]').click();
+  $('#draftCard').style.display = 'block'; $('#traceCard').style.display = 'none';
+  syncDraftUI(); renderItems(); draw();
+  setTimeout(() => $('#dName').focus(), 50);
 }
-$('#mCancel').onclick = () => { $('#modal').classList.remove('open'); S.pending = null; };
-$('#mSave').onclick = async () => {
-  const editId = $('#modal').dataset.edit;
-  const base = editId ? S.items.find(i => i.itemId === editId) : { planId: S.plan.planId, type: S.pending.type, geometry: S.pending.pts, page: S.page, color: COLORS[S.pending.type] };
-  const t = base.type;
-  const it = { ...base, name: $('#mName').value.trim() || (t + ' item'), bomCode: $('#mBom').value.trim(), depth: t === 'volume' ? Number($('#mDepth').value) : '', unitPrice: Number($('#mPrice').value) || 0, unit: UNITS[t] };
-  it.qty = Number(measure(t, it.geometry, it.depth).toFixed(3));
-  it.geometry = { page: it.page, pts: it.geometry.pts ? it.geometry.pts : it.geometry }; // persisted shape
-  $('#modal').classList.remove('open'); S.pending = null;
-  const saved = await api('saveItem', { ...it, geometry: it.geometry });
-  const norm = normalizeItem(saved);
-  const i = S.items.findIndex(x => x.itemId === norm.itemId); if (i >= 0) S.items[i] = norm; else S.items.push(norm);
-  toast('Saved ' + norm.name); setTool('select'); renderAll();
+function syncDraftUI() {
+  const d = S.draft; if (!d) return;
+  $('#dSw').style.background = d.color; $('#dIcon').innerHTML = ICON[d.type];
+  $('#dSwatches').querySelectorAll('.swatch').forEach(el => el.classList.toggle('sel', el.dataset.c === d.color));
+  $('#dStyle').querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.st === d.style));
+  document.querySelectorAll('.tool[data-tool]').forEach(b => b.classList.toggle('active', d.phase === 'tracing' && b.dataset.tool === d.type));
+}
+function readDraftFields() { const d = S.draft; d.name = $('#dName').value.trim(); d.bomCode = $('#dBom').value.trim(); d.unitPrice = Number($('#dPrice').value) || 0; d.depth = d.type === 'volume' ? (Number($('#dDepth').value) || 0) : ''; }
+function closeDraft() { S.draft = null; S.pts = []; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none'; setTool('select'); renderItems(); draw(); }
+$('#dCancel').onclick = closeDraft;
+$('#dDelete').onclick = () => { const id = S.draft?.itemId; closeDraft(); if (id) delItem(id); };
+$('#dStart').onclick = async () => {
+  readDraftFields(); const d = S.draft;
+  if (!d.name) { $('#dName').focus(); return toast('Give the item a name first'); }
+  if (d.itemId) { // edit: save fields, then offer to keep tracing
+    const it = S.items.find(i => i.itemId === d.itemId);
+    Object.assign(it, { name: d.name, bomCode: d.bomCode, unitPrice: d.unitPrice, depth: d.depth, color: d.color, style: d.style });
+    it.qty = Number(measureParts(it).toFixed(3));
+    await persistItem(it); toast('Saved ' + it.name);
+  }
+  startTracing();
 };
-function normalizeItem(it) { const g = it.geometry || {}; return { ...it, page: g.page || 1, geometry: g.pts || [], qty: Number(it.qty) || 0, unitPrice: Number(it.unitPrice) || 0 }; }
+function startTracing() {
+  const d = S.draft; d.phase = 'tracing';
+  $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'block';
+  $('#tSw').style.background = d.color; $('#tIcon').innerHTML = ICON[d.type]; $('#tName').textContent = d.name;
+  $('#tHint').textContent = HINTS[d.type].replace(' · Esc cancels', '');
+  setTool(d.type); syncDraftUI(); updateTraceCard();
+}
+function updateTraceCard() {
+  const d = S.draft; const it = d.itemId ? S.items.find(i => i.itemId === d.itemId) : null;
+  const q = it ? it.qty : 0, n = it ? it.parts.length : 0;
+  $('#tQty').innerHTML = fmt(q, d.type === 'count' ? 0 : 2) + '<small>' + UNITS[d.type] + '</small>';
+  $('#tParts').textContent = n + (n === 1 ? ' part' : ' parts') + (d.type === 'count' ? ' · click to add pieces' : ' · trace another to add to this item');
+  $('#tUndo').style.display = n ? 'inline-flex' : 'none';
+}
+function measureParts(it) { return it.parts.reduce((s, pts) => s + measure(it.type, pts, it.depth), 0); }
+async function persistItem(it) {
+  const payload = { ...it, geometry: { page: it.page, parts: it.parts } }; delete payload.parts;
+  const saved = await api('saveItem', payload); const norm = normalizeItem(saved);
+  const i = S.items.findIndex(x => x.itemId === norm.itemId); if (i >= 0) S.items[i] = norm; else S.items.push(norm);
+  return norm;
+}
+async function commitPart(part) {
+  const d = S.draft; let it = d.itemId ? S.items.find(i => i.itemId === d.itemId) : null;
+  if (!it) it = { planId: S.plan.planId, type: d.type, name: d.name, bomCode: d.bomCode, unitPrice: d.unitPrice, depth: d.depth, color: d.color, style: d.style, unit: UNITS[d.type], page: S.page, parts: [] };
+  it.parts = [...it.parts, part]; it.qty = Number(measureParts(it).toFixed(3));
+  draw(); $('#live').textContent = '—';
+  const norm = await persistItem(it); d.itemId = norm.itemId; S.hl = norm.itemId;
+  updateTraceCard(); renderItems(); draw();
+}
+$('#tUndo').onclick = async () => { const it = S.items.find(i => i.itemId === S.draft?.itemId); if (!it || !it.parts.length) return; it.parts = it.parts.slice(0, -1); it.qty = Number(measureParts(it).toFixed(3)); await persistItem(it); updateTraceCard(); renderItems(); draw(); };
+$('#tDone').onclick = () => { const it = S.items.find(i => i.itemId === S.draft?.itemId); if (it) toast(it.name + ': ' + fmt(it.qty, it.type === 'count' ? 0 : 2) + ' ' + it.unit); if (!it) toast('Nothing traced'); closeDraft(); };
+function normalizeItem(it) {
+  const g = it.geometry || {}; const parts = g.parts ? g.parts : (g.pts ? [g.pts] : []);
+  const out = { ...it, page: g.page || 1, parts, qty: Number(it.qty) || 0, unitPrice: Number(it.unitPrice) || 0, style: it.style || 'solid', color: it.color || COLORS[it.type] };
+  delete out.geometry; return out;
+}
 
 /* ================= PLANS ================= */
 /* ----- start screen ----- */
@@ -625,6 +713,9 @@ async function pickFile(f) {
   if (ext === 'dwg' || ext === 'dxf') { $('#cadNote').style.display = 'block'; return; }
   if (!['pdf', 'png', 'jpg', 'jpeg', 'webp'].includes(ext)) return toast('Please choose a PDF or an image (JPG/PNG)');
   $('#cadNote').style.display = 'none';
+  const dup = (S.plansCache || []).find(p => p.name === f.name);
+  if (dup && !confirm('"' + f.name + '" is already uploaded.\n\nOK = open the saved copy (keeps its tracings)\nCancel = upload it again as a new plan')) { /* upload anyway */ }
+  else if (dup) { $('#planSel').value = dup.planId; return openPlan(dup.planId); }
   W.file = f; W.b64 = await readB64(f);
   $('#wFile').textContent = f.name; $('#wFileInfo').textContent = (f.size / 1024 / 1024).toFixed(2) + ' MB · ' + (ext === 'pdf' ? 'PDF' : 'Image');
   const pdf = ext === 'pdf';
@@ -644,6 +735,7 @@ $('#wOpen').onclick = async () => {
   try {
     const plan = await api('savePlan', { name: W.file.name, base64: W.b64, mimeType: W.file.type, units: W.units });
     await refreshPlans(); $('#planSel').value = plan.planId;
+    S.draft = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
     S.plan = S.plansCache.find(p => p.planId === plan.planId) || plan; S.units = W.units; S.page = 1; S.hl = null; cancelSketch();
     await loadDoc(W.b64, W.file.name);
     S.items = []; S.progress = [];
@@ -664,11 +756,13 @@ async function refreshPlans() {
 }
 function renderExisting() {
   const list = S.plansCache || []; $('#existingWrap').style.display = list.length ? 'block' : 'none';
-  $('#existing').innerHTML = list.map(p => `<button class="btn" data-open="${p.planId}"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>${esc(p.name)} <span class="muted" style="font-weight:500;margin-left:6px">${p.units || 'm'} · ${Number(p.pxPerM) ? 'scaled' : 'not calibrated'}</span></button>`).join('');
+  $('#existing').innerHTML = list.map(p => `<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn" style="flex:1" data-open="${p.planId}"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>${esc(p.name)} <span class="muted" style="font-weight:500;margin-left:6px">${p.units || 'm'} · ${Number(p.pxPerM) ? 'scaled' : 'not calibrated'}</span></button><button class="btn danger" title="Delete this plan and its tracings" data-delplan="${p.planId}">✕</button></div>`).join('');
   $('#existing').querySelectorAll('[data-open]').forEach(b => b.onclick = () => { $('#planSel').value = b.dataset.open; openPlan(b.dataset.open); });
+  $('#existing').querySelectorAll('[data-delplan]').forEach(b => b.onclick = async () => { const p = list.find(x => x.planId === b.dataset.delplan); if (!confirm('Delete "' + p.name + '" and all its tracings? This cannot be undone.')) return; b.innerHTML = '<span class="spin"></span>'; await api('deletePlan', p.planId); if (S.plan?.planId === p.planId) S.plan = null; await refreshPlans(); toast('Plan deleted'); });
 }
 $('#planSel').onchange = e => e.target.value && openPlan(e.target.value);
 async function openPlan(planId, b64) {
+  S.draft = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
   S.plan = S.plansCache.find(p => p.planId === planId); S.units = (S.plan.units === 'ft') ? 'ft' : 'm'; S.page = Number(S.plan.page) || 1; S.hl = null; cancelSketch();
   hideWelcome(); $('#stageInner').style.opacity = .3;
   if (!b64) b64 = (await api('getPlanFile', S.plan.fileId)).base64;
@@ -685,8 +779,6 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => { document.quer
 const doneBefore = (id, wk) => S.progress.filter(p => p.itemId === id && (!wk || p.weekEnding < wk)).reduce((s, p) => s + Number(p.qtyDone || 0), 0);
 const doneOn = (id, wk) => S.progress.filter(p => p.itemId === id && p.weekEnding === wk).reduce((s, p) => s + Number(p.qtyDone || 0), 0);
 const doneAll = id => doneBefore(id, null);
-const ICON = { linear: '<path d="M4 18L10 8l4 6 6-10"/>', area: '<path d="M5 5h10l4 6-3 8H5z"/>', volume: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>', count: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/>' };
-
 function renderAll() { draw(); renderItems(); renderProgress(); renderBilling(); }
 function renderItems() {
   const total = S.items.reduce((s, i) => s + i.qty * i.unitPrice, 0);
@@ -695,14 +787,14 @@ function renderItems() {
     const pct = it.qty ? Math.min(100, doneAll(it.itemId) / it.qty * 100) : 0;
     return `<div class="card item ${it.itemId === S.hl ? 'hl' : ''}" data-id="${it.itemId}">
       <div class="sw" style="background:${it.color}"><svg viewBox="0 0 24 24">${ICON[it.type]}</svg></div>
-      <div><div class="n">${esc(it.name)}</div><div class="m">${it.bomCode ? esc(it.bomCode) + ' · ' : ''}p.${it.page} · ${peso(it.unitPrice)}/${it.unit}${it.type === 'volume' ? ' · d=' + it.depth + ' m' : ''}</div>
+      <div><div class="n">${esc(it.name)}</div><div class="m">${it.bomCode ? esc(it.bomCode) + ' · ' : ''}p.${it.page} · ${it.parts.length} part${it.parts.length === 1 ? '' : 's'} · ${peso(it.unitPrice)}/${it.unit}${it.type === 'volume' ? ' · d=' + it.depth + ' ' + UNITS.linear : ''}</div>
         <div class="bar"><i style="width:${pct}%"></i></div></div>
       <div class="q">${fmt(it.qty, it.type === 'count' ? 0 : 2)} ${it.unit}<small>${pct.toFixed(0)}% done</small>
         <div class="row" style="justify-content:flex-end;gap:4px;margin-top:4px"><button class="btn" style="padding:3px 7px;font-size:11px" data-edit="${it.itemId}">Edit</button><button class="btn danger" style="padding:3px 7px;font-size:11px" data-del="${it.itemId}">✕</button></div></div>
     </div>`;
   }).join('') || '<div class="muted" style="text-align:center;padding:30px 10px">No items yet. Pick a tool on the left and trace the plan.</div>';
   $('#itemList').querySelectorAll('.item').forEach(el => el.onclick = e => {
-    if (e.target.dataset.edit) return openItemModal(S.items.find(i => i.itemId === e.target.dataset.edit));
+    if (e.target.dataset.edit) return openDraft(S.items.find(i => i.itemId === e.target.dataset.edit));
     if (e.target.dataset.del) return delItem(e.target.dataset.del);
     const it = S.items.find(i => i.itemId === el.dataset.id); S.hl = it.itemId;
     if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw();

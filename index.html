@@ -263,7 +263,7 @@ td input{width:84px;padding:6px 8px}
 /* Paste your Apps Script web-app URL here (…/exec) OR use the Connect button — it is remembered in this browser. */
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwI8eC1JX89JOR--gbhYXEfDw-kkddzjqgNKA2cHt7Dm62iH8R6245m4fSDzSFXbIMKFA/exec';
 const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
-let API_URL = localStorage.getItem('planbill_api') || DEFAULT_API_URL;
+let API_URL = DEFAULT_API_URL || localStorage.getItem('planbill_api') || '';
 const demo = { plans: [], items: [], progress: [], files: {} };
 function api(fn, ...args) {
   return new Promise((res, rej) => {
@@ -598,7 +598,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 (async () => {
   const d = new Date(); d.setDate(d.getDate() + (6 - d.getDay())); $('#weekEnd').value = d.toISOString().slice(0, 10);
   $('#connBtn').onclick = connectApi;
-  if (HAS_GAS) $('#connBtn').style.display = 'none';
+  if (HAS_GAS || DEFAULT_API_URL) $('#connBtn').style.display = 'none';
   updateConnPill();
   await refreshPlans();
   if (!HAS_GAS && !API_URL) toast('Demo mode — press Connect and paste your Apps Script URL to save for real');

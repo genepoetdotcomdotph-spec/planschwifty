@@ -1,5 +1,5 @@
 // PlanBill service worker — caches the app shell so it opens instantly / offline (data still needs internet)
-const CACHE = 'planbill-v1';
+const CACHE = 'planbill-v2';
 const SHELL = [
   './', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',

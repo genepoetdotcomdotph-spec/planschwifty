@@ -100,7 +100,7 @@ main{display:grid;grid-template-columns:300px 1fr 380px;min-height:0}
 /* canvas area */
 .stage{position:relative;overflow:auto;background:
   radial-gradient(circle,#cbd5e1 1px,transparent 1px) 0 0/22px 22px, var(--bg)}
-.stage-inner{position:relative;display:inline-block;margin:28px;box-shadow:0 20px 50px rgba(15,23,42,.15);border-radius:6px;overflow:hidden;background:#fff;transition:opacity .4s}
+.stage-inner{position:relative;display:inline-block;margin:28px;box-shadow:0 20px 50px rgba(15,23,42,.15);border-radius:6px;overflow:hidden;background:#fff;transition:opacity .4s;vertical-align:top}
 #pdf,#ov{display:block}
 #ov{position:absolute;inset:0;cursor:crosshair}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:40px}
@@ -289,8 +289,10 @@ td input{width:84px;padding:6px 8px}
       </div>
     </div>
     <div class="stage-inner" id="stageInner" style="display:none">
-      <canvas id="pdf"></canvas>
-      <canvas id="ov"></canvas>
+      <div id="zoomWrap" style="position:relative;transform-origin:0 0;will-change:transform">
+        <canvas id="pdf"></canvas>
+        <canvas id="ov"></canvas>
+      </div>
     </div>
     <div class="hud">
       <div class="card">
@@ -535,8 +537,10 @@ async function buildCache(pageNo, wantScale) {
   cache = { page: pageNo, scale, canvas: c, w: vp1.width, h: vp1.height, maxScale };
   return cache;
 }
+let renderedZoom = 1; // zoom the canvases are actually drawn at (visual zoom may differ during a gesture)
+const wrap = $('#zoomWrap');
 function blit() {
-  const z = S.zoom;
+  const z = S.zoom; renderedZoom = z; wrap.style.transform = ''; $('#stageInner').style.width = ''; $('#stageInner').style.height = '';
   if (S.img) {
     pdfC.width = ov.width = Math.round(S.img.naturalWidth * z); pdfC.height = ov.height = Math.round(S.img.naturalHeight * z);
     pdfC.getContext('2d').drawImage(S.img, 0, 0, pdfC.width, pdfC.height);
@@ -552,26 +556,40 @@ async function renderPage() {
   if (!S.pdfDoc && !S.img) return;
   if (S.pdfDoc && (!cache || cache.page !== S.page)) { cache = null; await buildCache(S.page, Math.max(S.zoom, 1.5) * (window.devicePixelRatio || 1)); }
   blit();
-  // sharpen after zooming stops, only if the current zoom out-resolves the bitmap
-  if (S.pdfDoc && cache && S.zoom * (window.devicePixelRatio || 1) > cache.scale * 1.15 && cache.scale < cache.maxScale - 0.01) {
-    clearTimeout(sharpenTimer);
-    sharpenTimer = setTimeout(async () => { const z = S.zoom; await buildCache(S.page, z * (window.devicePixelRatio || 1) * 1.25); if (S.zoom === z) blit(); }, 280);
-  }
 }
 const stage = $('#stage');
 /* zoom keeping the point under (sx, sy) [stage-relative] fixed */
-let zoomReq = null;
-function zoomTo(newZoom, sx, sy) {
-  newZoom = Math.max(.15, Math.min(8, newZoom)); if (!S.pdfDoc && !S.img) return;
-  zoomReq = { newZoom, sx, sy };
-  if (zoomReq.raf) return; // coalesce wheel events into one frame
-  zoomReq.raf = requestAnimationFrame(async () => {
-    const r = zoomReq; zoomReq = null;
-    const m = 28; // .stage-inner margin
-    const px = (stage.scrollLeft + r.sx - m) / S.zoom, py = (stage.scrollTop + r.sy - m) / S.zoom; // page coords under cursor
-    S.zoom = r.newZoom; await renderPage();
-    stage.scrollLeft = px * S.zoom + m - r.sx; stage.scrollTop = py * S.zoom + m - r.sy;
-  });
+/* ---- smooth, blink-free zoom: ease toward the target with a GPU transform, re-render once settled ---- */
+let zoomAnim = null, settleTimer = null;
+const M = 28; // .stage-inner margin
+function applyVisualZoom() {
+  const f = S.zoom / renderedZoom;
+  wrap.style.transform = f === 1 ? '' : `scale(${f})`;
+  const inner = $('#stageInner'); inner.style.width = Math.round(pdfC.width * f) + 'px'; inner.style.height = Math.round(pdfC.height * f) + 'px';
+}
+function zoomTo(target, sx, sy) {
+  target = Math.max(.15, Math.min(8, target)); if (!S.pdfDoc && !S.img) return;
+  clearTimeout(settleTimer);
+  if (!zoomAnim) { zoomAnim = { target, sx, sy }; requestAnimationFrame(zoomStep); } else Object.assign(zoomAnim, { target, sx, sy });
+}
+function zoomStep() {
+  const a = zoomAnim; if (!a) return;
+  const cur = S.zoom; let next = cur + (a.target - cur) * 0.38;
+  if (Math.abs(a.target - next) < 0.0015) next = a.target;
+  const px = (stage.scrollLeft + a.sx - M) / cur, py = (stage.scrollTop + a.sy - M) / cur; // page point under cursor
+  S.zoom = next; applyVisualZoom();
+  stage.scrollLeft = px * next + M - a.sx; stage.scrollTop = py * next + M - a.sy;
+  if (next !== a.target) requestAnimationFrame(zoomStep);
+  else { zoomAnim = null; settleTimer = setTimeout(settleZoom, 90); }
+}
+async function settleZoom() {
+  if (zoomAnim) return;
+  const px = (stage.scrollLeft) , py = (stage.scrollTop);
+  blit(); // re-render crisp at the real zoom (same visual size, so no jump)
+  stage.scrollLeft = px; stage.scrollTop = py;
+  if (S.pdfDoc && cache && S.zoom * (window.devicePixelRatio || 1) > cache.scale * 1.15 && cache.scale < cache.maxScale - 0.01) {
+    const z = S.zoom; await buildCache(S.page, z * (window.devicePixelRatio || 1) * 1.25); if (S.zoom === z && !zoomAnim) blit();
+  }
 }
 function centerZoom(f) { const r = stage.getBoundingClientRect(); zoomTo(S.zoom * f, r.width / 2, r.height / 2); }
 $('#zoomIn').onclick = () => centerZoom(1.25);
@@ -611,7 +629,7 @@ stage.addEventListener('wheel', e => {
   if (!S.pdfDoc && !S.img) return;
   e.preventDefault();
   const r = stage.getBoundingClientRect();
-  const f = Math.exp(-e.deltaY * 0.0015);
+  const f = Math.exp(-e.deltaY * 0.0012);
   zoomTo(S.zoom * f, e.clientX - r.left, e.clientY - r.top);
 }, { passive: false });
 $('#prevPg').onclick = () => { if (S.page > 1) { S.page--; cancelSketch(); renderPage(); } };
@@ -651,7 +669,7 @@ function draw() {
 }
 function drawDim(pts) {
   if (pts.length < 2) { drawShape('linear', pts, '#475569', true, null, true, 'solid', 0); return; }
-  const z = S.zoom, [a, b] = pts; octx.save(); octx.strokeStyle = '#475569'; octx.lineWidth = 1.5; octx.setLineDash([]);
+  const z = renderedZoom, [a, b] = pts; octx.save(); octx.strokeStyle = '#475569'; octx.lineWidth = 1.5; octx.setLineDash([]);
   octx.beginPath(); octx.moveTo(a.x * z, a.y * z); octx.lineTo(b.x * z, b.y * z); octx.stroke();
   const ang = Math.atan2(b.y - a.y, b.x - a.x), t = 7; [a, b].forEach(p => { octx.beginPath(); octx.moveTo(p.x * z - Math.sin(ang) * t, p.y * z + Math.cos(ang) * t); octx.lineTo(p.x * z + Math.sin(ang) * t, p.y * z - Math.cos(ang) * t); octx.stroke(); });
   const label = Number(S.plan?.pxPerM) ? fmt(measure('linear', pts), 3) + ' ' + UNITS.linear : fmt(polyLen(pts), 0) + ' px';
@@ -659,7 +677,7 @@ function drawDim(pts) {
   octx.fillStyle = '#475569'; roundRect(cx - w / 2, cy - 20, w, 18, 6); octx.fillStyle = '#fff'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(label, cx, cy - 11); octx.restore();
 }
 function drawShape(type, pts, color, hl, label, sketching, style, countOffset) {
-  const z = S.zoom; if (!pts || !pts.length) return;
+  const z = renderedZoom; if (!pts || !pts.length) return;
   octx.save(); octx.lineWidth = hl ? 3.5 : 2.5; octx.strokeStyle = color; octx.fillStyle = color + '33';
   octx.lineJoin = 'round'; octx.lineCap = 'round';
   if (type === 'count') {

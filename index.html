@@ -84,6 +84,7 @@ main{display:grid;grid-template-columns:300px 1fr 380px;min-height:0}
 .tn.ti .eye{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;border:0;background:transparent;cursor:pointer;flex:none}
 .tn.ti .eye svg{width:14px;height:14px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tn.ti .eye.off svg{stroke:#cbd5e1}
+.tn.ti .eye.act{opacity:0;transition:opacity .2s}.tn.ti .eye.act svg{stroke:var(--muted)}.tn.ti:hover .eye.act,.tn.ti.sel .eye.act{opacity:1}.tn.ti .eye.act:hover{background:var(--accent-soft)}.tn.ti .eye.act:hover svg{stroke:var(--accent)}
 .tn.ti.hid{opacity:.5}
 .acc{border-top:1px solid var(--line)}
 .acc .ah{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;font-weight:600;cursor:pointer;user-select:none}
@@ -209,6 +210,10 @@ td input{width:84px;padding:6px 8px}
 .seg button{flex:1;font:inherit;font-size:12px;font-weight:600;padding:8px 6px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s,color .2s}
 .seg button.sel{background:var(--ink);color:#fff}
 .seg svg{width:34px;height:10px;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round}
+.asmrow{display:grid;grid-template-columns:1fr 54px 64px 74px 24px;gap:5px;align-items:center}
+.asmrow input{padding:6px 7px;font-size:12px;min-width:0}
+.asmrow .x{border:0;background:transparent;color:#b91c1c;cursor:pointer;font-size:14px}
+.asmh{display:grid;grid-template-columns:1fr 54px 64px 74px 24px;gap:5px;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:0 2px}
 .tracing{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tracing .l{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.65);font-weight:600}
 .tracing .v{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -268,6 +273,8 @@ td input{width:84px;padding:6px 8px}
   <div class="rg"><div class="rg-items">
     <button class="tool sm" id="newPlanBtn" title="Upload a new plan"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/><path d="M12 18v-6m-3 3h6"/></svg></div><span>New</span></button>
     <button class="tool sm" id="openPlanBtn" title="Open a saved plan"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><span>Open</span></button>
+    <button class="tool sm" id="undoBtn" title="Undo (Ctrl+Z)" disabled><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></div><span>Undo</span></button>
+    <button class="tool sm" id="redoBtn" title="Redo (Ctrl+Y)" disabled><div class="ic"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/></svg></div><span>Redo</span></button>
     <button class="tool sm" id="printBtn" title="Print the billing sheet"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M6 14h12v7H6z"/></svg></div><span>Print</span></button>
     <button class="tool sm" id="dbBtn" title="Open the Google Sheet database"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></div><span>Sheet</span></button>
   </div><div class="rg-label">Job</div></div>
@@ -281,6 +288,8 @@ td input{width:84px;padding:6px 8px}
     <button class="tool sm" id="zoomIn" title="Zoom in"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M11 8v6M8 11h6"/></svg></div><span>Zoom in</span></button>
     <button class="tool sm" id="zoomOut" title="Zoom out"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M8 11h6"/></svg></div><span>Zoom out</span></button>
     <button class="tool sm" id="fitBtn" title="Fit whole page"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></div><span>Fit page</span></button>
+    <button class="tool sm" id="rotL" title="Rotate 90° counter-clockwise"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9"/><path d="M3 4v5h5"/></svg></div><span>Rotate ↺</span></button>
+    <button class="tool sm" id="rotR" title="Rotate 90° clockwise"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-9-9"/><path d="M21 4v5h-5"/></svg></div><span>Rotate ↻</span></button>
     <button class="tool sm active" data-tool="select" title="Select / pan"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg></div><span>Select</span></button>
   </div><div class="rg-label">Zoom / Pan</div></div>
 
@@ -364,6 +373,10 @@ td input{width:84px;padding:6px 8px}
         <div class="row" style="gap:10px"><div class="field" style="flex:1;margin:0"><label>BOM code / pay item</label><input type="text" id="dBom" placeholder="PL-04"></div><div class="field" style="flex:1;margin:0"><label>Unit price (₱)</label><input type="number" id="dPrice" step="0.01" placeholder="0.00"></div></div>
         <div class="field" id="dDepthF" style="display:none;margin-top:10px"><label id="dDepthL">Depth / thickness (m)</label><input type="number" id="dDepth" step="0.01" value="0.10"></div>
         <div class="field" style="margin-top:10px"><label>Color</label><div class="swatches" id="dSwatches"></div></div>
+        <div class="field" style="margin-top:10px"><label style="display:flex;align-items:center;gap:8px">Sub-materials (assembly) <span class="muted" style="font-weight:500;text-transform:none;letter-spacing:0">per 1 <span id="dAsmUnit">m</span> of this item</span><span class="spacer"></span><select id="dAsmTpl" style="padding:4px 8px;font-size:12px;max-width:150px"><option value="">Load template…</option></select></label>
+          <div id="dAsmRows" style="display:flex;flex-direction:column;gap:6px"></div>
+          <div class="row" style="margin-top:6px"><button class="btn" id="dAsmAdd" style="padding:5px 10px;font-size:12px">+ Add sub-material</button><button class="btn" id="dAsmSave" style="padding:5px 10px;font-size:12px" title="Save this list as a reusable template">Save as template</button><span class="muted" id="dAsmRate" style="margin-left:auto;font-size:12px"></span></div>
+        </div>
         <div class="field" id="dStyleF"><label>Line type</label><div class="seg" id="dStyle">
           <button data-st="solid"><svg viewBox="0 0 34 10"><path d="M2 5h30"/></svg>Solid</button>
           <button data-st="dashed"><svg viewBox="0 0 34 10"><path d="M2 5h30" stroke-dasharray="7 4"/></svg>Dashed</button>
@@ -501,6 +514,10 @@ const localApi = {
   savePlan: p => { const pl = { planId: uid('PLN'), name: p.name, fileId: uid('F'), pxPerM: '', page: 1, units: p.units || 'm' }; demo.files[pl.fileId] = p.base64; demo.plans.push(pl); return pl; },
   getPlanFile: id => ({ base64: demo.files[id] }),
   updatePlanScale: (id, s, pg, u) => { const p = demo.plans.find(x => x.planId === id); p.pxPerM = s; p.page = pg; p.units = u || p.units; return true; },
+  updatePlanRotation: (id, r) => { const p = demo.plans.find(x => x.planId === id); p.rotation = r; return true; },
+  listAssemblies: () => demo.assemblies || [],
+  saveAssembly: a => { demo.assemblies = demo.assemblies || []; if (!a.assemblyId) { a.assemblyId = uid('ASM'); demo.assemblies.push(a); } else Object.assign(demo.assemblies.find(x => x.assemblyId === a.assemblyId), a); return a; },
+  deleteAssembly: id => { demo.assemblies = (demo.assemblies || []).filter(a => a.assemblyId !== id); return true; },
   listItems: pid => demo.items.filter(i => i.planId === pid),
   saveItem: it => { if (!it.itemId) { it.itemId = uid('ITM'); demo.items.push(it); } else Object.assign(demo.items.find(x => x.itemId === it.itemId), it); return it; },
   deletePlan: id => { demo.plans = demo.plans.filter(p => p.planId !== id); demo.items = demo.items.filter(i => i.planId !== id); return true; },
@@ -514,7 +531,7 @@ const localApi = {
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const S = {
   pdfDoc: null, img: null, numPages: 1, page: 1, zoom: 1.2, plan: null, items: [], progress: [],
-  tool: 'select', pts: [], mouse: null, hl: null, pending: null, units: 'm', draft: null, dim: null, hidden: new Set(JSON.parse(localStorage.getItem('planbill_hidden') || '[]'))
+  tool: 'select', pts: [], mouse: null, hl: null, pending: null, units: 'm', draft: null, dim: null, rot: 0, selPart: null, hidden: new Set(JSON.parse(localStorage.getItem('planbill_hidden') || '[]'))
 };
 const COLORS = { linear: '#2563eb', area: '#16a34a', volume: '#9333ea', count: '#ea580c', calibrate: '#dc2626' };
 const UNIT_SETS = { m: { linear: 'm', area: 'm²', volume: 'm³', count: 'pcs', f: 1 }, ft: { linear: 'ft', area: 'ft²', volume: 'ft³', count: 'pcs', f: 3.28084 } };
@@ -522,6 +539,7 @@ const UNITS = new Proxy({}, { get: (_, k) => UNIT_SETS[S.units][k] });
 const uf = () => UNIT_SETS[S.units].f; // length factor from metres
 const $ = s => document.querySelector(s);
 const pdfC = $('#pdf'), ov = $('#ov'), octx = ov.getContext('2d');
+const rate = it => (Number(it.unitPrice) || 0) + (it.assembly || []).reduce((s, c) => s + (Number(c.per) || 0) * (Number(c.price) || 0), 0);
 const peso = n => '₱' + (Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmt = (n, d = 2) => (Number(n) || 0).toLocaleString('en-PH', { maximumFractionDigits: d });
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
@@ -542,9 +560,17 @@ async function loadDoc(b64, name) {
   $('#empty').style.display = 'none'; $('#stageInner').style.display = 'inline-block';
   await renderPage();
 }
-async function pageSize() { // in page units (zoom 1)
-  if (S.pdfDoc) { if (cache && cache.page === S.page) return { w: cache.w, h: cache.h }; const vp = (await S.pdfDoc.getPage(S.page)).getViewport({ scale: 1 }); return { w: vp.width, h: vp.height }; }
-  return { w: S.img.naturalWidth, h: S.img.naturalHeight };
+async function pageSize() { // in page units (zoom 1), as displayed (rotation applied)
+  let w, h;
+  if (S.pdfDoc) { if (cache && cache.page === S.page) { w = cache.w; h = cache.h; } else { const vp = (await S.pdfDoc.getPage(S.page)).getViewport({ scale: 1 }); w = vp.width; h = vp.height; } }
+  else { w = S.img.naturalWidth; h = S.img.naturalHeight; }
+  return S.rot % 180 ? { w: h, h: w } : { w, h };
+}
+async function rotateBy(deg) {
+  if (!S.pdfDoc && !S.img) return;
+  S.rot = ((S.rot + deg) % 360 + 360) % 360; S.pts = []; S.dim = null;
+  if (S.plan) { S.plan.rotation = S.rot; api('updatePlanRotation', S.plan.planId, S.rot).catch(() => {}); }
+  await fitToScreen();
 }
 /* ---- fast rendering: the PDF page is rasterised ONCE into an offscreen bitmap and
    zoom/pan only re-blit that bitmap (instant). A sharper bitmap is rendered in the
@@ -568,16 +594,19 @@ async function buildCache(pageNo, wantScale) {
 }
 let renderedZoom = 1; // zoom the canvases are actually drawn at (visual zoom may differ during a gesture)
 const wrap = $('#zoomWrap');
+/* ---- rotation: geometry is always stored UNROTATED (page units); R()/unR() map to/from the rotated view ---- */
+function pageWH() { return S.img ? { w: S.img.naturalWidth, h: S.img.naturalHeight } : (cache ? { w: cache.w, h: cache.h } : { w: 1, h: 1 }); }
+function R(p) { const { w, h } = pageWH(); switch (S.rot) { case 90: return { x: h - p.y, y: p.x }; case 180: return { x: w - p.x, y: h - p.y }; case 270: return { x: p.y, y: w - p.x }; default: return p; } }
+function unR(q) { const { w, h } = pageWH(); switch (S.rot) { case 90: return { x: q.y, y: h - q.x }; case 180: return { x: w - q.x, y: h - q.y }; case 270: return { x: w - q.y, y: q.x }; default: return q; } }
 function blit() {
   const z = S.zoom; renderedZoom = z; wrap.style.transform = ''; $('#stageInner').style.width = ''; $('#stageInner').style.height = '';
-  if (S.img) {
-    pdfC.width = ov.width = Math.round(S.img.naturalWidth * z); pdfC.height = ov.height = Math.round(S.img.naturalHeight * z);
-    pdfC.getContext('2d').drawImage(S.img, 0, 0, pdfC.width, pdfC.height);
-  } else if (cache) {
-    pdfC.width = ov.width = Math.round(cache.w * z); pdfC.height = ov.height = Math.round(cache.h * z);
-    const ctx = pdfC.getContext('2d', { alpha: false }); ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(cache.canvas, 0, 0, pdfC.width, pdfC.height);
-  }
+  const src = S.img || (cache && cache.canvas); if (!src) return;
+  const { w, h } = pageWH(); const turned = S.rot % 180 !== 0;
+  pdfC.width = ov.width = Math.round((turned ? h : w) * z); pdfC.height = ov.height = Math.round((turned ? w : h) * z);
+  const ctx = pdfC.getContext('2d', { alpha: false }); ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pdfC.width, pdfC.height);
+  ctx.save(); ctx.translate(pdfC.width / 2, pdfC.height / 2); ctx.rotate(S.rot * Math.PI / 180);
+  ctx.drawImage(src, -w * z / 2, -h * z / 2, w * z, h * z); ctx.restore();
   $('#pgLbl').textContent = `Page ${S.page} / ${S.numPages}`;
   draw();
 }
@@ -630,6 +659,7 @@ async function fitToScreen() {
   await renderPage(); stage.scrollLeft = 0; stage.scrollTop = 0;
 }
 $('#fitBtn').onclick = fitToScreen;
+$('#rotL').onclick = () => rotateBy(-90); $('#rotR').onclick = () => rotateBy(90);
 $('#openPlanBtn').onclick = () => showWelcome(1);
 $('#rbCsv').onclick = () => $('#csvBtn').click();
 document.querySelectorAll('.acc .ah').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
@@ -662,7 +692,7 @@ $('#prevPg').onclick = () => { if (S.page > 1) { S.page--; cancelSketch(); rende
 $('#nextPg').onclick = () => { if (S.page < S.numPages) { S.page++; cancelSketch(); renderPage(); } };
 
 /* ================= GEOMETRY (stored in page units at zoom 1) ================= */
-const toPage = e => { const r = ov.getBoundingClientRect(); return { x: (e.clientX - r.left) / S.zoom, y: (e.clientY - r.top) / S.zoom }; };
+const toPage = e => { const r = ov.getBoundingClientRect(); return unR({ x: (e.clientX - r.left) / S.zoom, y: (e.clientY - r.top) / S.zoom }); };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const polyLen = p => p.reduce((s, q, i) => i ? s + dist(p[i - 1], q) : 0, 0);
 const polyArea = p => { let a = 0; for (let i = 0; i < p.length; i++) { const j = (i + 1) % p.length; a += p[i].x * p[j].y - p[j].x * p[i].y; } return Math.abs(a) / 2; };
@@ -684,7 +714,7 @@ function draw() {
   octx.clearRect(0, 0, ov.width, ov.height);
   S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => {
     const active = it.itemId === S.hl || it.itemId === S.draft?.itemId;
-    it.parts.forEach((pts, i) => drawShape(it.type, pts, it.color, active, i === it.parts.length - 1 ? it.name : null, false, it.style, it.type === 'count' ? it.parts.slice(0, i).reduce((n, p) => n + p.length, 0) : 0));
+    it.parts.forEach((pts, i) => drawShape(it.type, pts, it.color, active, i === it.parts.length - 1 ? it.name : null, false, it.style, it.type === 'count' ? it.parts.slice(0, i).reduce((n, p) => n + p.length, 0) : 0, S.selPart && S.selPart.itemId === it.itemId && S.selPart.idx === i));
   });
   if (S.mode === 'progress') drawProgress();
   if (S.dim) drawDim(S.dim);
@@ -699,7 +729,7 @@ function drawProgress() {
   S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => {
     const prev = prevDoneParts(it.itemId, wk); const e = S.week.entries[it.itemId];
     const prevTraced = S.progress.filter(p => p.itemId === it.itemId && p.weekEnding < wk).flatMap(p => p.geometry?.traced || []);
-    const paint = (pts, col, dash) => { octx.save(); octx.lineWidth = 7; octx.strokeStyle = col; octx.fillStyle = col.replace(')', ',.28)').replace('rgb', 'rgba'); octx.lineCap = 'round'; octx.lineJoin = 'round'; octx.setLineDash(dash || []);
+    const paint = (pts, col, dash) => { pts = pts.map(R); octx.save(); octx.lineWidth = 7; octx.strokeStyle = col; octx.fillStyle = col.replace(')', ',.28)').replace('rgb', 'rgba'); octx.lineCap = 'round'; octx.lineJoin = 'round'; octx.setLineDash(dash || []);
       if (it.type === 'count') { pts.forEach(p => { octx.beginPath(); octx.arc(p.x * z, p.y * z, 12, 0, Math.PI * 2); octx.fillStyle = col; octx.fill(); octx.strokeStyle = '#fff'; octx.lineWidth = 2.5; octx.beginPath(); octx.moveTo(p.x * z - 5, p.y * z); octx.lineTo(p.x * z - 1, p.y * z + 4); octx.lineTo(p.x * z + 6, p.y * z - 4); octx.stroke(); }); }
       else { octx.beginPath(); pts.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); if (it.type !== 'linear' && pts.length > 2) { octx.closePath(); octx.fill(); } octx.stroke(); }
       octx.restore(); };
@@ -711,15 +741,16 @@ function drawProgress() {
 }
 function drawDim(pts) {
   if (pts.length < 2) { drawShape('linear', pts, '#475569', true, null, true, 'solid', 0); return; }
-  const z = renderedZoom, [a, b] = pts; octx.save(); octx.strokeStyle = '#475569'; octx.lineWidth = 1.5; octx.setLineDash([]);
+  const label = Number(S.plan?.pxPerM) ? fmt(measure('linear', pts), 3) + ' ' + UNITS.linear : fmt(polyLen(pts), 0) + ' px';
+  pts = pts.map(R); const z = renderedZoom, [a, b] = pts; octx.save(); octx.strokeStyle = '#475569'; octx.lineWidth = 1.5; octx.setLineDash([]);
   octx.beginPath(); octx.moveTo(a.x * z, a.y * z); octx.lineTo(b.x * z, b.y * z); octx.stroke();
   const ang = Math.atan2(b.y - a.y, b.x - a.x), t = 7; [a, b].forEach(p => { octx.beginPath(); octx.moveTo(p.x * z - Math.sin(ang) * t, p.y * z + Math.cos(ang) * t); octx.lineTo(p.x * z + Math.sin(ang) * t, p.y * z - Math.cos(ang) * t); octx.stroke(); });
-  const label = Number(S.plan?.pxPerM) ? fmt(measure('linear', pts), 3) + ' ' + UNITS.linear : fmt(polyLen(pts), 0) + ' px';
   octx.font = '600 11px Inter'; const w = octx.measureText(label).width + 12; const cx = (a.x + b.x) / 2 * z, cy = (a.y + b.y) / 2 * z;
   octx.fillStyle = '#475569'; roundRect(cx - w / 2, cy - 20, w, 18, 6); octx.fillStyle = '#fff'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(label, cx, cy - 11); octx.restore();
 }
-function drawShape(type, pts, color, hl, label, sketching, style, countOffset) {
-  const z = renderedZoom; if (!pts || !pts.length) return;
+function drawShape(type, pts, color, hl, label, sketching, style, countOffset, selected) {
+  const z = renderedZoom; if (!pts || !pts.length) return; pts = pts.map(R);
+  if (selected) { octx.save(); octx.lineWidth = 11; octx.strokeStyle = 'rgba(15,23,42,.18)'; octx.lineCap = 'round'; octx.lineJoin = 'round'; octx.beginPath(); pts.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); if (type === 'count') pts.forEach(p => { octx.moveTo(p.x * z + 12, p.y * z); octx.arc(p.x * z, p.y * z, 12, 0, Math.PI * 2); }); if ((type === 'area' || type === 'volume') && pts.length > 2) octx.closePath(); octx.stroke(); octx.restore(); }
   octx.save(); octx.lineWidth = hl ? 3.5 : 2.5; octx.strokeStyle = color; octx.fillStyle = color + '33';
   octx.lineJoin = 'round'; octx.lineCap = 'round';
   if (type === 'count') {
@@ -735,6 +766,27 @@ function drawShape(type, pts, color, hl, label, sketching, style, countOffset) {
   octx.restore();
 }
 function roundRect(x, y, w, h, r) { octx.beginPath(); octx.moveTo(x + r, y); octx.arcTo(x + w, y, x + w, y + h, r); octx.arcTo(x + w, y + h, x, y + h, r); octx.arcTo(x, y + h, x, y, r); octx.arcTo(x, y, x + w, y, r); octx.closePath(); octx.fill(); }
+
+/* ================= UNDO / REDO (Ctrl+Z / Ctrl+Y) =================
+   Snapshot of items + this week's marks before every change; restoring re-syncs the Sheet. */
+const H = { undo: [], redo: [] };
+const serWeek = () => ({ date: S.week.date, entries: Object.fromEntries(Object.entries(S.week.entries).map(([k, e]) => [k, { ...e, doneParts: [...e.doneParts] }])) });
+const deserWeek = w => ({ date: w.date, entries: Object.fromEntries(Object.entries(w.entries).map(([k, e]) => [k, { ...e, doneParts: new Set(e.doneParts) }])) });
+function snap() { return JSON.stringify({ items: S.items, week: serWeek(), hl: S.hl }); }
+function pushHistory() { H.undo.push(snap()); if (H.undo.length > 80) H.undo.shift(); H.redo = []; updateUndoUI(); }
+function updateUndoUI() { $('#undoBtn').disabled = !H.undo.length; $('#redoBtn').disabled = !H.redo.length; }
+async function restore(json) {
+  const st = JSON.parse(json); const before = S.items;
+  S.items = st.items; S.week = deserWeek(st.week); S.hl = st.hl; S.selPart = null; if (S.draft) closeDraft(); if (S.progTrace) stopProgTrace();
+  // sync the Sheet with what changed
+  const bMap = new Map(before.map(i => [i.itemId, JSON.stringify(i)]));
+  for (const it of S.items) if (bMap.get(it.itemId) !== JSON.stringify(it)) { const payload = { ...it, geometry: { page: it.page, parts: it.parts }, assembly: JSON.stringify(it.assembly || []) }; delete payload.parts; await api('saveItem', payload); }
+  for (const id of bMap.keys()) if (!S.items.find(i => i.itemId === id)) { await api('deleteItem', id); S.progress = S.progress.filter(p => p.itemId !== id); }
+  renderAll(); updateUndoUI();
+}
+async function undo() { if (S.pts.length) { S.pts.pop(); draw(); return; } if (!H.undo.length) return toast('Nothing to undo'); H.redo.push(snap()); await restore(H.undo.pop()); toast('Undone'); }
+async function redo() { if (!H.redo.length) return toast('Nothing to redo'); H.undo.push(snap()); await restore(H.redo.pop()); toast('Redone'); }
+$('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
 
 /* ================= TOOLS & SKETCHING ================= */
 const HINTS = { dimension: 'Click two points to measure · Esc clears', select: 'Drag to pan · scroll to zoom · click an item to select it', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click finishes this part · Esc cancels', area: 'Click the corners · Enter / double-click closes the shape', volume: 'Trace the footprint · depth is taken from the item', count: 'Click each piece · Enter when done' };
@@ -760,16 +812,21 @@ ov.addEventListener('click', e => {
   const p = toPage(e);
   if (S.tool === 'select') {
     if (S.mode === 'progress') { const h = hitTestPart(p); if (h) markPart(h.itemId, h.idx); else { S.progSel = null; renderItems(); draw(); } return; }
-    S.hl = hitTest(p); draw(); renderItems(); renderTree(); return;
+    const h = hitTestPart(p); S.hl = h ? h.itemId : null; S.selPart = h;
+    if (h) { const it = S.items.find(i => i.itemId === h.itemId); hint(`${it.name} · part ${h.idx + 1} of ${it.parts.length} · Delete removes this part · double-click to edit`); } else hint(HINTS.select);
+    draw(); renderItems(); renderTree(); return;
   }
   S.pts.push(p);
   if (S.tool === 'calibrate' && S.pts.length === 2) { S.pending = { pts: S.pts.slice() }; S.pts = []; draw(); openCal(); return; }
   if (S.tool === 'dimension' && S.pts.length === 2) { S.dim = S.pts.slice(); S.pts = []; S.mouse = null; draw(); $('#live').textContent = fmt(measure('linear', S.dim), 3) + ' ' + UNITS.linear; return; }
   draw(); liveReadout();
 });
-ov.addEventListener('dblclick', e => { e.preventDefault(); finishSketch(); });
+ov.addEventListener('dblclick', e => { e.preventDefault(); if (S.tool === 'select' && S.mode === 'takeoff' && S.selPart) { const it = S.items.find(i => i.itemId === S.selPart.itemId); if (it) openDraft(it); return; } finishSketch(); });
 document.addEventListener('keydown', e => {
   if ($('#calModal').classList.contains('open') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
+  if ((e.key === 'Delete') && S.selPart && S.mode === 'takeoff' && !S.draft) { deletePart(S.selPart.itemId, S.selPart.idx); return; }
   if (e.key === 'Enter') finishSketch();
   if (e.key === 'Escape') { if (S.pts.length) cancelSketch(); else if (S.progTrace) stopProgTrace(); else if (S.dim) { S.dim = null; draw(); } else if (S.draft) closeDraft(); }
   if (e.key === 'Backspace' && S.pts.length) { S.pts.pop(); draw(); }
@@ -829,8 +886,9 @@ function nextColor() { const used = new Set(S.items.map(i => i.color)); return P
 function openDraft(existing, type) {
   setTool('select');
   S.draft = existing
-    ? { itemId: existing.itemId, type: existing.type, name: existing.name, bomCode: existing.bomCode, unitPrice: existing.unitPrice, depth: existing.depth, color: existing.color, style: existing.style || 'solid', phase: 'setup' }
-    : { itemId: null, type, name: '', bomCode: '', unitPrice: '', depth: 0.10, color: nextColor(), style: 'solid', phase: 'setup' };
+    ? { itemId: existing.itemId, type: existing.type, name: existing.name, bomCode: existing.bomCode, unitPrice: existing.unitPrice, depth: existing.depth, color: existing.color, style: existing.style || 'solid', assembly: JSON.parse(JSON.stringify(existing.assembly || [])), phase: 'setup' }
+    : { itemId: null, type, name: '', bomCode: '', unitPrice: '', depth: 0.10, color: nextColor(), style: 'solid', assembly: [], phase: 'setup' };
+  renderAsmRows(); renderAsmTpl();
   $('#dName').value = S.draft.name || ''; $('#dBom').value = S.draft.bomCode || ''; $('#dPrice').value = S.draft.unitPrice || ''; $('#dDepth').value = S.draft.depth || 0.10;
   $('#dTitle').textContent = existing ? 'Edit ' + existing.type + ' item' : 'New ' + type + ' item';
   $('#dSub').textContent = existing ? 'Change details, or add more parts on the plan' : 'Name it first, then trace it on the plan';
@@ -850,7 +908,34 @@ function syncDraftUI() {
   $('#dStyle').querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.st === d.style));
   document.querySelectorAll('.tool[data-tool]').forEach(b => b.classList.toggle('active', d.phase === 'tracing' && b.dataset.tool === d.type));
 }
-function readDraftFields() { const d = S.draft; d.name = $('#dName').value.trim(); d.bomCode = $('#dBom').value.trim(); d.unitPrice = Number($('#dPrice').value) || 0; d.depth = d.type === 'volume' ? (Number($('#dDepth').value) || 0) : ''; }
+function readDraftFields() { const d = S.draft; d.name = $('#dName').value.trim(); d.bomCode = $('#dBom').value.trim(); d.unitPrice = Number($('#dPrice').value) || 0; d.depth = d.type === 'volume' ? (Number($('#dDepth').value) || 0) : ''; readAsmRows(); }
+/* --- assembly (sub-materials) editor --- */
+function renderAsmRows() {
+  const d = S.draft; const u = UNITS[d.type]; $('#dAsmUnit').textContent = u;
+  $('#dAsmRows').innerHTML = (d.assembly.length ? `<div class="asmh"><span>Material</span><span>Unit</span><span>per ${u}</span><span>₱ / unit</span><span></span></div>` : '') +
+    d.assembly.map((c, i) => `<div class="asmrow"><input type="text" placeholder="e.g. Elbow 90°" value="${esc(c.name)}" data-ak="name" data-ai="${i}"><input type="text" placeholder="pc" value="${esc(c.unit)}" data-ak="unit" data-ai="${i}"><input type="number" step="0.01" placeholder="0.17" value="${c.per}" data-ak="per" data-ai="${i}"><input type="number" step="0.01" placeholder="0.00" value="${c.price}" data-ak="price" data-ai="${i}"><button class="x" data-ax="${i}" title="Remove">✕</button></div>`).join('');
+  $('#dAsmRows').querySelectorAll('input').forEach(inp => inp.oninput = () => { d.assembly[inp.dataset.ai][inp.dataset.ak] = inp.dataset.ak === 'name' || inp.dataset.ak === 'unit' ? inp.value : (Number(inp.value) || 0); updateAsmRate(); });
+  $('#dAsmRows').querySelectorAll('[data-ax]').forEach(b => b.onclick = () => { d.assembly.splice(Number(b.dataset.ax), 1); renderAsmRows(); });
+  updateAsmRate();
+}
+function readAsmRows() { S.draft.assembly = S.draft.assembly.filter(c => (c.name || '').trim()); }
+function updateAsmRate() { const d = S.draft; const extra = d.assembly.reduce((s, c) => s + (Number(c.per) || 0) * (Number(c.price) || 0), 0); $('#dAsmRate').textContent = extra ? '+ ' + peso(extra) + ' per ' + UNITS[d.type] + ' in sub-materials' : ''; }
+$('#dAsmAdd').onclick = () => { S.draft.assembly.push({ name: '', unit: 'pc', per: 0, price: 0 }); renderAsmRows(); setTimeout(() => { const last = $('#dAsmRows').querySelector('.asmrow:last-child input'); last && last.focus(); }, 30); };
+function renderAsmTpl() {
+  const sel = $('#dAsmTpl'); const list = (S.assemblies || []).filter(a => a.type === S.draft.type);
+  sel.innerHTML = '<option value="">Load template…</option>' + list.map(a => `<option value="${a.assemblyId}">${esc(a.name)} (${a.components.length})</option>`).join('') + (list.length ? '<option value="__del">Delete a template…</option>' : '');
+  sel.onchange = async () => {
+    if (sel.value === '__del') { const name = prompt('Type the exact name of the template to delete:\n' + list.map(a => '• ' + a.name).join('\n')); const a = list.find(x => x.name === name); if (a) { await api('deleteAssembly', a.assemblyId); S.assemblies = S.assemblies.filter(x => x.assemblyId !== a.assemblyId); toast('Template deleted'); } renderAsmTpl(); return; }
+    const a = list.find(x => x.assemblyId === sel.value); if (!a) return;
+    S.draft.assembly = JSON.parse(JSON.stringify(a.components)); if (!$('#dPrice').value && a.unitPrice) $('#dPrice').value = a.unitPrice; renderAsmRows(); sel.value = ''; toast('Loaded "' + a.name + '"');
+  };
+}
+$('#dAsmSave').onclick = async () => {
+  readAsmRows(); if (!S.draft.assembly.length) return toast('Add at least one sub-material first');
+  const name = prompt('Template name (e.g. "BI pipe 50mm with fittings"):', $('#dName').value.trim()); if (!name) return;
+  const a = await api('saveAssembly', { name, type: S.draft.type, unitPrice: Number($('#dPrice').value) || 0, components: S.draft.assembly });
+  S.assemblies = [...(S.assemblies || []).filter(x => x.assemblyId !== a.assemblyId), a]; renderAsmTpl(); renderAsmRows(); toast('Template saved');
+};
 function closeDraft() { S.draft = null; S.pts = []; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none'; setTool('select'); renderItems(); draw(); }
 $('#dCancel').onclick = closeDraft;
 $('#dDelete').onclick = () => { const id = S.draft?.itemId; closeDraft(); if (id) delItem(id); };
@@ -858,8 +943,8 @@ $('#dStart').onclick = async () => {
   readDraftFields(); const d = S.draft;
   if (!d.name) { $('#dName').focus(); return toast('Give the item a name first'); }
   if (d.itemId) { // edit: save fields, then offer to keep tracing
-    const it = S.items.find(i => i.itemId === d.itemId);
-    Object.assign(it, { name: d.name, bomCode: d.bomCode, unitPrice: d.unitPrice, depth: d.depth, color: d.color, style: d.style });
+    pushHistory(); const it = S.items.find(i => i.itemId === d.itemId);
+    Object.assign(it, { name: d.name, bomCode: d.bomCode, unitPrice: d.unitPrice, depth: d.depth, color: d.color, style: d.style, assembly: d.assembly });
     it.qty = Number(measureParts(it).toFixed(3));
     await persistItem(it); toast('Saved ' + it.name);
   }
@@ -881,24 +966,36 @@ function updateTraceCard() {
 }
 function measureParts(it) { return it.parts.reduce((s, pts) => s + measure(it.type, pts, it.depth), 0); }
 async function persistItem(it) {
-  const payload = { ...it, geometry: { page: it.page, parts: it.parts } }; delete payload.parts;
+  const payload = { ...it, geometry: { page: it.page, parts: it.parts }, assembly: JSON.stringify(it.assembly || []) }; delete payload.parts;
   const saved = await api('saveItem', payload); const norm = normalizeItem(saved);
   const i = S.items.findIndex(x => x.itemId === norm.itemId); if (i >= 0) S.items[i] = norm; else S.items.push(norm);
   return norm;
 }
 async function commitPart(part) {
-  const d = S.draft; let it = d.itemId ? S.items.find(i => i.itemId === d.itemId) : null;
-  if (!it) it = { planId: S.plan.planId, type: d.type, name: d.name, bomCode: d.bomCode, unitPrice: d.unitPrice, depth: d.depth, color: d.color, style: d.style, unit: UNITS[d.type], page: S.page, parts: [] };
+  pushHistory(); const d = S.draft; let it = d.itemId ? S.items.find(i => i.itemId === d.itemId) : null;
+  if (!it) it = { planId: S.plan.planId, type: d.type, name: d.name, bomCode: d.bomCode, unitPrice: d.unitPrice, depth: d.depth, color: d.color, style: d.style, assembly: d.assembly, unit: UNITS[d.type], page: S.page, parts: [] };
   it.parts = [...it.parts, part]; it.qty = Number(measureParts(it).toFixed(3));
   draw(); $('#live').textContent = '—';
   const norm = await persistItem(it); d.itemId = norm.itemId; S.hl = norm.itemId;
   updateTraceCard(); renderItems(); renderTree(); draw();
 }
-$('#tUndo').onclick = async () => { const it = S.items.find(i => i.itemId === S.draft?.itemId); if (!it || !it.parts.length) return; it.parts = it.parts.slice(0, -1); it.qty = Number(measureParts(it).toFixed(3)); await persistItem(it); updateTraceCard(); renderItems(); draw(); };
+$('#tUndo').onclick = async () => { const it = S.items.find(i => i.itemId === S.draft?.itemId); if (!it || !it.parts.length) return; pushHistory(); it.parts = it.parts.slice(0, -1); it.qty = Number(measureParts(it).toFixed(3)); await persistItem(it); updateTraceCard(); renderItems(); draw(); };
 $('#tDone').onclick = () => { const it = S.items.find(i => i.itemId === S.draft?.itemId); if (it) toast(it.name + ': ' + fmt(it.qty, it.type === 'count' ? 0 : 2) + ' ' + it.unit); if (!it) toast('Nothing traced'); closeDraft(); };
+async function deletePart(itemId, idx) {
+  const it = S.items.find(i => i.itemId === itemId); if (!it) return;
+  if (it.parts.length === 1) { if (!confirm('This is the only part of "' + it.name + '". Delete the whole item?')) return; return delItem(itemId); }
+  pushHistory(); it.parts = it.parts.filter((_, i) => i !== idx); it.qty = Number(measureParts(it).toFixed(3));
+  S.selPart = null; await persistItem(it); renderAll(); toast('Part removed · ' + it.name + ' = ' + fmt(it.qty, it.type === 'count' ? 0 : 2) + ' ' + it.unit);
+}
+function resumeTracing(it) { // from the left tree: keep tracing an existing item (any type)
+  if (S.mode === 'progress') setMode('takeoff');
+  if (it.page !== S.page) { S.page = it.page; renderPage(); }
+  openDraft(it); startTracing();
+}
 function normalizeItem(it) {
   const g = it.geometry || {}; const parts = g.parts ? g.parts : (g.pts ? [g.pts] : []);
-  const out = { ...it, page: g.page || 1, parts, qty: Number(it.qty) || 0, unitPrice: Number(it.unitPrice) || 0, style: it.style || 'solid', color: it.color || COLORS[it.type] };
+  let asm = it.assembly; if (typeof asm === 'string') { try { asm = JSON.parse(asm); } catch (e) { asm = []; } }
+  const out = { ...it, page: g.page || 1, parts, qty: Number(it.qty) || 0, unitPrice: Number(it.unitPrice) || 0, style: it.style || 'solid', color: it.color || COLORS[it.type], assembly: Array.isArray(asm) ? asm : [] };
   delete out.geometry; return out;
 }
 
@@ -946,7 +1043,7 @@ $('#wOpen').onclick = async () => {
     const plan = await api('savePlan', { name: W.file.name, base64: W.b64, mimeType: W.file.type, units: W.units });
     await refreshPlans(); $('#planSel').value = plan.planId;
     S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
-    S.plan = S.plansCache.find(p => p.planId === plan.planId) || plan; S.units = W.units; S.page = 1; S.hl = null; cancelSketch();
+    S.plan = S.plansCache.find(p => p.planId === plan.planId) || plan; S.units = W.units; S.page = 1; S.rot = 0; S.hl = null; S.selPart = null; cancelSketch();
     await loadDoc(W.b64, W.file.name);
     S.items = []; S.progress = [];
     if (W.method === 'ratio' && S.pdfDoc) {
@@ -961,6 +1058,7 @@ $('#wOpen').onclick = async () => {
 };
 async function refreshPlans() {
   const plans = await api('listPlans'); const sel = $('#planSel');
+  try { S.assemblies = (await api('listAssemblies')).map(a => ({ ...a, components: typeof a.components === 'string' ? JSON.parse(a.components || '[]') : (a.components || []) })); } catch (e) { S.assemblies = S.assemblies || []; }
   sel.innerHTML = '<option value="">— choose a plan —</option>' + plans.map(p => `<option value="${p.planId}">${esc(p.name)}</option>`).join('');
   S.plansCache = plans; renderExisting();
 }
@@ -973,7 +1071,7 @@ function renderExisting() {
 $('#planSel').onchange = e => e.target.value && openPlan(e.target.value);
 async function openPlan(planId, b64) {
   S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
-  S.plan = S.plansCache.find(p => p.planId === planId); S.units = (S.plan.units === 'ft') ? 'ft' : 'm'; S.page = Number(S.plan.page) || 1; S.hl = null; cancelSketch();
+  S.plan = S.plansCache.find(p => p.planId === planId); S.units = (S.plan.units === 'ft') ? 'ft' : 'm'; S.page = Number(S.plan.page) || 1; S.rot = Number(S.plan.rotation) || 0; S.hl = null; S.selPart = null; cancelSketch();
   hideWelcome(); $('#stageInner').style.opacity = .3;
   if (!b64) b64 = (await api('getPlanFile', S.plan.fileId)).base64;
   await loadDoc(b64, S.plan.name); $('#stageInner').style.opacity = 1;
@@ -1030,6 +1128,7 @@ $('#weekEnd').onchange = () => { const dirty = Object.values(S.week.entries).som
 function markPart(itemId, idx) {
   const it = S.items.find(i => i.itemId === itemId); if (!it) return;
   if (prevDoneParts(itemId, S.week.date).has(idx)) return toast('That part was already done in an earlier week');
+  pushHistory();
   const e = entryFor(itemId); e.manual = null;
   e.doneParts.has(idx) ? e.doneParts.delete(idx) : e.doneParts.add(idx);
   e.dirty = true; e.confirmed = false; S.progSel = itemId; renderItems(); draw();
@@ -1043,7 +1142,7 @@ function startProgTrace(itemId) {
 }
 function stopProgTrace() { S.progTrace = null; S.pts = []; S.tool = 'select'; ov.style.cursor = 'grab'; hint('Progress: click a part on the plan to mark it done this week'); renderItems(); draw(); }
 async function commitProgTrace(part) {
-  const e = entryFor(S.progTrace); e.traced.push(part); e.manual = null; e.dirty = true; e.confirmed = false;
+  pushHistory(); const e = entryFor(S.progTrace); e.traced.push(part); e.manual = null; e.dirty = true; e.confirmed = false;
   renderItems(); draw(); const it = S.items.find(i => i.itemId === S.progTrace); toast('Done so far: ' + fmt(weekQty(it), it.type === 'count' ? 0 : 2) + ' ' + it.unit);
 }
 async function confirmEntry(itemId) {
@@ -1078,7 +1177,7 @@ function renderTree() {
     h += `<div class="tn ${open ? 'open' : ''} ${pg === S.page ? 'sel' : ''}" data-page="${pg}" style="padding-left:18px"><svg class="ar" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><svg class="fo" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg><b>Page ${pg}</b><span class="muted" style="margin-left:auto;font-size:11px">${its.length}</span></div>`;
     if (open) its.forEach(it => {
       const hid = S.hidden.has(it.itemId);
-      h += `<div class="tn ti ${it.itemId === S.hl ? 'sel' : ''} ${hid ? 'hid' : ''}" data-item="${it.itemId}"><span class="sw" style="background:${it.color}"></span><svg class="ty" viewBox="0 0 24 24">${ICON[it.type]}</svg><span class="nm" title="${esc(it.name)}">${esc(it.name)}</span><span class="q">${fmt(it.qty, it.type === 'count' ? 0 : 1)}<small>${it.unit}</small></span><button class="eye ${hid ? 'off' : ''}" data-eye="${it.itemId}" title="${hid ? 'Show on plan' : 'Hide on plan'}"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>`;
+      h += `<div class="tn ti ${it.itemId === S.hl ? 'sel' : ''} ${hid ? 'hid' : ''}" data-item="${it.itemId}"><span class="sw" style="background:${it.color}"></span><svg class="ty" viewBox="0 0 24 24">${ICON[it.type]}</svg><span class="nm" title="${esc(it.name)}">${esc(it.name)}</span><span class="q">${fmt(it.qty, it.type === 'count' ? 0 : 1)}<small>${it.unit}</small></span><button class="eye act" data-retrace="${it.itemId}" title="Trace more parts of this item"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="eye act" data-editi="${it.itemId}" title="Edit name, price, color…"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M12 8l4 4"/></svg></button><button class="eye ${hid ? 'off' : ''}" data-eye="${it.itemId}" title="${hid ? 'Show on plan' : 'Hide on plan'}"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>`;
     });
   });
   tree.innerHTML = h;
@@ -1086,17 +1185,19 @@ function renderTree() {
   tree.querySelectorAll('[data-item]').forEach(el => el.onclick = e => {
     const id = el.dataset.item;
     if (e.target.closest('[data-eye]')) { S.hidden.has(id) ? S.hidden.delete(id) : S.hidden.add(id); localStorage.setItem('planbill_hidden', JSON.stringify([...S.hidden])); draw(); renderTree(); return; }
+    if (e.target.closest('[data-retrace]')) { resumeTracing(S.items.find(i => i.itemId === id)); return; }
+    if (e.target.closest('[data-editi]')) { if (S.mode === 'progress') setMode('takeoff'); openDraft(S.items.find(i => i.itemId === id)); return; }
     const it = S.items.find(i => i.itemId === id); S.hl = id; if (S.mode === 'progress') S.progSel = id; if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw(); renderItems(); renderTree();
   });
   tree.querySelectorAll('[data-item]').forEach(el => el.ondblclick = () => { if (S.mode === 'takeoff') openDraft(S.items.find(i => i.itemId === el.dataset.item)); });
   const byType = {}; items.forEach(i => { byType[i.type] = byType[i.type] || { q: 0, n: 0 }; byType[i.type].q += i.qty; byType[i.type].n++; });
-  const total = items.reduce((s, i) => s + i.qty * i.unitPrice, 0), done = items.reduce((s, i) => s + Math.min(doneAll(i.itemId), i.qty) * i.unitPrice, 0);
+  const total = items.reduce((s, i) => s + i.qty * rate(i), 0), done = items.reduce((s, i) => s + Math.min(doneAll(i.itemId), i.qty) * rate(i), 0);
   $('#sumBody').innerHTML = Object.keys(byType).map(t => `<div class="sumrow"><span><span class="sw" style="background:${COLORS[t]}"></span>${TYPE_LABEL[t]} · ${byType[t].n}</span><b>${fmt(byType[t].q, t === 'count' ? 0 : 2)} ${UNIT_SETS[S.units][t]}</b></div>`).join('')
     + `<div class="sumrow"><span>Contract</span><b>${peso(total)}</b></div><div class="sumrow"><span>Accomplished</span><b>${peso(done)}</b></div>`;
 }
 
 function renderItems() {
-  const total = S.items.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+  const total = S.items.reduce((s, i) => s + i.qty * rate(i), 0);
   $('#kItems').textContent = S.items.length; $('#kTotal').textContent = peso(total);
   const list = $('#itemList');
   if (S.mode === 'progress') { renderProgressList(list); renderStrip(); return; }
@@ -1104,7 +1205,7 @@ function renderItems() {
     const pct = it.qty ? Math.min(100, doneAll(it.itemId) / it.qty * 100) : 0;
     return `<div class="card item ${it.itemId === S.hl ? 'hl' : ''}" data-id="${it.itemId}">
       <div class="sw" style="background:${it.color}"><svg viewBox="0 0 24 24">${ICON[it.type]}</svg></div>
-      <div><div class="n">${esc(it.name)}</div><div class="m">${it.bomCode ? esc(it.bomCode) + ' · ' : ''}p.${it.page} · ${it.parts.length} part${it.parts.length === 1 ? '' : 's'} · ${peso(it.unitPrice)}/${it.unit}${it.type === 'volume' ? ' · d=' + it.depth + ' ' + UNITS.linear : ''}</div>
+      <div><div class="n">${esc(it.name)}</div><div class="m">${it.bomCode ? esc(it.bomCode) + ' · ' : ''}p.${it.page} · ${it.parts.length} part${it.parts.length === 1 ? '' : 's'} · ${peso(rate(it))}/${it.unit}${(it.assembly || []).length ? ' · +' + it.assembly.length + ' sub' : ''}${it.type === 'volume' ? ' · d=' + it.depth + ' ' + UNITS.linear : ''}</div>
         <div class="bar"><i style="width:${pct}%"></i></div></div>
       <div class="q">${fmt(it.qty, it.type === 'count' ? 0 : 2)} ${it.unit}<small>${pct.toFixed(0)}% done</small>
         <div class="row" style="justify-content:flex-end;gap:4px;margin-top:4px"><button class="btn" style="padding:3px 7px;font-size:11px" data-edit="${it.itemId}">Edit</button><button class="btn danger" style="padding:3px 7px;font-size:11px" data-del="${it.itemId}">✕</button></div></div>
@@ -1146,7 +1247,7 @@ function renderProgressList(list) {
     const it = S.items.find(i => i.itemId === id); S.progSel = id; S.hl = id; if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw(); renderItems(); renderTree();
   });
   list.querySelectorAll('input[data-wq]').forEach(inp => {
-    inp.onchange = () => { const e = entryFor(inp.dataset.wq); const v = inp.value === '' ? null : Number(inp.value); e.manual = v; if (v == null) { e.doneParts.clear(); e.traced = []; } e.dirty = true; e.confirmed = false; renderItems(); draw(); };
+    inp.onchange = () => { pushHistory(); const e = entryFor(inp.dataset.wq); const v = inp.value === '' ? null : Number(inp.value); e.manual = v; if (v == null) { e.doneParts.clear(); e.traced = []; } e.dirty = true; e.confirmed = false; renderItems(); draw(); };
     inp.onclick = ev => ev.stopPropagation();
   });
 }
@@ -1154,14 +1255,14 @@ function renderStrip() {
   const wk = S.mode === 'progress' ? S.week.date : ([...new Set(S.progress.map(p => p.weekEnding))].sort().pop() || '');
   let contract = 0, week = 0, toDate = 0;
   S.items.forEach(it => {
-    contract += it.qty * it.unitPrice;
+    const r = rate(it); contract += it.qty * r;
     const cur = S.mode === 'progress' && S.week.entries[it.itemId] ? weekQty(it) : doneOn(it.itemId, wk);
-    week += cur * it.unitPrice; toDate += (doneBefore(it.itemId, wk) + cur) * it.unitPrice;
+    week += cur * r; toDate += (doneBefore(it.itemId, wk) + cur) * r;
   });
   $('#sContract').textContent = peso(contract); $('#sWeek').textContent = peso(week); $('#sToDate').textContent = peso(toDate);
   $('#sBar').style.width = (contract ? toDate / contract * 100 : 0) + '%';
 }
-async function delItem(id) { if (!confirm('Delete this item and its progress records?')) return; await api('deleteItem', id); S.items = S.items.filter(i => i.itemId !== id); S.progress = S.progress.filter(p => p.itemId !== id); S.hl = null; renderAll(); toast('Deleted'); }
+async function delItem(id) { if (!confirm('Delete this item and its progress records?')) return; pushHistory(); await api('deleteItem', id); S.items = S.items.filter(i => i.itemId !== id); S.progress = S.progress.filter(p => p.itemId !== id); S.hl = null; renderAll(); toast('Deleted'); }
 
 function renderBilling() {
   const weeks = [...new Set(S.progress.map(p => p.weekEnding))].sort();
@@ -1172,9 +1273,13 @@ function renderBilling() {
   const wk = sel.value;
   let contract = 0, week = 0, toDate = 0;
   const rows = S.items.map(it => {
-    const amt = it.qty * it.unitPrice; const w = doneOn(it.itemId, wk) * it.unitPrice; const td = (doneBefore(it.itemId, wk) + doneOn(it.itemId, wk)) * it.unitPrice;
+    const dw = doneOn(it.itemId, wk), dtd = doneBefore(it.itemId, wk) + dw;
+    const amt = it.qty * it.unitPrice; const w = dw * it.unitPrice; const td = dtd * it.unitPrice;
     contract += amt; week += w; toDate += td;
-    return `<tr><td><b>${esc(it.bomCode || '—')}</b><div class="muted">${esc(it.name)}</div></td><td class="num">${fmt(it.qty)} ${it.unit}</td><td class="num">${fmt(it.unitPrice)}</td><td class="num"><b>${peso(w)}</b></td><td class="num muted">${peso(td)}</td></tr>`;
+    let h = `<tr><td><b>${esc(it.bomCode || '—')}</b><div class="muted">${esc(it.name)}</div></td><td class="num">${fmt(it.qty)} ${it.unit}</td><td class="num">${fmt(it.unitPrice)}</td><td class="num"><b>${peso(w)}</b></td><td class="num muted">${peso(td)}</td></tr>`;
+    (it.assembly || []).forEach(c => { const q = it.qty * c.per, cw = dw * c.per * c.price, ctd = dtd * c.per * c.price; contract += q * c.price; week += cw; toDate += ctd;
+      h += `<tr style="background:var(--bg)"><td style="padding-left:18px"><span class="muted">↳</span> ${esc(c.name)}</td><td class="num">${fmt(q)} ${esc(c.unit)}</td><td class="num">${fmt(c.price)}</td><td class="num">${peso(cw)}</td><td class="num muted">${peso(ctd)}</td></tr>`; });
+    return h;
   });
   $('#billTable tbody').innerHTML = rows.join('') || '<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Nothing to bill yet.</td></tr>';
   $('#bContract').textContent = peso(contract); $('#bWeek').textContent = peso(week); $('#bToDate').textContent = peso(toDate);
@@ -1183,7 +1288,8 @@ function renderBilling() {
 $('#csvBtn').onclick = () => {
   const wk = $('#billWeek').value;
   const lines = [['BOM code', 'Item', 'Unit', 'Qty', 'Unit price', 'Done before', 'Done this week', 'Done to date', 'Amount this week', 'Amount to date']];
-  S.items.forEach(it => { const b = doneBefore(it.itemId, wk), c = doneOn(it.itemId, wk); lines.push([it.bomCode, it.name, it.unit, it.qty, it.unitPrice, b, c, b + c, c * it.unitPrice, (b + c) * it.unitPrice]); });
+  S.items.forEach(it => { const b = doneBefore(it.itemId, wk), c = doneOn(it.itemId, wk); lines.push([it.bomCode, it.name, it.unit, it.qty, it.unitPrice, b, c, b + c, c * it.unitPrice, (b + c) * it.unitPrice]);
+    (it.assembly || []).forEach(a => lines.push([it.bomCode, '  ↳ ' + a.name, a.unit, it.qty * a.per, a.price, b * a.per, c * a.per, (b + c) * a.per, c * a.per * a.price, (b + c) * a.per * a.price])); });
   const csv = lines.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `billing_${(S.plan?.name || 'plan').replace(/\.pdf$/i, '')}_${wk || 'all'}.csv`; a.click();
 };

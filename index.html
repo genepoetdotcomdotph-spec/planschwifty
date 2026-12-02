@@ -117,6 +117,35 @@ td input{width:84px;padding:6px 8px}
 .toast.show{transform:none;opacity:1}
 .spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* welcome / start screen */
+.welcome{position:fixed;inset:0;background:var(--bg);z-index:40;display:grid;place-items:center;overflow:auto;transition:opacity .5s var(--ease)}
+.welcome.hide{opacity:0;pointer-events:none}
+.welcome .wrap{width:min(720px,94vw);padding:28px;display:flex;flex-direction:column;gap:18px}
+.steps{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:600;color:var(--muted)}
+.steps b{width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--muted);display:inline-grid;place-items:center;margin-right:6px;font-size:12px}
+.steps .on b{background:var(--accent);color:#fff}.steps .on{color:var(--ink)}
+.drop{border:2px dashed #cbd5e1;border-radius:18px;padding:34px 20px;text-align:center;background:#fff;cursor:pointer;transition:all .3s var(--ease)}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-2px)}
+.drop .tile{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;margin:0 auto 12px;box-shadow:var(--shadow)}
+.drop .tile svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drop h3{margin:0 0 4px;font-size:17px}.drop p{margin:0;color:var(--muted);font-size:13px}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.chips span{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{padding:14px;cursor:pointer;display:flex;gap:12px;align-items:center;border:2px solid var(--line);transition:all .3s var(--ease)}
+.opt:hover{transform:translateY(-2px)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt .sw{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#334155,#0f172a);box-shadow:var(--shadow);flex:none}
+.opt.sel .sw{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.opt .sw svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.opt b{display:block;font-size:14px}.opt small{color:var(--muted);font-size:12px}
+.filecard{padding:12px 14px;display:flex;gap:12px;align-items:center}
+.filecard .sw{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;flex:none}
+.filecard .sw svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.existing{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow:auto}
+.existing button{text-align:left;justify-content:flex-start}
+.scalein{display:flex;align-items:center;gap:8px;font-weight:600}
+.scalein input{width:110px}
 @media print{header,aside,.hud,.hint{display:none!important}main{grid-template-columns:1fr}}
 </style>
 </head>
@@ -129,8 +158,8 @@ td input{width:84px;padding:6px 8px}
   </div>
   <div class="spacer"></div>
   <select id="planSel" style="min-width:220px"><option value="">— choose a plan —</option></select>
-  <label class="btn" for="pdfFile"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v3h16v-3"/></svg>Upload PDF</label>
-  <input type="file" id="pdfFile" accept="application/pdf" hidden>
+  <button class="btn" id="newPlanBtn"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v3h16v-3"/></svg>New plan</button>
+  <input type="file" id="pdfFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.dxf,.dwg,application/pdf,image/*" hidden>
   <span id="scalePill" class="pill warn">Not calibrated</span>
   <button class="btn primary" id="installBtn" style="display:none" title="Install PlanBill as an app"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>Install app</button>
   <button class="btn" id="connBtn" title="Connect to your Apps Script backend"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg><span id="connPill" class="pill warn">Demo</span></button>
@@ -150,6 +179,7 @@ td input{width:84px;padding:6px 8px}
     <div class="tool sep"></div>
     <button class="tool" id="zoomIn" title="Zoom in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M11 8v6M8 11h6"/></svg><span>ZOOM +</span></button>
     <button class="tool" id="zoomOut" title="Zoom out"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M8 11h6"/></svg><span>ZOOM −</span></button>
+    <button class="tool" id="fitBtn" title="Fit whole page to screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg><span>FIT</span></button>
   </aside>
 
   <!-- STAGE -->
@@ -227,6 +257,46 @@ td input{width:84px;padding:6px 8px}
   </aside>
 </main>
 
+<!-- START SCREEN -->
+<div class="welcome" id="welcome">
+  <div class="wrap">
+    <div class="logo" style="justify-content:center"><div class="tile"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-6h6v6"/></svg></div><div>PlanBill<small>Takeoff · Weekly Progress · Billing</small></div></div>
+    <div class="steps" id="steps"><span class="on"><b>1</b>Choose the plan</span><span>›</span><span><b>2</b>Units &amp; scale</span><span>›</span><span><b>3</b>Trace &amp; bill</span></div>
+
+    <!-- step 1 -->
+    <div id="w1" style="display:flex;flex-direction:column;gap:14px">
+      <div class="drop card" id="drop">
+        <div class="tile"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/><path d="M12 18v-6m0 0l-2 2m2-2l2 2"/></svg></div>
+        <h3>Drop your layout plan here, or click to choose</h3>
+        <p>PDF plotted from AutoCAD works best. Images (JPG / PNG) also work.</p>
+        <div class="chips"><span>PDF</span><span>JPG</span><span>PNG</span><span>DWG → export to PDF</span><span>DXF → export to PDF</span></div>
+      </div>
+      <div id="cadNote" class="card" style="display:none;padding:12px 14px;font-size:13px;border-color:#fdba74;background:#fff7ed"><b>DWG / DXF can't be drawn by a browser.</b> In AutoCAD: <b>PLOT</b> → printer <b>DWG To PDF.pc3</b> → choose paper size and scale (e.g. 1:100) → save the PDF, then upload that PDF here.</div>
+      <div id="existingWrap" style="display:none">
+        <div class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Or open a saved plan</div>
+        <div class="existing" id="existing"></div>
+      </div>
+    </div>
+
+    <!-- step 2 -->
+    <div id="w2" style="display:none;flex-direction:column;gap:14px">
+      <div class="card filecard"><div class="sw"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></div><div><b id="wFile">file.pdf</b><div class="muted" id="wFileInfo" style="font-size:12px">—</div></div><div class="spacer"></div><button class="btn" id="wBack">Change</button></div>
+      <div class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Measurement units</div>
+      <div class="choice" id="unitChoice">
+        <div class="card opt sel" data-u="m"><div class="sw"><svg viewBox="0 0 24 24"><path d="M3 12h18M6 9v6M12 8v8M18 9v6"/></svg></div><div><b>Metric</b><small>m · m² · m³</small></div></div>
+        <div class="card opt" data-u="ft"><div class="sw"><svg viewBox="0 0 24 24"><path d="M3 12h18M5 9v6M9 10v4M13 9v6M17 10v4M21 9v6"/></svg></div><div><b>English</b><small>ft · ft² · ft³</small></div></div>
+      </div>
+      <div class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">How should the drawing be scaled?</div>
+      <div class="choice" id="scaleChoice">
+        <div class="card opt sel" data-s="ratio"><div class="sw"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v3M11 5v3M15 5v3M19 5v3"/></svg></div><div><b>I know the plot scale</b><small>e.g. 1 : 100 on the title block</small><div class="scalein" style="margin-top:8px">1 : <input type="number" id="ratioIn" value="100" min="1" step="1"></div></div></div>
+        <div class="card opt" data-s="calib"><div class="sw"><svg viewBox="0 0 24 24"><path d="M3 17L17 3"/><path d="M14 3h3v3M3 14v3h3"/></svg></div><div><b>Calibrate on the drawing</b><small>Click two ends of a known dimension after opening</small></div></div>
+      </div>
+      <div id="ratioNote" class="muted" style="font-size:12px">The PDF's real paper size is read from the file, so 1 : N gives exact metres. For images, use Calibrate.</div>
+      <div class="row" style="justify-content:flex-end"><button class="btn primary" id="wOpen" style="padding:11px 18px;font-size:14px"><svg viewBox="0 0 24 24"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>Open plan</button></div>
+    </div>
+  </div>
+</div>
+
 <!-- ITEM MODAL -->
 <div class="modal" id="modal">
   <div class="card box">
@@ -234,7 +304,7 @@ td input{width:84px;padding:6px 8px}
     <p id="mSub">Measured: —</p>
     <div class="field"><label>Item name</label><input type="text" id="mName" placeholder="e.g. 50mm PVC sanitary line"></div>
     <div class="field"><label>BOM code / pay item</label><input type="text" id="mBom" placeholder="e.g. PL-04"></div>
-    <div class="field" id="mDepthF" style="display:none"><label>Depth / thickness (m)</label><input type="number" id="mDepth" step="0.01" value="0.10"></div>
+    <div class="field" id="mDepthF" style="display:none"><label id="mDepthL">Depth / thickness (m)</label><input type="number" id="mDepth" step="0.01" value="0.10"></div>
     <div class="field"><label>Unit price (₱ per unit)</label><input type="number" id="mPrice" step="0.01" placeholder="0.00"></div>
     <div class="row" style="justify-content:flex-end;margin-top:6px">
       <button class="btn" id="mCancel">Cancel</button>
@@ -248,7 +318,7 @@ td input{width:84px;padding:6px 8px}
   <div class="card box">
     <h3>Set the scale</h3>
     <p>How long is the line you just clicked, in real life?</p>
-    <div class="field"><label>Known dimension (metres)</label><input type="number" id="calLen" step="0.001" placeholder="e.g. 5"></div>
+    <div class="field"><label id="calLenL">Known dimension (metres)</label><input type="number" id="calLen" step="0.001" placeholder="e.g. 5"></div>
     <div class="row" style="justify-content:flex-end">
       <button class="btn" id="calCancel">Cancel</button>
       <button class="btn primary" id="calSave">Apply scale</button>
@@ -294,9 +364,9 @@ function updateConnPill() {
 const uid = p => p + '_' + Math.random().toString(36).slice(2, 10);
 const localApi = {
   listPlans: () => demo.plans,
-  savePlan: p => { const pl = { planId: uid('PLN'), name: p.name, fileId: uid('F'), pxPerM: '', page: 1 }; demo.files[pl.fileId] = p.base64; demo.plans.push(pl); return pl; },
+  savePlan: p => { const pl = { planId: uid('PLN'), name: p.name, fileId: uid('F'), pxPerM: '', page: 1, units: p.units || 'm' }; demo.files[pl.fileId] = p.base64; demo.plans.push(pl); return pl; },
   getPlanFile: id => ({ base64: demo.files[id] }),
-  updatePlanScale: (id, s, pg) => { const p = demo.plans.find(x => x.planId === id); p.pxPerM = s; p.page = pg; return true; },
+  updatePlanScale: (id, s, pg, u) => { const p = demo.plans.find(x => x.planId === id); p.pxPerM = s; p.page = pg; p.units = u || p.units; return true; },
   listItems: pid => demo.items.filter(i => i.planId === pid),
   saveItem: it => { if (!it.itemId) { it.itemId = uid('ITM'); demo.items.push(it); } else Object.assign(demo.items.find(x => x.itemId === it.itemId), it); return it; },
   deleteItem: id => { demo.items = demo.items.filter(i => i.itemId !== id); demo.progress = demo.progress.filter(p => p.itemId !== id); return true; },
@@ -308,11 +378,13 @@ const localApi = {
 /* ================= STATE ================= */
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const S = {
-  pdfDoc: null, page: 1, zoom: 1.2, plan: null, items: [], progress: [],
-  tool: 'select', pts: [], mouse: null, hl: null, pending: null
+  pdfDoc: null, img: null, numPages: 1, page: 1, zoom: 1.2, plan: null, items: [], progress: [],
+  tool: 'select', pts: [], mouse: null, hl: null, pending: null, units: 'm'
 };
 const COLORS = { linear: '#2563eb', area: '#16a34a', volume: '#9333ea', count: '#ea580c', calibrate: '#dc2626' };
-const UNITS = { linear: 'm', area: 'm²', volume: 'm³', count: 'pcs' };
+const UNIT_SETS = { m: { linear: 'm', area: 'm²', volume: 'm³', count: 'pcs', f: 1 }, ft: { linear: 'ft', area: 'ft²', volume: 'ft³', count: 'pcs', f: 3.28084 } };
+const UNITS = new Proxy({}, { get: (_, k) => UNIT_SETS[S.units][k] });
+const uf = () => UNIT_SETS[S.units].f; // length factor from metres
 const $ = s => document.querySelector(s);
 const pdfC = $('#pdf'), ov = $('#ov'), octx = ov.getContext('2d');
 const peso = n => '₱' + (Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -321,25 +393,71 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('s
 function hint(m) { const h = $('#hint'); if (!m) return h.classList.remove('show'); h.textContent = m; h.classList.add('show'); }
 
 /* ================= PDF RENDER ================= */
-async function loadPdfBase64(b64) {
-  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-  S.pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
+const isPdfName = n => /\.pdf$/i.test(n || '');
+async function loadDoc(b64, name) {
+  S.pdfDoc = null; S.img = null;
+  if (isPdfName(name)) {
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    S.pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise; S.numPages = S.pdfDoc.numPages;
+  } else {
+    const ext = (name.split('.').pop() || 'png').toLowerCase(); const mime = ext === 'jpg' ? 'image/jpeg' : 'image/' + ext;
+    S.img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'data:' + mime + ';base64,' + b64; });
+    S.numPages = 1;
+  }
   $('#empty').style.display = 'none'; $('#stageInner').style.display = 'inline-block';
   await renderPage();
 }
-async function renderPage() {
-  if (!S.pdfDoc) return;
-  const page = await S.pdfDoc.getPage(S.page);
-  const vp = page.getViewport({ scale: S.zoom });
-  pdfC.width = ov.width = vp.width; pdfC.height = ov.height = vp.height;
-  await page.render({ canvasContext: pdfC.getContext('2d'), viewport: vp }).promise;
-  $('#pgLbl').textContent = `Page ${S.page} / ${S.pdfDoc.numPages}`;
-  draw();
+async function pageSize() { // in page units (zoom 1)
+  if (S.pdfDoc) { const vp = (await S.pdfDoc.getPage(S.page)).getViewport({ scale: 1 }); return { w: vp.width, h: vp.height }; }
+  return { w: S.img.naturalWidth, h: S.img.naturalHeight };
 }
-$('#zoomIn').onclick = () => { S.zoom = Math.min(S.zoom * 1.25, 6); renderPage(); };
-$('#zoomOut').onclick = () => { S.zoom = Math.max(S.zoom / 1.25, .3); renderPage(); };
+let rendering = false, renderAgain = false;
+async function renderPage() {
+  if (!S.pdfDoc && !S.img) return;
+  if (rendering) { renderAgain = true; return; }
+  rendering = true;
+  try {
+    if (S.pdfDoc) {
+      const page = await S.pdfDoc.getPage(S.page);
+      const vp = page.getViewport({ scale: S.zoom });
+      pdfC.width = ov.width = vp.width; pdfC.height = ov.height = vp.height;
+      await page.render({ canvasContext: pdfC.getContext('2d'), viewport: vp }).promise;
+    } else {
+      pdfC.width = ov.width = Math.round(S.img.naturalWidth * S.zoom); pdfC.height = ov.height = Math.round(S.img.naturalHeight * S.zoom);
+      pdfC.getContext('2d').drawImage(S.img, 0, 0, pdfC.width, pdfC.height);
+    }
+    $('#pgLbl').textContent = `Page ${S.page} / ${S.numPages}`;
+    draw();
+  } finally { rendering = false; if (renderAgain) { renderAgain = false; renderPage(); } }
+}
+const stage = $('#stage');
+/* zoom keeping the point under (sx, sy) [stage-relative] fixed */
+async function zoomTo(newZoom, sx, sy) {
+  newZoom = Math.max(.15, Math.min(8, newZoom)); if (!S.pdfDoc && !S.img) return;
+  const inner = $('#stageInner'); const m = parseFloat(getComputedStyle(inner).marginLeft) || 0;
+  const px = (stage.scrollLeft + sx - m) / S.zoom, py = (stage.scrollTop + sy - m) / S.zoom; // page coords under cursor
+  S.zoom = newZoom; await renderPage();
+  stage.scrollLeft = px * S.zoom + m - sx; stage.scrollTop = py * S.zoom + m - sy;
+}
+function centerZoom(f) { const r = stage.getBoundingClientRect(); zoomTo(S.zoom * f, r.width / 2, r.height / 2); }
+$('#zoomIn').onclick = () => centerZoom(1.25);
+$('#zoomOut').onclick = () => centerZoom(1 / 1.25);
+async function fitToScreen() {
+  if (!S.pdfDoc && !S.img) return;
+  const { w, h } = await pageSize(); const r = stage.getBoundingClientRect(); const pad = 64;
+  S.zoom = Math.max(.1, Math.min((r.width - pad) / w, (r.height - pad) / h));
+  await renderPage(); stage.scrollLeft = 0; stage.scrollTop = 0;
+}
+$('#fitBtn').onclick = fitToScreen;
+stage.addEventListener('wheel', e => {
+  if (!S.pdfDoc && !S.img) return;
+  e.preventDefault();
+  const r = stage.getBoundingClientRect();
+  const f = Math.exp(-e.deltaY * 0.0015);
+  zoomTo(S.zoom * f, e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
 $('#prevPg').onclick = () => { if (S.page > 1) { S.page--; cancelSketch(); renderPage(); } };
-$('#nextPg').onclick = () => { if (S.pdfDoc && S.page < S.pdfDoc.numPages) { S.page++; cancelSketch(); renderPage(); } };
+$('#nextPg').onclick = () => { if (S.page < S.numPages) { S.page++; cancelSketch(); renderPage(); } };
 
 /* ================= GEOMETRY (stored in page units at zoom 1) ================= */
 const toPage = e => { const r = ov.getBoundingClientRect(); return { x: (e.clientX - r.left) / S.zoom, y: (e.clientY - r.top) / S.zoom }; };
@@ -350,9 +468,10 @@ function measure(type, pts, depth) {
   const k = Number(S.plan?.pxPerM) || 0;
   if (type === 'count') return pts.length;
   if (!k) return 0;
-  if (type === 'linear') return polyLen(pts) / k;
-  if (type === 'area') return polyArea(pts) / (k * k);
-  if (type === 'volume') return polyArea(pts) / (k * k) * (Number(depth) || 0);
+  const f = uf();
+  if (type === 'linear') return polyLen(pts) / k * f;
+  if (type === 'area') return polyArea(pts) / (k * k) * f * f;
+  if (type === 'volume') return polyArea(pts) / (k * k) * f * f * (Number(depth) || 0);
   return 0;
 }
 
@@ -416,8 +535,8 @@ function liveReadout() {
   const t = S.tool; let v;
   if (t === 'count') v = S.pts.length + ' pcs';
   else if (t === 'calibrate') v = fmt(polyLen(live), 0) + ' px';
-  else if (t === 'linear') v = fmt(measure('linear', live)) + ' m';
-  else v = fmt(measure('area', live)) + ' m²' + (t === 'volume' ? ' footprint' : '');
+  else if (t === 'linear') v = fmt(measure('linear', live)) + ' ' + UNITS.linear;
+  else v = fmt(measure('area', live)) + ' ' + UNITS.area + (t === 'volume' ? ' footprint' : '');
   $('#live').textContent = v;
 }
 function finishSketch() {
@@ -449,12 +568,12 @@ function openCal() { $('#calLen').value = ''; $('#calModal').classList.add('open
 $('#calCancel').onclick = () => { $('#calModal').classList.remove('open'); S.pending = null; };
 $('#calSave').onclick = async () => {
   const m = Number($('#calLen').value); if (!m) return toast('Enter the real length in metres');
-  const px = polyLen(S.pending.pts); S.plan.pxPerM = px / m; S.plan.page = S.page;
+  const px = polyLen(S.pending.pts); S.plan.pxPerM = px / (m / uf()); S.plan.page = S.page;
   $('#calModal').classList.remove('open'); S.pending = null; updateScalePill();
-  await api('updatePlanScale', S.plan.planId, S.plan.pxPerM, S.page);
-  toast('Scale set: 1 m = ' + fmt(S.plan.pxPerM, 1) + ' px'); setTool('select'); renderAll();
+  await api('updatePlanScale', S.plan.planId, S.plan.pxPerM, S.page, S.units);
+  toast('Scale set: 1 ' + UNITS.linear + ' = ' + fmt(S.plan.pxPerM / uf(), 1) + ' px'); setTool('select'); renderAll();
 };
-function updateScalePill() { const p = $('#scalePill'); const k = Number(S.plan?.pxPerM); p.textContent = k ? '1 m = ' + fmt(k, 1) + ' px' : 'Not calibrated'; p.className = 'pill' + (k ? '' : ' warn'); }
+function updateScalePill() { const p = $('#scalePill'); const k = Number(S.plan?.pxPerM); p.textContent = k ? '1 ' + UNITS.linear + ' = ' + fmt(k / uf(), 1) + ' px' : 'Not calibrated'; p.className = 'pill' + (k ? '' : ' warn'); $('#calLenL').textContent = 'Known dimension (' + UNITS.linear + ')'; $('#mDepthL').textContent = 'Depth / thickness (' + UNITS.linear + ')'; }
 
 /* ================= ITEM MODAL ================= */
 function openItemModal(existing) {
@@ -486,28 +605,77 @@ $('#mSave').onclick = async () => {
 function normalizeItem(it) { const g = it.geometry || {}; return { ...it, page: g.page || 1, geometry: g.pts || [], qty: Number(it.qty) || 0, unitPrice: Number(it.unitPrice) || 0 }; }
 
 /* ================= PLANS ================= */
-$('#pdfFile').onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(f); });
-  toast('Uploading ' + f.name + '…');
-  const plan = await api('savePlan', { name: f.name, base64: b64, mimeType: f.type });
-  await refreshPlans(); $('#planSel').value = plan.planId; await openPlan(plan.planId, b64);
-  e.target.value = '';
+/* ----- start screen ----- */
+const W = { file: null, b64: null, units: 'm', method: 'ratio' };
+const readB64 = f => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(f); });
+function showWelcome(step) {
+  $('#welcome').classList.remove('hide');
+  $('#w1').style.display = step === 1 ? 'flex' : 'none'; $('#w2').style.display = step === 2 ? 'flex' : 'none';
+  [...$('#steps').children].filter(c => c.tagName === 'SPAN' && c.querySelector('b')).forEach((c, i) => c.classList.toggle('on', i === step - 1));
+  if (step === 1) renderExisting();
+}
+function hideWelcome() { $('#welcome').classList.add('hide'); [...$('#steps').children].filter(c => c.querySelector('b')).forEach((c, i) => c.classList.toggle('on', i === 2)); }
+$('#drop').onclick = () => $('#pdfFile').click();
+$('#drop').addEventListener('dragover', e => { e.preventDefault(); $('#drop').classList.add('over'); });
+$('#drop').addEventListener('dragleave', () => $('#drop').classList.remove('over'));
+$('#drop').addEventListener('drop', e => { e.preventDefault(); $('#drop').classList.remove('over'); if (e.dataTransfer.files[0]) pickFile(e.dataTransfer.files[0]); });
+$('#pdfFile').onchange = e => { if (e.target.files[0]) pickFile(e.target.files[0]); e.target.value = ''; };
+async function pickFile(f) {
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  if (ext === 'dwg' || ext === 'dxf') { $('#cadNote').style.display = 'block'; return; }
+  if (!['pdf', 'png', 'jpg', 'jpeg', 'webp'].includes(ext)) return toast('Please choose a PDF or an image (JPG/PNG)');
+  $('#cadNote').style.display = 'none';
+  W.file = f; W.b64 = await readB64(f);
+  $('#wFile').textContent = f.name; $('#wFileInfo').textContent = (f.size / 1024 / 1024).toFixed(2) + ' MB · ' + (ext === 'pdf' ? 'PDF' : 'Image');
+  const pdf = ext === 'pdf';
+  $('#ratioNote').textContent = pdf ? "The PDF's real paper size is read from the file, so 1 : N gives exact distances." : 'Images have no paper size, so the scale must be calibrated on the drawing.';
+  selOpt('#scaleChoice', pdf ? 'ratio' : 'calib', 's'); document.querySelector('#scaleChoice [data-s=ratio]').style.opacity = pdf ? 1 : .45;
+  showWelcome(2);
+}
+function selOpt(sel, val, key) { document.querySelectorAll(sel + ' .opt').forEach(o => o.classList.toggle('sel', o.dataset[key] === val)); if (key === 'u') W.units = val; else W.method = val; }
+document.querySelectorAll('#unitChoice .opt').forEach(o => o.onclick = () => selOpt('#unitChoice', o.dataset.u, 'u'));
+document.querySelectorAll('#scaleChoice .opt').forEach(o => o.onclick = () => { if (o.dataset.s === 'ratio' && !isPdfName(W.file?.name)) return toast('Images need calibration'); selOpt('#scaleChoice', o.dataset.s, 's'); });
+$('#ratioIn').onclick = e => e.stopPropagation();
+$('#wBack').onclick = () => showWelcome(1);
+$('#newPlanBtn').onclick = () => showWelcome(1);
+$('#wOpen').onclick = async () => {
+  if (!W.b64) return showWelcome(1);
+  const btn = $('#wOpen'); btn.innerHTML = '<span class="spin"></span> Uploading…';
+  try {
+    const plan = await api('savePlan', { name: W.file.name, base64: W.b64, mimeType: W.file.type, units: W.units });
+    await refreshPlans(); $('#planSel').value = plan.planId;
+    S.plan = S.plansCache.find(p => p.planId === plan.planId) || plan; S.units = W.units; S.page = 1; S.hl = null; cancelSketch();
+    await loadDoc(W.b64, W.file.name);
+    S.items = []; S.progress = [];
+    if (W.method === 'ratio' && S.pdfDoc) {
+      const N = Number($('#ratioIn').value) || 100;
+      S.plan.pxPerM = 72 / (0.0254 * N); // PDF page units are 1/72 inch
+      await api('updatePlanScale', S.plan.planId, S.plan.pxPerM, 1, S.units);
+    } else { S.plan.pxPerM = ''; await api('updatePlanScale', S.plan.planId, '', 1, S.units); }
+    hideWelcome(); updateScalePill(); renderAll(); await fitToScreen();
+    if (!Number(S.plan.pxPerM)) setTool('calibrate'); else toast('Scale 1:' + $('#ratioIn').value + ' applied — start tracing');
+  } catch (e) { toast('Could not open: ' + (e.message || e)); }
+  btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>Open plan';
 };
 async function refreshPlans() {
   const plans = await api('listPlans'); const sel = $('#planSel');
-  sel.innerHTML = '<option value="">— choose a plan —</option>' + plans.map(p => `<option value="${p.planId}">${p.name}</option>`).join('');
-  S.plansCache = plans;
+  sel.innerHTML = '<option value="">— choose a plan —</option>' + plans.map(p => `<option value="${p.planId}">${esc(p.name)}</option>`).join('');
+  S.plansCache = plans; renderExisting();
+}
+function renderExisting() {
+  const list = S.plansCache || []; $('#existingWrap').style.display = list.length ? 'block' : 'none';
+  $('#existing').innerHTML = list.map(p => `<button class="btn" data-open="${p.planId}"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>${esc(p.name)} <span class="muted" style="font-weight:500;margin-left:6px">${p.units || 'm'} · ${Number(p.pxPerM) ? 'scaled' : 'not calibrated'}</span></button>`).join('');
+  $('#existing').querySelectorAll('[data-open]').forEach(b => b.onclick = () => { $('#planSel').value = b.dataset.open; openPlan(b.dataset.open); });
 }
 $('#planSel').onchange = e => e.target.value && openPlan(e.target.value);
 async function openPlan(planId, b64) {
-  S.plan = S.plansCache.find(p => p.planId === planId); S.page = Number(S.plan.page) || 1; S.hl = null; cancelSketch();
-  $('#stageInner').style.opacity = .3;
+  S.plan = S.plansCache.find(p => p.planId === planId); S.units = (S.plan.units === 'ft') ? 'ft' : 'm'; S.page = Number(S.plan.page) || 1; S.hl = null; cancelSketch();
+  hideWelcome(); $('#stageInner').style.opacity = .3;
   if (!b64) b64 = (await api('getPlanFile', S.plan.fileId)).base64;
-  await loadPdfBase64(b64); $('#stageInner').style.opacity = 1;
+  await loadDoc(b64, S.plan.name); $('#stageInner').style.opacity = 1;
   S.items = (await api('listItems', planId)).map(normalizeItem);
   S.progress = await api('listProgress', planId);
-  updateScalePill(); renderAll();
+  updateScalePill(); renderAll(); await fitToScreen();
   if (!Number(S.plan.pxPerM)) setTool('calibrate');
 }
 $('#dbBtn').onclick = async () => { const u = await api('getDatabaseUrl'); if (u && u !== '#') window.open(u, '_blank'); else toast('Demo mode — no Sheet yet'); };
@@ -600,7 +768,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
   $('#connBtn').onclick = connectApi;
   if (HAS_GAS || DEFAULT_API_URL) $('#connBtn').style.display = 'none';
   updateConnPill();
-  await refreshPlans();
+  await refreshPlans(); showWelcome(1);
   if (!HAS_GAS && !API_URL) toast('Demo mode — press Connect and paste your Apps Script URL to save for real');
 })();
 

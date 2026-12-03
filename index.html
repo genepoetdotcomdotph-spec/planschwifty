@@ -185,6 +185,11 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .bpnav svg{width:15px;height:15px;stroke:#0f172a;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.bpnav.l{left:8px}.bpnav.r{right:8px}
 .bpdots{position:absolute;bottom:9px;left:0;right:0;display:flex;justify-content:center;gap:5px;pointer-events:none}.bpdots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.55);transition:width .3s var(--ease)}.bpdots i.on{background:#fff;width:16px}
 .bpbusy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,23,42,.5);color:#fff;font-size:12px;font-weight:600}
+.zonebar{position:fixed;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;background:#fff;border:1px solid #fcd34d;border-radius:12px;box-shadow:0 10px 26px rgba(15,23,42,.18);font-size:12.5px;font-weight:600;max-width:420px;opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .2s,transform .2s var(--ease)}
+.zonebar.open{opacity:1;pointer-events:auto;transform:none}
+.zonebar #zbText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.zonebar .zi{width:24px;height:24px;border-radius:7px;background:#f59e0b;display:grid;place-items:center;flex:none}.zonebar .zi svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.2}
+.zonebar .btn{padding:5px 10px;font-size:12px}.zonebar .btn svg{width:13px;height:13px}
 .lightbox{position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.88);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s}
 .lightbox.open{opacity:1;pointer-events:auto}.lightbox img{max-width:92vw;max-height:88vh;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .lightbox button{position:absolute;top:18px;right:18px}
@@ -438,6 +443,7 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 </nav>
 
 <div class="cmenu" id="cmenu"></div>
+<div class="zonebar" id="zoneBar"><span class="zi"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2" stroke-dasharray="4 2.5"/></svg></span><span id="zbText">Zone</span><button class="btn danger" id="zbDel"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete</button><button class="btn" id="zbDone">Done</button></div>
 <div class="lightbox" id="lightbox"><img id="lbImg" alt="Billing site photo"><button class="btn" id="lbClose">Close</button></div>
 <main>
   <button class="ptog l" id="togLeft" title="Hide / show Pages & Items (Ctrl+[)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -839,6 +845,61 @@ document.querySelectorAll('.acc .ah').forEach(h => h.onclick = () => h.parentEle
 /* ---- pan: middle-button drag anywhere, or left-drag in Select mode ---- */
 let pan = null;
 let hlDrag = null;
+/* ---- editing this billing's highlight zones: click to select, drag to move, drag a handle to reshape, Delete to remove ---- */
+const zKey = z => JSON.stringify(z);
+function billingZones() { // unique zones of the open billing on this page, with the entries that use each
+  const map = new Map();
+  S.items.filter(it => it.page === S.page && !S.hidden.has(it.itemId)).forEach(it => { const e = S.week.entries[it.itemId]; (e && e.zones || []).forEach((z, zi) => { const k = zKey(z); if (!map.has(k)) map.set(k, { pts: z, uses: [] }); map.get(k).uses.push({ e, it, zi }); }); });
+  return [...map.values()];
+}
+const zoneAt = p => billingZones().reverse().find(z => pointInPoly(p, z.pts));
+const isRect = z => z.length === 4 && Math.abs(z[0].y - z[1].y) < 1e-6 && Math.abs(z[1].x - z[2].x) < 1e-6 && Math.abs(z[2].y - z[3].y) < 1e-6 && Math.abs(z[3].x - z[0].x) < 1e-6;
+function selectZone(z) { S.zoneSel = z ? { key: zKey(z.pts) } : null; draw(); placeZoneBar(); if (z) hint('Drag the zone to move it · drag a white handle to resize · Delete removes it · Esc to deselect'); else applyHlMode(); }
+function selZone() { if (!S.zoneSel) return null; const z = billingZones().find(x => zKey(x.pts) === S.zoneSel.key); if (!z) S.zoneSel = null; return z || null; }
+function zoneHandleAt(p) { const z = selZone(); if (!z) return -1; const r = 8 / S.zoom; return z.pts.findIndex(q => Math.abs(q.x - p.x) < r && Math.abs(q.y - p.y) < r); }
+function setZonePts(z, pts) { // replace the zone in every entry that uses it
+  z.uses.forEach(u => { u.e.zones[u.zi] = pts; }); z.pts = pts; S.zoneSel = { key: zKey(pts) }; S.zoneVer++;
+}
+function finishZoneEdit(z) { z.uses.forEach(u => { u.e.dirty = true; u.e.confirmed = false; }); S.zoneVer++; renderItems(); draw(); placeZoneBar(); autosave(); }
+function deleteSelZone() {
+  const z = selZone(); if (!z || S.week.locked) return; pushHistory();
+  const k = zKey(z.pts); z.uses.forEach(u => { u.e.zones = (u.e.zones || []).filter(x => zKey(x) !== k); u.e.dirty = true; u.e.confirmed = false; });
+  S.zoneSel = null; S.zoneVer++; renderItems(); draw(); placeZoneBar(); autosave(); applyHlMode();
+  toast('Zone removed from Billing ' + S.week.no);
+}
+function placeZoneBar() {
+  const bar = $('#zoneBar'); const z = S.mode === 'progress' && !S.week.locked ? selZone() : null;
+  if (!z) { bar.classList.remove('open'); return; }
+  const r = ov.getBoundingClientRect(), zz = renderedZoom; const sp = z.pts.map(R).map(q => ({ x: r.left + q.x * zz, y: r.top + q.y * zz }));
+  const x = Math.min(...sp.map(q => q.x)), y = Math.min(...sp.map(q => q.y)); const sr = stage.getBoundingClientRect();
+  const names = [...new Set(z.uses.map(u => u.it.name))];
+  $('#zbText').textContent = names.length === 1 ? names[0] : names.length + ' items · ' + names.join(', ');
+  bar.classList.add('open'); const w = bar.offsetWidth;
+  bar.style.left = Math.min(sr.right - w - 10, Math.max(sr.left + 10, x)) + 'px'; bar.style.top = Math.max(sr.top + 52, y - bar.offsetHeight - 10) + 'px';
+}
+let zDrag = null;
+ov.addEventListener('mousedown', e => {
+  if (e.button !== 0 || S.mode !== 'progress' || S.week.locked || !(S.tool === 'hlbox' || (S.tool === 'hllasso' && !S.pts.length))) return;
+  const p = toPage(e); const hi = zoneHandleAt(p); const sel = selZone();
+  if (hi >= 0 || (sel && pointInPoly(p, sel.pts))) {
+    zDrag = { z: sel, hi, start: p, orig: sel.pts.map(q => ({ ...q })), moved: false };
+    e.preventDefault(); e.stopImmediatePropagation(); S.suppressClick = true;
+  }
+}, true);
+window.addEventListener('mousemove', e => {
+  if (!zDrag) { if (S.mode === 'progress' && S.zoneSel && !S.week.locked) { const p = toPage(e); ov.style.cursor = zoneHandleAt(p) >= 0 ? 'nwse-resize' : (selZone() && pointInPoly(p, selZone().pts) ? 'move' : (S.tool === 'hlbox' ? 'crosshair' : ov.style.cursor)); } return; }
+  const p = toPage(e), dx = p.x - zDrag.start.x, dy = p.y - zDrag.start.y;
+  if (!zDrag.moved && Math.hypot(dx, dy) * S.zoom < 3) return;
+  if (!zDrag.moved) { pushHistory(); zDrag.moved = true; }
+  let pts;
+  if (zDrag.hi < 0) pts = zDrag.orig.map(q => ({ x: q.x + dx, y: q.y + dy }));
+  else if (isRect(zDrag.orig)) { const i = zDrag.hi; pts = zDrag.orig.map(q => ({ ...q })); pts[i] = { x: p.x, y: p.y }; pts[[3, 2, 1, 0][i]].x = p.x; pts[[1, 0, 3, 2][i]].y = p.y; } // box stays a box
+  else { pts = zDrag.orig.map((q, i) => i === zDrag.hi ? { x: p.x, y: p.y } : { ...q }); }
+  setZonePts(zDrag.z, pts); draw(); placeZoneBar();
+});
+window.addEventListener('mouseup', () => { if (!zDrag) return; const d = zDrag; zDrag = null; if (d.moved) finishZoneEdit(selZone() || d.z); });
+stage.addEventListener('scroll', () => placeZoneBar()); window.addEventListener('resize', () => placeZoneBar());
+$('#zbDel').onclick = deleteSelZone; $('#zbDone').onclick = () => selectZone(null);
 ov.addEventListener('mousedown', e => {
   if (e.button !== 0 || S.tool !== 'hlbox' || S.mode !== 'progress') return;
   if (S.hlReview) cancelHlReview();
@@ -848,8 +909,8 @@ window.addEventListener('mousemove', e => { if (!hlDrag) return; hlDrag.b = toPa
 window.addEventListener('mouseup', e => {
   if (!hlDrag) return; const d = hlDrag; hlDrag = null; d.b = toPage(e);
   const poly = rectPoly(d.a, d.b); S.hl1 = null;
-  if (Math.abs(d.a.x - d.b.x) < 3 && Math.abs(d.a.y - d.b.y) < 3) { S.suppressClick = false; const h = hitTestPart(d.a); if (h) markPart(h.itemId, h.idx); return; }
-  S.suppressClick = true; applyHighlight(poly);
+  if (Math.abs(d.a.x - d.b.x) * S.zoom < 4 && Math.abs(d.a.y - d.b.y) * S.zoom < 4) { S.suppressClick = true; const z = S.week.locked ? null : zoneAt(d.a); if (z) return selectZone(z); if (S.zoneSel) return selectZone(null); const h = hitTestPart(d.a); if (h) markPart(h.itemId, h.idx); draw(); return; }
+  S.suppressClick = true; if (S.zoneSel) { S.zoneSel = null; placeZoneBar(); } applyHighlight(poly);
 });
 function rectPoly(a, b) { return [{ x: a.x, y: a.y }, { x: b.x, y: a.y }, { x: b.x, y: b.y }, { x: a.x, y: b.y }]; }
 stage.addEventListener('mousedown', e => {
@@ -905,6 +966,7 @@ function draw() {
     it.parts.forEach((pts, i) => drawShape(it.type, pts, it.color, active, null, false, it.style, it.type === 'count' ? it.parts.slice(0, i).reduce((n, p) => n + p.length, 0) : 0, S.selPart && S.selPart.itemId === it.itemId && S.selPart.idx === i));
   });
   if (S.mode === 'progress') drawProgress();
+  if (S.zoneSel) requestAnimationFrame(placeZoneBar);
   if (S.hl1) drawZone(S.hl1);
   if (S.tool === 'hllasso' && S.pts.length) { const live = S.mouse ? [...S.pts, S.mouse] : S.pts; drawZone(live, true); }
   if (S.dim) drawDim(S.dim);
@@ -939,8 +1001,13 @@ function drawProgress() {
   });
   // this week's highlight zones (drawn once, even if several items share them)
   const seenPrev = new Set(); S.progress.filter(p => p.weekEnding !== wk).forEach(p => (p.geometry?.zones || []).forEach(zn => { const k = JSON.stringify(zn); if (seenPrev.has(k)) return; seenPrev.add(k); const rp = zn.map(R); octx.save(); octx.strokeStyle = 'rgba(21,128,61,.35)'; octx.lineWidth = 1.5; octx.setLineDash([4, 4]); octx.beginPath(); rp.forEach((q, i) => i ? octx.lineTo(q.x * z, q.y * z) : octx.moveTo(q.x * z, q.y * z)); octx.closePath(); octx.stroke(); octx.restore(); }));
-  const seen = new Set(); Object.values(S.week.entries).forEach(e => (e.zones || []).forEach(zn => { const k = JSON.stringify(zn); if (seen.has(k)) return; seen.add(k); const rp = zn.map(R); octx.save(); octx.strokeStyle = 'rgba(202,138,4,.6)'; octx.fillStyle = 'rgba(250,204,21,.08)'; octx.lineWidth = 1.5; octx.setLineDash([6, 5]); octx.beginPath(); rp.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); octx.closePath(); octx.fill(); octx.stroke(); octx.restore(); }));
+  const seen = new Set(); if (S.zoneSel) seen.add(S.zoneSel.key); Object.values(S.week.entries).forEach(e => (e.zones || []).forEach(zn => { const k = JSON.stringify(zn); if (seen.has(k)) return; seen.add(k); const rp = zn.map(R); octx.save(); octx.strokeStyle = 'rgba(202,138,4,.6)'; octx.fillStyle = 'rgba(250,204,21,.08)'; octx.lineWidth = 1.5; octx.setLineDash([6, 5]); octx.beginPath(); rp.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); octx.closePath(); octx.fill(); octx.stroke(); octx.restore(); }));
   if (S.progTrace && S.pts.length) { const live = S.mouse ? [...S.pts, S.mouse] : S.pts; drawShape(S.tool, live, '#16a34a', true, null, true, 'solid', 0); }
+  const sz = selZone();
+  if (sz) { const rp = sz.pts.map(R); octx.save(); octx.fillStyle = 'rgba(250,204,21,.22)'; octx.strokeStyle = '#b45309'; octx.lineWidth = 2.5; octx.setLineDash([]);
+    octx.beginPath(); rp.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); octx.closePath(); octx.fill(); octx.stroke();
+    if (!S.week.locked) rp.forEach(p => { octx.fillStyle = '#fff'; octx.strokeStyle = '#b45309'; octx.lineWidth = 2; octx.beginPath(); octx.rect(p.x * z - 6, p.y * z - 6, 12, 12); octx.fill(); octx.stroke(); });
+    octx.restore(); }
 }
 function drawZone(pts, open) {
   const z = renderedZoom; const rp = pts.map(R); octx.save(); octx.fillStyle = 'rgba(250,204,21,.22)'; octx.strokeStyle = '#ca8a04'; octx.lineWidth = 2; octx.setLineDash([8, 5]);
@@ -1084,7 +1151,7 @@ function pushHistory() { H.undo.push(snap()); if (H.undo.length > 80) H.undo.shi
 function updateUndoUI() { $('#undoBtn').disabled = !H.undo.length; $('#redoBtn').disabled = !H.redo.length; }
 async function restore(json) {
   const st = JSON.parse(json); const before = S.items; saveTimers.forEach(t => clearTimeout(t)); saveTimers.clear();
-  S.items = st.items; S.week = deserWeek(st.week); S.hl = st.hl; S.selPart = null; S.zoneVer++; if (S.draft) closeDraft(); if (S.progTrace) stopProgTrace(); if (S.hlReview) cancelHlReview(); if (S.mode === 'progress' && S.week.date) { Object.values(S.week.entries).forEach(e => e.dirty = true); autosave(); }
+  S.items = st.items; S.week = deserWeek(st.week); S.hl = st.hl; S.selPart = null; S.zoneVer++; if (S.zoneSel) { S.zoneSel = null; placeZoneBar(); } if (S.draft) closeDraft(); if (S.progTrace) stopProgTrace(); if (S.hlReview) cancelHlReview(); if (S.mode === 'progress' && S.week.date) { Object.values(S.week.entries).forEach(e => e.dirty = true); autosave(); }
   // sync the Sheet with what changed
   const bMap = new Map(before.map(i => [i.itemId, JSON.stringify(i)]));
   for (const it of S.items) if (bMap.get(it.itemId) !== JSON.stringify(it)) { const payload = { ...it, geometry: { page: it.page, parts: it.parts }, assembly: JSON.stringify(it.assembly || []) }; delete payload.parts; await api('saveItem', payload); }
@@ -1118,6 +1185,7 @@ ov.addEventListener('click', e => {
   if (!S.pdfDoc && !S.img) return;
   const p = toPage(e);
   if (S.tool === 'hlbox') return;
+  if (S.tool === 'hllasso' && !S.pts.length && S.mode === 'progress' && !S.week.locked) { const z = zoneAt(p); if (z) return selectZone(z); if (S.zoneSel) selectZone(null); }
   if (S.tool === 'select') {
     if (S.mode === 'progress') { const h = hitTestPart(p); if (h) markPart(h.itemId, h.idx); else { S.progSel = null; renderItems(); draw(); } return; }
     const h = hitTestPart(p); S.hl = h ? h.itemId : null; S.selPart = h;
@@ -1140,9 +1208,10 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === ']') { e.preventDefault(); togglePanel('right'); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
   if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && S.zoneSel && S.mode === 'progress' && !S.pts.length) { e.preventDefault(); deleteSelZone(); return; }
   if ((e.key === 'Delete') && S.selPart && S.mode === 'takeoff' && !S.draft) { if (!isLocked(S.selPart.itemId, true)) deletePart(S.selPart.itemId, S.selPart.idx); return; }
   if (e.key === 'Enter') finishSketch();
-  if (e.key === 'Escape') { if ($('#report').classList.contains('open')) { $('#report').classList.remove('open'); return; } if ($('#lightbox').classList.contains('open')) { $('#lightbox').classList.remove('open'); return; } if (S.hlReview) { cancelHlReview(); return; } if (S.hl1) { S.hl1 = null; draw(); return; } if (S.pts.length) cancelSketch(); else if (S.progTrace) stopProgTrace(); else if (S.dim) { S.dim = null; draw(); } else if (S.draft) finishDraft(); }
+  if (e.key === 'Escape') { if ($('#report').classList.contains('open')) { $('#report').classList.remove('open'); return; } if ($('#lightbox').classList.contains('open')) { $('#lightbox').classList.remove('open'); return; } if (S.zoneSel) { selectZone(null); return; } if (S.hlReview) { cancelHlReview(); return; } if (S.hl1) { S.hl1 = null; draw(); return; } if (S.pts.length) cancelSketch(); else if (S.progTrace) stopProgTrace(); else if (S.dim) { S.dim = null; draw(); } else if (S.draft) finishDraft(); }
   if (e.key === 'Backspace' && S.pts.length) { S.pts.pop(); draw(); }
 });
 function liveReadout() {
@@ -1449,7 +1518,7 @@ function startBilling(no, date) {
   const clash = billings().find(b => b.date === date && b.no !== no); if (clash) return toast('That date is already Billing ' + clash.no);
   const used = billings().find(b => b.no === no && b.date !== date); if (used) return toast('Billing ' + no + ' already exists (' + fmtDate(used.date) + ') — reopen it below or use the next number');
   $('#billModal').classList.remove('open');
-  loadWeek(date); S.week.no = no; S.photoIdx = 0; $('#billNoL').textContent = 'Billing ' + no; $('#billDateL').textContent = fmtDate(date); $('#legCur').textContent = 'Billing ' + no; renderBillStatus();
+  loadWeek(date); S.week.no = no; S.photoIdx = 0; S.zoneSel = null; placeZoneBar(); $('#billNoL').textContent = 'Billing ' + no; $('#billDateL').textContent = fmtDate(date); $('#legCur').textContent = 'Billing ' + no; renderBillStatus();
   if (S.mode !== 'progress') setMode('progress'); else { S.progSel = null; applyHlMode(); renderItems(); draw(); }
 }
 $('#bmStart').onclick = () => startBilling(Math.max(1, Math.round(Number($('#bmNo').value) || 1)), $('#bmDate').value);
@@ -1487,9 +1556,9 @@ const prevDoneParts = (id, wk) => new Set(S.progress.filter(p => p.itemId === id
 let hlMode = 'box';
 document.querySelectorAll('#hlTools button').forEach(b => b.onclick = () => { hlMode = b.dataset.hl; document.querySelectorAll('#hlTools button').forEach(x => x.classList.toggle('sel', x === b)); applyHlMode(); });
 function applyHlMode() {
-  if (S.mode !== 'progress') return;
+  if (S.mode !== 'progress') { S.zoneSel = null; placeZoneBar(); return; }
   if (S.progTrace) stopProgTrace();
-  if (S.week.locked) { S.pts = []; S.tool = 'select'; ov.style.cursor = 'grab'; hint('Billing ' + S.week.no + ' is submitted — press Edit to change it'); draw(); return; }
+  if (S.week.locked) { S.zoneSel = null; placeZoneBar(); S.pts = []; S.tool = 'select'; ov.style.cursor = 'grab'; hint('Billing ' + S.week.no + ' is submitted — press Edit to change it'); draw(); return; }
   const help = { box: 'Drag a box over the finished zone — every part inside is detected automatically, including partial pipe runs and areas.', lasso: 'Click around the finished zone, press Enter to close it — parts inside are detected automatically.', click: 'Click a single part to mark it done; click again to unmark.' };
   S.pts = []; S.tool = hlMode === 'box' ? 'hlbox' : hlMode === 'lasso' ? 'hllasso' : 'select';
   ov.style.cursor = S.tool === 'select' ? 'grab' : 'crosshair'; hint(HINTS[S.tool] || 'Progress: click a part on the plan to mark it done this week'); draw();

@@ -388,6 +388,15 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 .filecard{padding:12px 14px;display:flex;gap:12px;align-items:center}
 .filecard .sw{width:40px;height:40px;border-radius:12px;background:#16a34a;display:grid;place-items:center;flex:none}
 .filecard .sw svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pgh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.pgh .btn{padding:5px 11px;font-size:12px}
+.pgcount{font-size:12px;font-weight:700;color:#86efac}
+.pggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-height:340px;overflow:auto;padding:2px}
+.pgt{position:relative;border-radius:12px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);padding:6px;cursor:pointer;transition:border-color .25s,transform .25s var(--ease),opacity .25s}
+.pgt:hover{transform:translateY(-2px)}.pgt.on{border-color:#4ade80;background:rgba(22,163,74,.14)}.pgt:not(.on){opacity:.55}
+.pgt canvas{width:100%;display:block;border-radius:7px;background:#fff;aspect-ratio:1.414;object-fit:contain}
+.pgt .pn{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:700}
+.pgt .ck{width:18px;height:18px;border-radius:6px;border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;transition:all .2s}
+.pgt.on .ck{background:#16a34a;border-color:#16a34a}.pgt .ck svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:0}.pgt.on .ck svg{opacity:1}
 .existing{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:230px;overflow:auto}
 .rc{position:relative;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);cursor:pointer;text-align:left;font:inherit;color:#fff;transition:background .25s,transform .25s var(--ease),border-color .25s}
 .rc:hover{background:rgba(255,255,255,.1);border-color:rgba(134,239,172,.4);transform:translateY(-2px)}
@@ -636,6 +645,11 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
     <!-- step 2 -->
     <div id="w2" style="display:none;flex-direction:column;gap:14px">
       <div class="card filecard"><div class="sw"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></div><div><b id="wFile">file.pdf</b><div class="muted" id="wFileInfo" style="font-size:12px">—</div></div><div class="spacer"></div><button class="btn" id="wBack">Change</button></div>
+      <div id="pgPick" style="display:none">
+        <div class="pgh"><div class="wlabel" style="margin:0">Pages to work on</div><span class="pgcount" id="pgCount"></span><div class="spacer"></div><button class="btn" id="pgAll">All</button><button class="btn" id="pgNone">None</button></div>
+        <div class="pggrid" id="pgGrid"></div>
+        <div class="muted" style="font-size:12px;margin-top:8px">Only the ticked pages are saved and shown on the desk. Their original page numbers are kept.</div>
+      </div>
       <div class="wlabel">Measurement units</div>
       <div class="choice" id="unitChoice">
         <div class="card opt sel" data-u="m"><div class="sw"><svg viewBox="0 0 24 24"><path d="M3 12h18M6 9v6M12 8v8M18 9v6"/></svg></div><div><b>Metric</b><small>m · m² · m³</small></div></div>
@@ -804,7 +818,7 @@ function blit() {
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pdfC.width, pdfC.height);
   ctx.save(); ctx.translate(pdfC.width / 2, pdfC.height / 2); ctx.rotate(S.rot * Math.PI / 180);
   ctx.drawImage(src, -w * z / 2, -h * z / 2, w * z, h * z); ctx.restore();
-  $('#pgLbl').textContent = `Page ${S.page} / ${S.numPages}`;
+  $('#pgLbl').textContent = S.pageMap ? `Page ${pageNo(S.page)} (${S.page} of ${S.numPages})` : `Page ${S.page} / ${S.numPages}`;
   draw();
 }
 async function renderPage() {
@@ -1447,8 +1461,37 @@ async function pickFile(f) {
   const pdf = ext === 'pdf';
   $('#ratioNote').textContent = pdf ? "The PDF's real paper size is read from the file, so 1 : N gives exact distances." : 'Images have no paper size, so the scale must be calibrated on the drawing.';
   selOpt('#scaleChoice', pdf ? 'ratio' : 'calib', 's'); document.querySelector('#scaleChoice [data-s=ratio]').style.opacity = pdf ? 1 : .45;
+  W.pages = null; $('#pgPick').style.display = 'none';
   showWelcome(2);
+  if (pdf) buildPagePicker(W.b64).catch(() => {});
 }
+/* ---- choose the pages to work on before the file goes on the desk ---- */
+async function buildPagePicker(b64) {
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const doc = await pdfjsLib.getDocument({ data: bytes }).promise;
+  const n = doc.numPages; W.pages = new Set(Array.from({ length: n }, (_, i) => i + 1)); W.nPages = n;
+  if (n < 2) { $('#pgPick').style.display = 'none'; return; }
+  $('#pgPick').style.display = 'block';
+  const grid = $('#pgGrid'); grid.innerHTML = Array.from({ length: n }, (_, i) => `<div class="pgt on" data-pg="${i + 1}" role="checkbox" aria-checked="true" tabindex="0"><canvas></canvas><div class="pn"><span>Page ${i + 1}</span><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span></div></div>`).join('');
+  const sync = () => { grid.querySelectorAll('.pgt').forEach(t => { const on = W.pages.has(+t.dataset.pg); t.classList.toggle('on', on); t.setAttribute('aria-checked', on); }); $('#pgCount').textContent = W.pages.size + ' of ' + n + ' selected'; };
+  grid.querySelectorAll('.pgt').forEach(t => { const tog = () => { const k = +t.dataset.pg; W.pages.has(k) ? W.pages.delete(k) : W.pages.add(k); sync(); }; t.onclick = tog; t.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tog(); } }; });
+  $('#pgAll').onclick = () => { W.pages = new Set(Array.from({ length: n }, (_, i) => i + 1)); sync(); };
+  $('#pgNone').onclick = () => { W.pages = new Set(); sync(); };
+  sync();
+  for (let i = 1; i <= n; i++) { // thumbnails, one at a time so big plans don't freeze the screen
+    if (W.b64 !== b64) return; const pg = await doc.getPage(i); const vp = pg.getViewport({ scale: 1 }); const k = 320 / Math.max(vp.width, vp.height);
+    const c = grid.querySelector(`[data-pg="${i}"] canvas`); const v2 = pg.getViewport({ scale: k }); c.width = v2.width; c.height = v2.height;
+    await pg.render({ canvasContext: c.getContext('2d'), viewport: v2 }).promise;
+  }
+}
+let pdfLibP = null;
+function loadPdfLib() { return pdfLibP = pdfLibP || new Promise((res, rej) => { if (window.PDFLib) return res(window.PDFLib); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'; sc.onload = () => res(window.PDFLib); sc.onerror = () => rej(new Error('Could not load the page tool')); document.head.appendChild(sc); }); }
+async function keepPages(b64, pages) { // new PDF with only the chosen pages, in order
+  const { PDFDocument } = await loadPdfLib(); const src = await PDFDocument.load(Uint8Array.from(atob(b64), c => c.charCodeAt(0)), { ignoreEncryption: true });
+  const out = await PDFDocument.create(); const copied = await out.copyPages(src, pages.map(p => p - 1)); copied.forEach(pg => out.addPage(pg));
+  const bytes = await out.save(); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin);
+}
+const pageNo = i => (S.pageMap && S.pageMap[i - 1]) || i; // original page number of desk page i
+function loadPageMap() { try { S.pageMap = JSON.parse(localStorage.getItem('planbill_pages_' + S.plan.planId) || 'null'); } catch (e) { S.pageMap = null; } }
 function selOpt(sel, val, key) { document.querySelectorAll(sel + ' .opt').forEach(o => o.classList.toggle('sel', o.dataset[key] === val)); if (key === 'u') W.units = val; else W.method = val; }
 document.querySelectorAll('#unitChoice .opt').forEach(o => o.onclick = () => selOpt('#unitChoice', o.dataset.u, 'u'));
 document.querySelectorAll('#scaleChoice .opt').forEach(o => o.onclick = () => { if (o.dataset.s === 'ratio' && !isPdfName(W.file?.name)) return toast('Images need calibration'); selOpt('#scaleChoice', o.dataset.s, 's'); });
@@ -1457,12 +1500,17 @@ $('#wBack').onclick = () => showWelcome(1);
 $('#newPlanBtn').onclick = () => { rememberPlan(''); showWelcome(1); };
 $('#wOpen').onclick = async () => {
   if (!W.b64) return showWelcome(1);
-  const btn = $('#wOpen'); btn.innerHTML = '<span class="spin"></span> Uploading…';
+  const btn = $('#wOpen');
+  if (W.pages && W.nPages > 1 && !W.pages.size) return toast('Tick at least one page to work on');
+  btn.innerHTML = '<span class="spin"></span> Uploading…';
   try {
+    let pageMap = null;
+    if (W.pages && W.nPages > 1 && W.pages.size < W.nPages) { btn.innerHTML = '<span class="spin"></span> Keeping ' + W.pages.size + ' page' + (W.pages.size === 1 ? '' : 's') + '…'; pageMap = [...W.pages].sort((a, b) => a - b); W.b64 = await keepPages(W.b64, pageMap); btn.innerHTML = '<span class="spin"></span> Uploading…'; }
     const plan = await api('savePlan', { name: W.file.name, base64: W.b64, mimeType: W.file.type, units: W.units });
+    if (pageMap) try { localStorage.setItem('planbill_pages_' + plan.planId, JSON.stringify(pageMap)); } catch (e) {}
     await refreshPlans(); $('#planSel').value = plan.planId; rememberPlan(plan.planId);
     S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
-    S.plan = S.plansCache.find(p => p.planId === plan.planId) || plan; S.units = W.units; S.page = 1; S.rot = 0; S.hl = null; S.selPart = null; S.hlReview = null; loadExcl(); loadLocked(); cancelSketch();
+    S.plan = S.plansCache.find(p => p.planId === plan.planId) || plan; loadPageMap(); S.units = W.units; S.page = 1; S.rot = 0; S.hl = null; S.selPart = null; S.hlReview = null; loadExcl(); loadLocked(); cancelSketch();
     await loadDoc(W.b64, W.file.name);
     S.items = []; S.progress = []; S.photos = []; S.photoIdx = 0;
     if (W.method === 'ratio' && S.pdfDoc) {
@@ -1493,7 +1541,7 @@ function rememberPlan(id) { try { localStorage.setItem('planbill_last_' + (DEFAU
 async function openPlan(planId, b64) {
   rememberPlan(planId);
   S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
-  S.plan = S.plansCache.find(p => p.planId === planId); S.units = (S.plan.units === 'ft') ? 'ft' : 'm'; S.page = Number(S.plan.page) || 1; S.rot = Number(S.plan.rotation) || 0; S.hl = null; S.selPart = null; S.hlReview = null; S.view = null; $('#viewBar').style.display = 'none'; loadExcl(); loadLocked(); cancelSketch();
+  S.plan = S.plansCache.find(p => p.planId === planId); S.units = (S.plan.units === 'ft') ? 'ft' : 'm'; S.page = Number(S.plan.page) || 1; S.rot = Number(S.plan.rotation) || 0; S.hl = null; S.selPart = null; S.hlReview = null; S.view = null; $('#viewBar').style.display = 'none'; loadExcl(); loadLocked(); loadPageMap(); cancelSketch();
   hideWelcome(); $('#stageInner').style.opacity = .3;
   if (!b64) b64 = (await api('getPlanFile', S.plan.fileId)).base64;
   await loadDoc(b64, S.plan.name); $('#stageInner').style.opacity = 1;
@@ -1845,7 +1893,7 @@ function renderTree() {
   let h = `<div class="tn open"><svg class="ar" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><svg class="fo" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><b>${esc(S.plan.name)}</b></div>`;
   pages.forEach(pg => {
     const its = items.filter(i => i.page === pg); const open = S.openPages.has(pg);
-    h += `<div class="tn ${open ? 'open' : ''} ${pg === S.page ? 'sel' : ''}" data-page="${pg}" style="padding-left:18px"><svg class="ar" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><svg class="fo" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg><b>Page ${pg}</b><span class="muted" style="margin-left:auto;font-size:11px">${its.length}</span></div>`;
+    h += `<div class="tn ${open ? 'open' : ''} ${pg === S.page ? 'sel' : ''}" data-page="${pg}" style="padding-left:18px"><svg class="ar" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><svg class="fo" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg><b>Page ${pageNo(pg)}</b><span class="muted" style="margin-left:auto;font-size:11px">${its.length}</span></div>`;
     if (open) its.forEach(it => {
       const hid = S.hidden.has(it.itemId);
       h += `<div class="tn ti ${it.itemId === S.hl ? 'sel' : ''} ${hid ? 'hid' : ''} ${S.locked.has(it.itemId) ? 'locked' : ''}" data-item="${it.itemId}"><span class="sw" style="background:${it.color}"></span><svg class="ty" viewBox="0 0 24 24">${ICON[it.type]}</svg><span class="nm" title="${esc(it.name)}">${esc(it.name)}</span><svg class="lk" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span class="q">${fmt(it.qty, it.type === 'count' ? 0 : 1)}<small>${it.unit}</small></span><button class="more" data-more="${it.itemId}" title="Edit · lock · hide · delete"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>`;
@@ -1880,7 +1928,7 @@ function renderItems() {
   }
   const pct = it.qty ? Math.min(100, doneAll(it.itemId) / it.qty * 100) : 0; const locked = S.locked.has(it.itemId); const asm = it.assembly || [];
   list.innerHTML = `<div class="card detail">
-    <div class="dh"><div class="sw" style="background:${it.color}"><svg viewBox="0 0 24 24">${ICON[it.type]}</svg></div><div style="min-width:0"><b title="${esc(it.name)}">${esc(it.name)}</b><small>${TYPE_LABEL[it.type]} · page ${it.page} · ${it.parts.length} part${it.parts.length === 1 ? '' : 's'}${locked ? ' · locked' : ''}</small></div></div>
+    <div class="dh"><div class="sw" style="background:${it.color}"><svg viewBox="0 0 24 24">${ICON[it.type]}</svg></div><div style="min-width:0"><b title="${esc(it.name)}">${esc(it.name)}</b><small>${TYPE_LABEL[it.type]} · page ${pageNo(it.page)} · ${it.parts.length} part${it.parts.length === 1 ? '' : 's'}${locked ? ' · locked' : ''}</small></div></div>
     <div class="dgrid">
       <div><span>BOM code</span><b>${it.bomCode ? esc(it.bomCode) : '—'}</b></div>
       <div><span>Unit price</span><b>${peso(it.unitPrice || 0)}/${it.unit}</b></div>

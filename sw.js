@@ -1,6 +1,6 @@
 // PlanBill service worker — v12
 // index.html is NETWORK-FIRST (so updates show on a normal refresh); libraries/icons are cache-first for speed.
-const CACHE = 'planbill-v15';
+const CACHE = 'planbill-v16';
 const SHELL = [
   './manifest.json', './icon-192.png', './icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',

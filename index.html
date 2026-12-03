@@ -94,6 +94,29 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .tn.ti .eye.off svg{stroke:#cbd5e1}
 .tn.ti .eye.act{opacity:0;transition:opacity .2s}.tn.ti .eye.act svg{stroke:var(--muted)}.tn.ti:hover .eye.act,.tn.ti.sel .eye.act{opacity:1}.tn.ti .eye.act:hover{background:var(--accent-soft)}.tn.ti .eye.act:hover svg{stroke:var(--accent)}
 .tn.ti.hid{opacity:.5}
+.tn.ti .lk{width:12px;height:12px;stroke:var(--muted);fill:none;stroke-width:2.2;flex:none;display:none}.tn.ti.locked .lk{display:block}
+.tn.ti .more{width:22px;height:22px;border-radius:6px;border:0;background:transparent;cursor:pointer;flex:none;display:grid;place-items:center;opacity:0;transition:opacity .2s,background .2s}
+.tn.ti:hover .more,.tn.ti.sel .more{opacity:1}.tn.ti .more:hover{background:var(--accent-soft)}
+.tn.ti .more svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2.4;stroke-linecap:round}
+.cmenu{position:fixed;z-index:50;min-width:190px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(15,23,42,.18);padding:6px;display:none;transform-origin:top left;animation:pop .18s var(--ease)}
+.cmenu.open{display:block}
+.cmenu button{display:flex;align-items:center;gap:9px;width:100%;font:inherit;font-size:12.5px;font-weight:500;padding:7px 9px;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.cmenu button:hover{background:var(--bg)}.cmenu button.danger{color:#dc2626}.cmenu button.danger:hover{background:#fef2f2}
+.cmenu button svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cmenu hr{border:0;border-top:1px solid var(--line);margin:5px 2px}
+.cmenu .cm-h{font-size:11px;font-weight:600;color:var(--muted);padding:4px 9px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.hintcard{padding:14px;border:1px dashed var(--line);border-radius:12px;font-size:12.5px;color:var(--muted);line-height:1.5}.hintcard b{color:var(--ink)}
+.detail{padding:14px;animation:fade .3s var(--ease)}
+.detail .dh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.detail .dh .sw{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;box-shadow:var(--shadow)}
+.detail .dh .sw svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.detail .dh b{font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.detail .dh small{display:block;color:var(--muted);font-size:11.5px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-bottom:10px}
+.dgrid div{background:var(--bg);border-radius:9px;padding:7px 9px}.dgrid span{display:block;font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.dgrid b{font-size:13px;font-variant-numeric:tabular-nums}
+.dsub{margin-top:10px;font-size:12px}.dsub>span{display:block;font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.dsub div{display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid var(--line)}.dsub em{font-style:normal;font-weight:500}.dsub i{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.detail .btn{padding:6px 10px;font-size:12px}.detail .btn svg{width:13px;height:13px}.detail .btn:disabled{opacity:.4;cursor:default}
 .acc{border-top:1px solid var(--line)}
 .acc .ah{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;font-weight:600;cursor:pointer;user-select:none}
 .acc .ah svg{width:14px;height:14px;stroke:var(--accent);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -350,6 +373,7 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
   </div><div class="rg-label">Record</div></div>
 </nav>
 
+<div class="cmenu" id="cmenu"></div>
 <main>
   <!-- LEFT: pages & items -->
   <aside class="left">
@@ -402,10 +426,6 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
       <button class="btn primary" id="saveProg" style="background:var(--done);border-color:var(--done);white-space:nowrap"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save week</button>
     </div>
     <div class="panelbody" id="panelBody">
-      <div class="kpis" id="takeKpis">
-        <div class="card kpi"><div class="l">Items traced</div><div class="v" id="kItems">0</div></div>
-        <div class="card kpi accent"><div class="l">Contract amount</div><div class="v" id="kTotal">₱0</div></div>
-      </div>
       <div class="card" id="progHint" style="display:none;padding:10px 12px;font-size:12.5px;background:var(--done-soft);border-color:#bbf7d0">
         <div style="font-weight:700;margin-bottom:6px">Mark what's done on the plan</div>
         <div class="seg" id="hlTools" style="margin-bottom:8px">
@@ -587,7 +607,7 @@ const localApi = {
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const S = {
   pdfDoc: null, img: null, numPages: 1, page: 1, zoom: 1.2, plan: null, items: [], progress: [],
-  tool: 'select', pts: [], mouse: null, hl: null, pending: null, units: 'm', draft: null, dim: null, rot: 0, selPart: null, hidden: new Set(JSON.parse(localStorage.getItem('planbill_hidden') || '[]')), excl: new Set(), hlReview: null
+  tool: 'select', pts: [], mouse: null, hl: null, pending: null, units: 'm', draft: null, dim: null, rot: 0, selPart: null, hidden: new Set(JSON.parse(localStorage.getItem('planbill_hidden') || '[]')), excl: new Set(), locked: new Set(), hlReview: null
 };
 const COLORS = { linear: '#2563eb', area: '#16a34a', volume: '#9333ea', count: '#ea580c', calibrate: '#dc2626' };
 const UNIT_SETS = { m: { linear: 'm', area: 'm²', volume: 'm³', count: 'pcs', f: 1 }, ft: { linear: 'ft', area: 'ft²', volume: 'ft³', count: 'pcs', f: 3.28084 } };
@@ -1000,14 +1020,14 @@ ov.addEventListener('click', e => {
   if (S.tool === 'dimension' && S.pts.length === 2) { S.dim = S.pts.slice(); S.pts = []; S.mouse = null; draw(); $('#live').textContent = fmt(measure('linear', S.dim), 3) + ' ' + UNITS.linear; return; }
   draw(); liveReadout();
 });
-ov.addEventListener('dblclick', e => { e.preventDefault(); if (S.tool === 'select' && S.mode === 'takeoff' && S.selPart) { const it = S.items.find(i => i.itemId === S.selPart.itemId); if (it) openDraft(it); return; } finishSketch(); });
+ov.addEventListener('dblclick', e => { e.preventDefault(); if (S.tool === 'select' && S.mode === 'takeoff' && S.selPart) { itemAction('edit', S.selPart.itemId); return; } finishSketch(); });
 document.addEventListener('keydown', e => {
   if ($('#calModal').classList.contains('open') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   if ((e.ctrlKey || e.metaKey) && e.key === '[') { e.preventDefault(); togglePanel('left'); return; }
   if ((e.ctrlKey || e.metaKey) && e.key === ']') { e.preventDefault(); togglePanel('right'); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
   if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
-  if ((e.key === 'Delete') && S.selPart && S.mode === 'takeoff' && !S.draft) { deletePart(S.selPart.itemId, S.selPart.idx); return; }
+  if ((e.key === 'Delete') && S.selPart && S.mode === 'takeoff' && !S.draft) { if (!isLocked(S.selPart.itemId, true)) deletePart(S.selPart.itemId, S.selPart.idx); return; }
   if (e.key === 'Enter') finishSketch();
   if (e.key === 'Escape') { if ($('#report').classList.contains('open')) { $('#report').classList.remove('open'); return; } if (S.hlReview) { cancelHlReview(); return; } if (S.hl1) { S.hl1 = null; draw(); return; } if (S.pts.length) cancelSketch(); else if (S.progTrace) stopProgTrace(); else if (S.dim) { S.dim = null; draw(); } else if (S.draft) finishDraft(); }
   if (e.key === 'Backspace' && S.pts.length) { S.pts.pop(); draw(); }
@@ -1075,6 +1095,7 @@ function openDraft(existing, type) {
   $('#dTitle').textContent = existing ? 'Edit ' + existing.type + ' item' : 'New ' + type + ' item';
   $('#dSub').textContent = existing ? 'Change details, or add more parts on the plan' : 'Name it first, then trace it on the plan';
   $('#dDepthF').style.display = S.draft.type === 'volume' ? 'flex' : 'none';
+  renderItems(); // detail card steps aside while the draft is open
   $('#dStyleF').style.display = S.draft.type === 'count' ? 'none' : 'flex';
   $('#dDelete').style.display = existing ? 'inline-flex' : 'none';
   $('#dStart').innerHTML = existing ? '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save' : '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg>Start tracing';
@@ -1239,7 +1260,7 @@ $('#wOpen').onclick = async () => {
     const plan = await api('savePlan', { name: W.file.name, base64: W.b64, mimeType: W.file.type, units: W.units });
     await refreshPlans(); $('#planSel').value = plan.planId; rememberPlan(plan.planId);
     S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
-    S.plan = S.plansCache.find(p => p.planId === plan.planId) || plan; S.units = W.units; S.page = 1; S.rot = 0; S.hl = null; S.selPart = null; S.hlReview = null; loadExcl(); cancelSketch();
+    S.plan = S.plansCache.find(p => p.planId === plan.planId) || plan; S.units = W.units; S.page = 1; S.rot = 0; S.hl = null; S.selPart = null; S.hlReview = null; loadExcl(); loadLocked(); cancelSketch();
     await loadDoc(W.b64, W.file.name);
     S.items = []; S.progress = [];
     if (W.method === 'ratio' && S.pdfDoc) {
@@ -1269,7 +1290,7 @@ function rememberPlan(id) { try { localStorage.setItem('planbill_last_' + (DEFAU
 async function openPlan(planId, b64) {
   rememberPlan(planId);
   S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
-  S.plan = S.plansCache.find(p => p.planId === planId); S.units = (S.plan.units === 'ft') ? 'ft' : 'm'; S.page = Number(S.plan.page) || 1; S.rot = Number(S.plan.rotation) || 0; S.hl = null; S.selPart = null; S.hlReview = null; loadExcl(); cancelSketch();
+  S.plan = S.plansCache.find(p => p.planId === planId); S.units = (S.plan.units === 'ft') ? 'ft' : 'm'; S.page = Number(S.plan.page) || 1; S.rot = Number(S.plan.rotation) || 0; S.hl = null; S.selPart = null; S.hlReview = null; loadExcl(); loadLocked(); cancelSketch();
   hideWelcome(); $('#stageInner').style.opacity = .3;
   if (!b64) b64 = (await api('getPlanFile', S.plan.fileId)).base64;
   await loadDoc(b64, S.plan.name); $('#stageInner').style.opacity = 1;
@@ -1303,7 +1324,6 @@ function setMode(m) {
   S.mode = m; S.progSel = null; if (S.progTrace) stopProgTrace(); if (S.hlReview) cancelHlReview();
   document.querySelectorAll('.mode').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
   $('#weekBar').style.display = m === 'progress' ? 'flex' : 'none';
-  $('#takeKpis').style.display = m === 'takeoff' ? 'grid' : 'none';
   $('#progHint').style.display = m === 'progress' ? 'block' : 'none';
   document.querySelectorAll('.tool[data-tool]').forEach(b => { if (!['select', 'calibrate', 'dimension'].includes(b.dataset.tool)) b.classList.toggle('locked', m === 'progress'); });
   if (m === 'progress') { closeDraft(); loadWeek($('#weekEnd').value); applyHlMode(); } else { S.tool = 'select'; ov.style.cursor = 'grab'; hint(''); }
@@ -1375,6 +1395,35 @@ $('#saveProg').onclick = async () => {
 
 function renderAll() { draw(); renderItems(); renderTree(); renderStrip(); }
 const TYPE_LABEL = { linear: 'Linear', area: 'Area', volume: 'Volume', count: 'Count' };
+/* ---- right-click menu on tree items; lock = no edits until unlocked (remembered per plan) ---- */
+function loadLocked() { try { S.locked = new Set(JSON.parse(localStorage.getItem('planbill_lock_' + S.plan.planId) || '[]')); } catch (e) { S.locked = new Set(); } }
+function saveLocked() { try { localStorage.setItem('planbill_lock_' + S.plan.planId, JSON.stringify([...S.locked])); } catch (e) {} }
+function isLocked(id, say) { const l = S.locked.has(id); if (l && say) { const it = S.items.find(i => i.itemId === id); toast((it ? it.name : 'Item') + ' is locked — unlock it from the tree first'); } return l; }
+const MI = { edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M12 8l4 4"/></svg>', trace: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', show: '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', hide: '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10 6a10 10 0 0112 6s-1 2-3 3.5M6.5 7.5C3.5 9.5 2 12 2 12s3.5 6 10 6c1.5 0 2.8-.3 4-.8"/></svg>', lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>', unlock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 017.5-2"/></svg>', del: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>' };
+function openMenu(id, x, y) {
+  const it = S.items.find(i => i.itemId === id); if (!it) return; const m = $('#cmenu'); const locked = S.locked.has(id), hid = S.hidden.has(id);
+  S.hl = id; draw(); renderTree(); if (S.mode === 'takeoff') renderItems();
+  m.innerHTML = `<div class="cm-h">${esc(it.name)}</div>
+    <button data-a="edit" ${locked ? 'disabled style="opacity:.4"' : ''}>${MI.edit}Edit name, price, color…</button>
+    <button data-a="trace" ${locked ? 'disabled style="opacity:.4"' : ''}>${MI.trace}Trace more parts</button>
+    <button data-a="hide">${hid ? MI.show + 'Show on plan' : MI.hide + 'Hide on plan'}</button>
+    <button data-a="lock">${locked ? MI.unlock + 'Unlock' : MI.lock + 'Lock (no edits)'}</button><hr>
+    <button data-a="del" class="danger" ${locked ? 'disabled style="opacity:.4"' : ''}>${MI.del}Delete item</button>`;
+  m.querySelectorAll('button').forEach(b => b.onclick = () => { closeMenu(); itemAction(b.dataset.a, id); });
+  m.classList.add('open'); const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.min(x, innerWidth - w - 8) + 'px'; m.style.top = Math.min(y, innerHeight - h - 8) + 'px';
+}
+function closeMenu() { $('#cmenu').classList.remove('open'); }
+document.addEventListener('mousedown', e => { if (!e.target.closest('#cmenu')) closeMenu(); });
+window.addEventListener('blur', closeMenu); document.addEventListener('scroll', closeMenu, true);
+function itemAction(a, id) {
+  const it = S.items.find(i => i.itemId === id); if (!it) return;
+  if (a === 'edit') { if (isLocked(id, true)) return; if (S.mode === 'progress') setMode('takeoff'); openDraft(it); }
+  else if (a === 'trace') { if (isLocked(id, true)) return; resumeTracing(it); }
+  else if (a === 'hide') { S.hidden.has(id) ? S.hidden.delete(id) : S.hidden.add(id); localStorage.setItem('planbill_hidden', JSON.stringify([...S.hidden])); draw(); renderTree(); }
+  else if (a === 'lock') { S.locked.has(id) ? S.locked.delete(id) : S.locked.add(id); saveLocked(); if (S.draft && S.draft.itemId === id && S.locked.has(id)) closeDraft(); renderTree(); renderItems(); toast(S.locked.has(id) ? it.name + ' locked' : it.name + ' unlocked'); }
+  else if (a === 'del') { if (isLocked(id, true)) return; delItem(id); }
+}
 function renderTree() {
   const tree = $('#tree'); const items = S.items; $('#treeCnt').textContent = items.length + (items.length === 1 ? ' item' : ' items');
   if (!S.plan) { tree.innerHTML = '<div class="muted" style="padding:14px 8px;font-size:12.5px">Open a plan to see its pages and items.</div>'; $('#sumBody').innerHTML = ''; return; }
@@ -1386,19 +1435,17 @@ function renderTree() {
     h += `<div class="tn ${open ? 'open' : ''} ${pg === S.page ? 'sel' : ''}" data-page="${pg}" style="padding-left:18px"><svg class="ar" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><svg class="fo" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg><b>Page ${pg}</b><span class="muted" style="margin-left:auto;font-size:11px">${its.length}</span></div>`;
     if (open) its.forEach(it => {
       const hid = S.hidden.has(it.itemId);
-      h += `<div class="tn ti ${it.itemId === S.hl ? 'sel' : ''} ${hid ? 'hid' : ''}" data-item="${it.itemId}"><span class="sw" style="background:${it.color}"></span><svg class="ty" viewBox="0 0 24 24">${ICON[it.type]}</svg><span class="nm" title="${esc(it.name)}">${esc(it.name)}</span><span class="q">${fmt(it.qty, it.type === 'count' ? 0 : 1)}<small>${it.unit}</small></span><button class="eye act" data-retrace="${it.itemId}" title="Trace more parts of this item"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="eye act" data-editi="${it.itemId}" title="Edit name, price, color…"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M12 8l4 4"/></svg></button><button class="eye ${hid ? 'off' : ''}" data-eye="${it.itemId}" title="${hid ? 'Show on plan' : 'Hide on plan'}"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>`;
+      h += `<div class="tn ti ${it.itemId === S.hl ? 'sel' : ''} ${hid ? 'hid' : ''} ${S.locked.has(it.itemId) ? 'locked' : ''}" data-item="${it.itemId}"><span class="sw" style="background:${it.color}"></span><svg class="ty" viewBox="0 0 24 24">${ICON[it.type]}</svg><span class="nm" title="${esc(it.name)}">${esc(it.name)}</span><svg class="lk" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span class="q">${fmt(it.qty, it.type === 'count' ? 0 : 1)}<small>${it.unit}</small></span><button class="more" data-more="${it.itemId}" title="Edit · lock · hide · delete"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>`;
     });
   });
   tree.innerHTML = h;
   tree.querySelectorAll('[data-page]').forEach(el => el.onclick = () => { const pg = Number(el.dataset.page); if (pg === S.page) { S.openPages.has(pg) ? S.openPages.delete(pg) : S.openPages.add(pg); renderTree(); } else { S.page = pg; cancelSketch(); renderPage(); renderTree(); } });
   tree.querySelectorAll('[data-item]').forEach(el => el.onclick = e => {
     const id = el.dataset.item;
-    if (e.target.closest('[data-eye]')) { S.hidden.has(id) ? S.hidden.delete(id) : S.hidden.add(id); localStorage.setItem('planbill_hidden', JSON.stringify([...S.hidden])); draw(); renderTree(); return; }
-    if (e.target.closest('[data-retrace]')) { resumeTracing(S.items.find(i => i.itemId === id)); return; }
-    if (e.target.closest('[data-editi]')) { if (S.mode === 'progress') setMode('takeoff'); openDraft(S.items.find(i => i.itemId === id)); return; }
+    if (e.target.closest('[data-more]')) { const r = e.target.closest('[data-more]').getBoundingClientRect(); openMenu(id, r.left, r.bottom + 4); return; }
     const it = S.items.find(i => i.itemId === id); S.hl = id; if (S.mode === 'progress') S.progSel = id; if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw(); renderItems(); renderTree();
   });
-  tree.querySelectorAll('[data-item]').forEach(el => el.ondblclick = () => { if (S.mode === 'takeoff') openDraft(S.items.find(i => i.itemId === el.dataset.item)); });
+  tree.querySelectorAll('[data-item]').forEach(el => { el.ondblclick = () => itemAction('edit', el.dataset.item); el.oncontextmenu = e => { e.preventDefault(); openMenu(el.dataset.item, e.clientX, e.clientY); }; });
   const byType = {}; items.forEach(i => { byType[i.type] = byType[i.type] || { q: 0, n: 0 }; byType[i.type].q += i.qty; byType[i.type].n++; });
   const total = items.reduce((s, i) => s + i.qty * rate(i), 0), done = items.reduce((s, i) => s + Math.min(doneAll(i.itemId), i.qty) * rate(i), 0);
   $('#sumBody').innerHTML = Object.keys(byType).map(t => `<div class="sumrow"><span><span class="sw" style="background:${COLORS[t]}"></span>${TYPE_LABEL[t]} · ${byType[t].n}</span><b>${fmt(byType[t].q, t === 'count' ? 0 : 2)} ${UNIT_SETS[S.units][t]}</b></div>`).join('')
@@ -1407,26 +1454,36 @@ function renderTree() {
 
 function renderItems() {
   const total = S.items.reduce((s, i) => s + i.qty * rate(i), 0);
-  $('#kItems').textContent = S.items.length; $('#kTotal').textContent = peso(total);
   const list = $('#itemList');
   if (S.mode === 'progress') { renderProgressList(list); renderStrip(); return; }
-  list.innerHTML = S.items.map(it => {
-    const pct = it.qty ? Math.min(100, doneAll(it.itemId) / it.qty * 100) : 0;
-    return `<div class="card item ${it.itemId === S.hl ? 'hl' : ''}" data-id="${it.itemId}">
-      <div class="sw" style="background:${it.color}"><svg viewBox="0 0 24 24">${ICON[it.type]}</svg></div>
-      <div><div class="n">${esc(it.name)}</div><div class="m">${it.bomCode ? esc(it.bomCode) + ' · ' : ''}p.${it.page} · ${it.parts.length} part${it.parts.length === 1 ? '' : 's'} · ${peso(rate(it))}/${it.unit}${(it.assembly || []).length ? ' · +' + it.assembly.length + ' sub' : ''}${it.type === 'volume' ? ' · d=' + it.depth + ' ' + UNITS.linear : ''}</div>
-        <div class="bar"><i style="width:${pct}%"></i></div></div>
-      <div class="q">${fmt(it.qty, it.type === 'count' ? 0 : 2)} ${it.unit}<small>${pct.toFixed(0)}% done</small>
-        <div class="row" style="justify-content:flex-end;gap:4px;margin-top:4px"><button class="btn" style="padding:3px 7px;font-size:11px" data-edit="${it.itemId}">Edit</button><button class="btn danger" style="padding:3px 7px;font-size:11px" data-del="${it.itemId}">✕</button></div></div>
-    </div>`;
-  }).join('') || '<div class="muted" style="text-align:center;padding:30px 10px">No items yet. Pick a tool in the ribbon and trace the plan.</div>';
-  list.querySelectorAll('.item').forEach(el => el.onclick = e => {
-    if (e.target.dataset.edit) return openDraft(S.items.find(i => i.itemId === e.target.dataset.edit));
-    if (e.target.dataset.del) return delItem(e.target.dataset.del);
-    const it = S.items.find(i => i.itemId === el.dataset.id); S.hl = it.itemId;
-    if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw();
-    renderItems(); renderTree();
-  });
+  const it = S.items.find(i => i.itemId === S.hl);
+  if (S.draft) { list.innerHTML = ''; renderStrip(); return; } // the draft / tracing card is the panel's job right now
+  if (!it) {
+    list.innerHTML = S.items.length
+      ? `<div class="hintcard"><b>Select an item</b> in Pages &amp; Items to see its details here, or pick a tool in the ribbon to trace a new one.<div class="muted" style="margin-top:6px">Right-click an item in the tree to edit, lock, hide or delete it.</div></div>`
+      : `<div class="hintcard"><b>No items yet.</b> Pick Area, Linear, Volume or Count in the ribbon and trace the plan.</div>`;
+    renderStrip(); return;
+  }
+  const pct = it.qty ? Math.min(100, doneAll(it.itemId) / it.qty * 100) : 0; const locked = S.locked.has(it.itemId); const asm = it.assembly || [];
+  list.innerHTML = `<div class="card detail">
+    <div class="dh"><div class="sw" style="background:${it.color}"><svg viewBox="0 0 24 24">${ICON[it.type]}</svg></div><div style="min-width:0"><b title="${esc(it.name)}">${esc(it.name)}</b><small>${TYPE_LABEL[it.type]} · page ${it.page} · ${it.parts.length} part${it.parts.length === 1 ? '' : 's'}${locked ? ' · locked' : ''}</small></div></div>
+    <div class="dgrid">
+      <div><span>BOM code</span><b>${it.bomCode ? esc(it.bomCode) : '—'}</b></div>
+      <div><span>Unit price</span><b>${peso(it.unitPrice || 0)}/${it.unit}</b></div>
+      <div><span>Amount</span><b>${peso(it.qty * rate(it))}</b></div>
+      <div><span>Done</span><b>${pct.toFixed(0)}%</b></div>
+      ${it.type === 'volume' ? `<div><span>Depth</span><b>${it.depth} ${UNITS.linear}</b></div>` : ''}
+      ${it.style && it.type !== 'count' ? `<div><span>Line</span><b style="text-transform:capitalize">${it.style}</b></div>` : ''}
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    ${asm.length ? `<div class="dsub"><span>Materials per 1 ${it.unit}</span>${asm.map(c => `<div><em>${esc(c.name)}</em><i>${c.per} ${esc(c.unit || '')} · ${peso(Number(c.price) || 0)}</i></div>`).join('')}</div>` : ''}
+    <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn" data-act="edit" ${locked ? 'disabled' : ''}><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/></svg>Edit</button>
+      <button class="btn" data-act="trace" ${locked ? 'disabled' : ''}><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Trace more</button>
+      <button class="btn" data-act="lock">${locked ? '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 017.5-2"/></svg>Unlock' : '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Lock'}</button>
+      <span class="spacer"></span><button class="btn danger" data-act="del" ${locked ? 'disabled' : ''}>Delete</button>
+    </div></div>`;
+  list.querySelectorAll('[data-act]').forEach(b => b.onclick = () => itemAction(b.dataset.act, it.itemId));
   renderStrip();
 }
 function renderProgressList(list) {

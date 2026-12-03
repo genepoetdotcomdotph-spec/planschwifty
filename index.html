@@ -1461,9 +1461,15 @@ async function pickFile(f) {
   const pdf = ext === 'pdf';
   $('#ratioNote').textContent = pdf ? "The PDF's real paper size is read from the file, so 1 : N gives exact distances." : 'Images have no paper size, so the scale must be calibrated on the drawing.';
   selOpt('#scaleChoice', pdf ? 'ratio' : 'calib', 's'); document.querySelector('#scaleChoice [data-s=ratio]').style.opacity = pdf ? 1 : .45;
-  W.pages = null; $('#pgPick').style.display = 'none';
+  W.pages = null; $('#pgPick').style.display = 'none'; W.opt = null;
   showWelcome(2);
-  if (pdf) buildPagePicker(W.b64).catch(() => {});
+  if (pdf) {
+    buildPagePicker(W.b64).catch(() => {});
+    const myB64 = W.b64, orig = f.size; $('#wFileInfo').textContent = mb(orig) + ' · PDF · optimising…';
+    W.opt = optimiseChecked(b64ToBytes(myB64), null).then(r => { if (W.b64 !== myB64) return null; const better = r.outSize < orig * 0.97;
+      $('#wFileInfo').textContent = better ? mb(orig) + ' → ' + mb(r.outSize) + ' · PDF · optimised, same quality' : mb(orig) + ' · PDF · already compact'; return better ? r : null; })
+      .catch(() => { if (W.b64 === myB64) $('#wFileInfo').textContent = mb(orig) + ' · PDF'; return null; });
+  }
 }
 /* ---- choose the pages to work on before the file goes on the desk ---- */
 async function buildPagePicker(b64) {
@@ -1483,12 +1489,59 @@ async function buildPagePicker(b64) {
     await pg.render({ canvasContext: c.getContext('2d'), viewport: v2 }).promise;
   }
 }
-let pdfLibP = null;
-function loadPdfLib() { return pdfLibP = pdfLibP || new Promise((res, rej) => { if (window.PDFLib) return res(window.PDFLib); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'; sc.onload = () => res(window.PDFLib); sc.onerror = () => rej(new Error('Could not load the page tool')); document.head.appendChild(sc); }); }
-async function keepPages(b64, pages) { // new PDF with only the chosen pages, in order
-  const { PDFDocument } = await loadPdfLib(); const src = await PDFDocument.load(Uint8Array.from(atob(b64), c => c.charCodeAt(0)), { ignoreEncryption: true });
-  const out = await PDFDocument.create(); const copied = await out.copyPages(src, pages.map(p => p - 1)); copied.forEach(pg => out.addPage(pg));
-  const bytes = await out.save(); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin);
+/* ---- lossless PDF optimiser, run in a background worker so the screen never freezes ----
+   keeps every vector, layer and font as-is; only: drops pages you unticked, removes objects nothing points to
+   (old incremental saves, deleted pages), compresses streams that were stored raw, and packs objects into object streams */
+const PDFLIB_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+const OPT_WORKER = `importScripts(${JSON.stringify(PDFLIB_URL)});
+const { PDFDocument, PDFName, PDFRawStream, PDFDict, PDFArray, PDFRef, PDFStream } = PDFLib;
+async function deflate(u8) { const cs = new CompressionStream('deflate'); const w = cs.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(cs.readable).arrayBuffer()); }
+onmessage = async e => {
+  const { buf, pages } = e.data; const inSize = buf.byteLength;
+  try {
+    const doc = await PDFDocument.load(buf, { ignoreEncryption: true, updateMetadata: false });
+    if (doc.isEncrypted) return postMessage({ ok: false, error: 'encrypted' });
+    const n = doc.getPageCount();
+    if (pages && pages.length) { const keep = new Set(pages.map(p => p - 1)); for (let i = n - 1; i >= 0; i--) if (!keep.has(i)) doc.removePage(i); }
+    const ctx = doc.context;
+    // 1) drop everything no longer reachable from the document root
+    const seen = new Set(), stack = [ctx.trailerInfo.Root, ctx.trailerInfo.Info].filter(Boolean);
+    while (stack.length) { const o = stack.pop(); if (!o) continue;
+      if (o instanceof PDFRef) { const k = o.toString(); if (seen.has(k)) continue; seen.add(k); stack.push(ctx.lookup(o)); }
+      else if (o instanceof PDFStream) stack.push(o.dict);
+      else if (o instanceof PDFDict) { for (const [, v] of o.entries()) stack.push(v); }
+      else if (o instanceof PDFArray) { for (let i = 0; i < o.size(); i++) stack.push(o.get(i)); } }
+    let dropped = 0; for (const [ref] of ctx.enumerateIndirectObjects()) if (!seen.has(ref.toString())) { ctx.delete(ref); dropped++; }
+    // 2) compress streams that were stored without compression
+    let packed = 0; for (const [ref, obj] of ctx.enumerateIndirectObjects()) {
+      if (obj instanceof PDFRawStream && !obj.dict.get(PDFName.of('Filter')) && obj.contents.length > 512) {
+        const z = await deflate(obj.contents); if (z.length < obj.contents.length * 0.9) { const d = obj.dict.clone(ctx); d.set(PDFName.of('Filter'), PDFName.of('FlateDecode')); d.delete(PDFName.of('DecodeParms')); ctx.assign(ref, PDFRawStream.of(d, z)); packed++; }
+      }
+    }
+    // 3) pack small objects into compressed object streams
+    const out = await doc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
+    postMessage({ ok: true, bytes: out, inSize, outSize: out.byteLength, dropped, packed, pages: doc.getPageCount() }, [out.buffer]);
+  } catch (err) { postMessage({ ok: false, error: String(err && err.message || err) }); }
+};`;
+let optWorkerUrl = null;
+function optimisePdf(bytes, pages) {
+  return new Promise((res, rej) => {
+    try { optWorkerUrl = optWorkerUrl || URL.createObjectURL(new Blob([OPT_WORKER], { type: 'text/javascript' })); } catch (e) { return rej(e); }
+    const w = new Worker(optWorkerUrl); const t = setTimeout(() => { w.terminate(); rej(new Error('timeout')); }, 120000);
+    w.onmessage = e => { clearTimeout(t); w.terminate(); e.data.ok ? res(e.data) : rej(new Error(e.data.error)); };
+    w.onerror = e => { clearTimeout(t); w.terminate(); rej(new Error(e.message || 'worker failed')); };
+    const copy = bytes.slice().buffer; w.postMessage({ buf: copy, pages }, [copy]);
+  });
+}
+const b64ToBytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+function bytesToB64(bytes) { let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); }
+const mb = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+/* optimise, then prove the result opens with the same number of pages; otherwise keep the original */
+async function optimiseChecked(bytes, pages) {
+  const r = await optimisePdf(bytes, pages);
+  const want = pages && pages.length ? pages.length : (await pdfjsLib.getDocument({ data: bytes.slice() }).promise).numPages;
+  const chk = await pdfjsLib.getDocument({ data: r.bytes.slice() }).promise; if (chk.numPages !== want) throw new Error('page check failed');
+  return r;
 }
 const pageNo = i => (S.pageMap && S.pageMap[i - 1]) || i; // original page number of desk page i
 function loadPageMap() { try { S.pageMap = JSON.parse(localStorage.getItem('planbill_pages_' + S.plan.planId) || 'null'); } catch (e) { S.pageMap = null; } }
@@ -1505,7 +1558,16 @@ $('#wOpen').onclick = async () => {
   btn.innerHTML = '<span class="spin"></span> Uploading…';
   try {
     let pageMap = null;
-    if (W.pages && W.nPages > 1 && W.pages.size < W.nPages) { btn.innerHTML = '<span class="spin"></span> Keeping ' + W.pages.size + ' page' + (W.pages.size === 1 ? '' : 's') + '…'; pageMap = [...W.pages].sort((a, b) => a - b); W.b64 = await keepPages(W.b64, pageMap); btn.innerHTML = '<span class="spin"></span> Uploading…'; }
+    if (isPdfName(W.file.name)) {
+      btn.innerHTML = '<span class="spin"></span> Optimising…';
+      const full = W.opt ? await W.opt : null; let bytes = full ? full.bytes : null;
+      if (W.pages && W.nPages > 1 && W.pages.size < W.nPages) {
+        pageMap = [...W.pages].sort((a, b) => a - b); btn.innerHTML = '<span class="spin"></span> Keeping ' + pageMap.length + ' page' + (pageMap.length === 1 ? '' : 's') + '…';
+        try { bytes = (await optimiseChecked(bytes || b64ToBytes(W.b64), pageMap)).bytes; } catch (e) { pageMap = null; toast('Could not cut the pages — keeping the whole file'); }
+      }
+      if (bytes) W.b64 = bytesToB64(bytes);
+      btn.innerHTML = '<span class="spin"></span> Uploading…';
+    }
     const plan = await api('savePlan', { name: W.file.name, base64: W.b64, mimeType: W.file.type, units: W.units });
     if (pageMap) try { localStorage.setItem('planbill_pages_' + plan.planId, JSON.stringify(pageMap)); } catch (e) {}
     await refreshPlans(); $('#planSel').value = plan.planId; rememberPlan(plan.planId);

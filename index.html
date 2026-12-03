@@ -141,6 +141,8 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .empty .tile{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;margin:0 auto 14px;box-shadow:var(--shadow)}
 .empty .tile svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .empty h2{margin:0 0 6px;color:var(--ink);font-size:20px;letter-spacing:-.01em}
+.legend{position:absolute;right:18px;bottom:64px;z-index:3;padding:8px 12px;display:flex;flex-direction:column;gap:5px;font-size:12px}
+.legend span{display:flex;align-items:center;gap:8px;white-space:nowrap}.legend i{width:22px;height:9px;border-radius:3px;flex:none}.legend b{font-weight:700}
 .hud{position:absolute;left:18px;bottom:18px;display:flex;gap:8px;align-items:center;z-index:3}
 .hud .card{padding:8px 12px;font-size:12.5px;display:flex;gap:10px;align-items:center}
 .hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12.5px;padding:8px 14px;border-radius:999px;box-shadow:var(--shadow);z-index:3;opacity:0;transition:opacity .3s,transform .4s var(--ease);pointer-events:none;white-space:nowrap}
@@ -417,6 +419,11 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
         <canvas id="pdf"></canvas>
         <canvas id="ov"></canvas>
       </div>
+    </div>
+    <div class="legend card" id="legend" style="display:none">
+      <span><i style="background:rgb(22,163,74)"></i><b id="legCur">Billing 2</b> (this one)</span>
+      <span><i style="background:rgb(134,239,172)"></i>Earlier billings</span>
+      <span><i style="background:rgba(250,204,21,.5);border:1.5px dashed #ca8a04"></i>Your highlight</span>
     </div>
     <div class="hud">
       <div class="card">
@@ -843,6 +850,7 @@ function draw() {
     if (S.tool === 'dimension') drawDim(live); else if (!S.progTrace) drawShape(S.tool, live, d.color || COLORS[S.tool], true, null, true, d.style || 'solid', 0);
   }
 }
+const PREV_COL = 'rgb(134,239,172)', CUR_COL = 'rgb(22,163,74)';
 function drawProgress() {
   const wk = S.week.date; const z = renderedZoom;
   S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => {
@@ -854,18 +862,19 @@ function drawProgress() {
       octx.restore(); };
     const pz = prevZones(it.itemId, wk), cz = (e && e.zones) || [];
     it.parts.forEach((pts, idx) => {
-      if (prev.has(idx)) { paint(pts, 'rgb(21,128,61)'); return; } if (e && e.doneParts.has(idx)) { paint(pts, 'rgb(22,163,74)'); return; }
+      if (prev.has(idx)) { paint(pts, PREV_COL); return; } if (e && e.doneParts.has(idx)) { paint(pts, CUR_COL); return; }
       if (!pz.length && !cz.length) return;
       const cv = coverage(it, idx, cz, pz);
-      if (it.type === 'count') { if (cv.before.length) paint(cv.before, 'rgb(21,128,61)'); if (cv.now.length) paint(cv.now, 'rgb(22,163,74)'); }
-      else if (it.type === 'linear') { cv.before.forEach(pc => paint(pc, 'rgb(21,128,61)')); cv.now.forEach(pc => paint(pc, 'rgb(22,163,74)')); }
-      else if (cv.fNow > 0 || cv.fBefore > 0) { octx.save(); octx.globalAlpha = 0.3 + 0.5 * Math.min(1, cv.fNow + cv.fBefore); paint(pts, cv.fNow > 0 ? 'rgb(22,163,74)' : 'rgb(21,128,61)', [6, 6]); octx.restore(); const c = pts.reduce((a, p) => ({ x: a.x + p.x / pts.length, y: a.y + p.y / pts.length }), { x: 0, y: 0 }); const rc = R(c); octx.save(); octx.font = '700 11px Inter'; octx.fillStyle = '#15803d'; octx.textAlign = 'center'; octx.fillText(Math.round((cv.fNow + cv.fBefore) * 100) + '% done' + (cv.fBefore > 0 && cv.fNow > 0 ? ' (+' + Math.round(cv.fNow * 100) + '% this week)' : ''), rc.x * z, rc.y * z + 16); octx.restore(); }
+      if (it.type === 'count') { if (cv.before.length) paint(cv.before, PREV_COL); if (cv.now.length) paint(cv.now, CUR_COL); }
+      else if (it.type === 'linear') { cv.before.forEach(pc => paint(pc, PREV_COL)); cv.now.forEach(pc => paint(pc, CUR_COL)); }
+      else if (cv.fNow > 0 || cv.fBefore > 0) { octx.save(); octx.globalAlpha = 0.3 + 0.5 * Math.min(1, cv.fNow + cv.fBefore); paint(pts, cv.fNow > 0 ? CUR_COL : PREV_COL, [6, 6]); octx.restore(); const c = pts.reduce((a, p) => ({ x: a.x + p.x / pts.length, y: a.y + p.y / pts.length }), { x: 0, y: 0 }); const rc = R(c); octx.save(); octx.font = '700 11px Inter'; octx.fillStyle = '#166534'; octx.textAlign = 'center'; octx.fillText(Math.round((cv.fNow + cv.fBefore) * 100) + '% done' + (cv.fBefore > 0 && cv.fNow > 0 ? ' (+' + Math.round(cv.fNow * 100) + '% this week)' : ''), rc.x * z, rc.y * z + 16); octx.restore(); }
     });
 
-    prevTraced.forEach(pts => paint(pts, 'rgb(21,128,61)'));
-    if (e) e.traced.forEach(pts => paint(pts, 'rgb(22,163,74)', [10, 6]));
+    prevTraced.forEach(pts => paint(pts, PREV_COL));
+    if (e) e.traced.forEach(pts => paint(pts, CUR_COL, [10, 6]));
   });
   // this week's highlight zones (drawn once, even if several items share them)
+  const seenPrev = new Set(); S.progress.filter(p => p.weekEnding < wk).forEach(p => (p.geometry?.zones || []).forEach(zn => { const k = JSON.stringify(zn); if (seenPrev.has(k)) return; seenPrev.add(k); const rp = zn.map(R); octx.save(); octx.strokeStyle = 'rgba(21,128,61,.35)'; octx.lineWidth = 1.5; octx.setLineDash([4, 4]); octx.beginPath(); rp.forEach((q, i) => i ? octx.lineTo(q.x * z, q.y * z) : octx.moveTo(q.x * z, q.y * z)); octx.closePath(); octx.stroke(); octx.restore(); }));
   const seen = new Set(); Object.values(S.week.entries).forEach(e => (e.zones || []).forEach(zn => { const k = JSON.stringify(zn); if (seen.has(k)) return; seen.add(k); const rp = zn.map(R); octx.save(); octx.strokeStyle = 'rgba(202,138,4,.6)'; octx.fillStyle = 'rgba(250,204,21,.08)'; octx.lineWidth = 1.5; octx.setLineDash([6, 5]); octx.beginPath(); rp.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); octx.closePath(); octx.fill(); octx.stroke(); octx.restore(); }));
   if (S.progTrace && S.pts.length) { const live = S.mouse ? [...S.pts, S.mouse] : S.pts; drawShape(S.tool, live, '#16a34a', true, null, true, 'solid', 0); }
 }
@@ -1360,7 +1369,7 @@ function startBilling(no, date) {
   const clash = billings().find(b => b.date === date && b.no !== no); if (clash) return toast('That date is already Billing ' + clash.no);
   const used = billings().find(b => b.no === no && b.date !== date); if (used) return toast('Billing ' + no + ' already exists (' + fmtDate(used.date) + ') — reopen it below or use the next number');
   $('#billModal').classList.remove('open');
-  loadWeek(date); S.week.no = no; $('#billNoL').textContent = 'Billing ' + no; $('#billDateL').textContent = fmtDate(date);
+  loadWeek(date); S.week.no = no; $('#billNoL').textContent = 'Billing ' + no; $('#billDateL').textContent = fmtDate(date); $('#legCur').textContent = 'Billing ' + no;
   if (S.mode !== 'progress') setMode('progress'); else { S.progSel = null; applyHlMode(); renderItems(); draw(); }
 }
 $('#bmStart').onclick = () => startBilling(Math.max(1, Math.round(Number($('#bmNo').value) || 1)), $('#bmDate').value);
@@ -1389,7 +1398,7 @@ function applyHlMode() {
 function setMode(m) {
   S.mode = m; S.progSel = null; if (S.progTrace) stopProgTrace(); if (S.hlReview) cancelHlReview();
   document.querySelectorAll('.mode').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
-  $('#weekBar').style.display = m === 'progress' ? 'flex' : 'none';
+  $('#weekBar').style.display = m === 'progress' ? 'flex' : 'none'; $('#legend').style.display = m === 'progress' ? 'flex' : 'none';
   document.querySelectorAll('.tool[data-tool]').forEach(b => { if (!['select', 'calibrate', 'dimension'].includes(b.dataset.tool)) b.classList.toggle('locked', m === 'progress'); });
   if (m === 'progress') { closeDraft(); if (!S.week.date) { renderItems(); draw(); openBillModal(); return; } applyHlMode(); } else { S.tool = 'select'; ov.style.cursor = 'grab'; hint(''); }
   renderItems(); draw();

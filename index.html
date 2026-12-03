@@ -171,6 +171,15 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .weekbar label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
 .panelbody{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 .bphoto{padding:12px 12px 0;background:var(--done-soft)}
+.btn.ghosty{padding:4px 9px;font-size:11.5px;background:#fff}.btn.ghosty svg{width:14px;height:14px}
+.viewbar{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:#eff6ff}
+.viewbar .vh{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px}.viewbar .vh svg{width:16px;height:16px;stroke:#2563eb;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.viewbar .status{margin-left:0;border-color:#bfdbfe;color:#1d4ed8}
+.vseg{display:grid!important;grid-template-columns:1fr 1.3fr 1.2fr}.vseg button{justify-content:center}
+.viewbar .vl{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.viewbar select,.viewbar input[type=date]{flex:1;min-width:0;padding:6px 8px;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.vsum{font-size:12px;color:#1e3a8a;background:#fff;border:1px solid #bfdbfe;border-radius:10px;padding:7px 10px;line-height:1.45}.vsum b{font-variant-numeric:tabular-nums}
+.legend em{font-style:normal;color:var(--muted)}
 .bpview{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#0f172a;box-shadow:var(--shadow)}
 .bpview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:zoom-in;transition:transform .5s var(--ease)}
 .bpview:hover img{transform:scale(1.02)}
@@ -479,9 +488,9 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
       </div>
     </div>
     <div class="legend card" id="legend" style="display:none">
-      <span><i style="background:rgb(22,163,74)"></i><b id="legCur">Billing 2</b> (this one)</span>
-      <span><i style="background:rgb(134,239,172)"></i>Previous billings</span>
-      <span><i style="background:rgba(250,204,21,.5);border:1.5px dashed #ca8a04"></i>Your highlight</span>
+      <span><i style="background:rgb(22,163,74)"></i><b id="legCur">Billing 2</b> <em id="legCurT">(this one)</em></span>
+      <span><i style="background:rgb(134,239,172)"></i><span id="legPrev">Previous billings</span></span>
+      <span id="legHl"><i style="background:rgba(250,204,21,.5);border:1.5px dashed #ca8a04"></i>Your highlight</span>
     </div>
     <div class="hud">
       <div class="card">
@@ -495,14 +504,22 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 
   <!-- PANEL -->
   <aside class="panel">
+    <div class="viewbar" id="viewBar" style="display:none">
+      <div class="wrow"><span class="vh"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Progress view</span><span class="status">Read-only</span><div class="spacer"></div><button class="btn" id="viewClose">Mark a billing</button></div>
+      <div class="seg mini vseg" id="viewKind"><button data-v="latest" class="sel">Latest</button><button data-v="upto">Up to billing</button><button data-v="range">Date range</button></div>
+      <div class="wrow" id="vUptoRow" style="display:none"><label class="vl">Show billings 1 to</label><select id="vUpto"></select></div>
+      <div class="wrow" id="vRangeRow" style="display:none"><label class="vl">From</label><input type="date" id="vFrom"><label class="vl">to</label><input type="date" id="vTo"></div>
+      <div class="vsum" id="vSum"></div>
+    </div>
     <div class="bphoto" id="bPhoto" style="display:none">
       <div class="bpview" id="bpView"></div>
       <input type="file" id="bpFile" accept="image/*" multiple hidden>
     </div>
     <div class="weekbar" id="weekBar" style="display:none">
       <div class="wrow">
-        <button class="billpick" id="billPick" title="Change billing"><b id="billNoL">Billing 1</b><small id="billDateL">—</small><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="billpick" id="billPick" title="Change billing"><b id="billNoL">Choose billing</b><small id="billDateL"></small><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
         <span class="status" id="billStatus">Draft</span>
+        <button class="btn ghosty" id="viewOpen" title="See accumulated progress (read-only)"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>View</button>
       </div>
       <div class="wrow">
         <div class="seg mini" id="hlTools">
@@ -631,6 +648,7 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
     </div>
     <div id="bmList" style="margin-top:12px"></div>
     <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn" id="bmView" style="margin-right:auto"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Just view progress</button>
       <button class="btn" id="bmCancel">Cancel</button>
       <button class="btn primary" id="bmStart" style="background:var(--done);border-color:var(--done)"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg>Start marking</button>
     </div>
@@ -978,6 +996,7 @@ function draw() {
 }
 const PREV_COL = 'rgb(134,239,172)', CUR_COL = 'rgb(22,163,74)';
 function drawProgress() {
+  if (S.view) return drawView();
   const wk = S.week.date; const z = renderedZoom;
   S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => {
     const prev = prevDoneParts(it.itemId, wk); const e = S.week.entries[it.itemId];
@@ -1187,6 +1206,7 @@ ov.addEventListener('click', e => {
   if (S.tool === 'hlbox') return;
   if (S.tool === 'hllasso' && !S.pts.length && S.mode === 'progress' && !S.week.locked) { const z = zoneAt(p); if (z) return selectZone(z); if (S.zoneSel) selectZone(null); }
   if (S.tool === 'select') {
+    if (S.mode === 'progress' && S.view) return;
     if (S.mode === 'progress') { const h = hitTestPart(p); if (h) markPart(h.itemId, h.idx); else { S.progSel = null; renderItems(); draw(); } return; }
     const h = hitTestPart(p); S.hl = h ? h.itemId : null; S.selPart = h;
     if (h) { const it = S.items.find(i => i.itemId === h.itemId); hint(`${it.name} · part ${h.idx + 1} of ${it.parts.length} · Delete removes this part · double-click to edit`); } else hint(HINTS.select);
@@ -1473,7 +1493,7 @@ function rememberPlan(id) { try { localStorage.setItem('planbill_last_' + (DEFAU
 async function openPlan(planId, b64) {
   rememberPlan(planId);
   S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
-  S.plan = S.plansCache.find(p => p.planId === planId); S.units = (S.plan.units === 'ft') ? 'ft' : 'm'; S.page = Number(S.plan.page) || 1; S.rot = Number(S.plan.rotation) || 0; S.hl = null; S.selPart = null; S.hlReview = null; loadExcl(); loadLocked(); cancelSketch();
+  S.plan = S.plansCache.find(p => p.planId === planId); S.units = (S.plan.units === 'ft') ? 'ft' : 'm'; S.page = Number(S.plan.page) || 1; S.rot = Number(S.plan.rotation) || 0; S.hl = null; S.selPart = null; S.hlReview = null; S.view = null; $('#viewBar').style.display = 'none'; loadExcl(); loadLocked(); cancelSketch();
   hideWelcome(); $('#stageInner').style.opacity = .3;
   if (!b64) b64 = (await api('getPlanFile', S.plan.fileId)).base64;
   await loadDoc(b64, S.plan.name); $('#stageInner').style.opacity = 1;
@@ -1507,7 +1527,7 @@ function billings() {
 const billLabel = d => { const b = billings().find(x => x.date === d); return b ? 'Billing ' + b.no + ' · ' + fmtDate(d) : d; };
 const fmtDate = d => { if (!d) return '—'; const t = new Date(d + 'T00:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-PH', { day: 'numeric', month: 'short', year: 'numeric' }); };
 function openBillModal() {
-  const list = billings(); const next = list.length ? Math.max(...list.map(b => b.no)) + 1 : 1;
+  const list = billings().slice().sort((a, b) => a.no - b.no); const next = list.length ? Math.max(...list.map(b => b.no)) + 1 : 1;
   $('#bmNo').value = next; $('#bmDate').value = new Date().toISOString().slice(0, 10);
   $('#bmList').innerHTML = list.length ? '<div class="muted" style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Or reopen</div>' + list.map(b => `<button class="bmrow" data-bd="${b.date}" data-bn="${b.no}"><b>Billing ${b.no}</b><span>${fmtDate(b.date)}</span><i>${billSubmitted(b.date) ? '✓ submitted' : 'draft'}</i></button>`).join('') : '';
   $('#bmList').querySelectorAll('.bmrow').forEach(b => b.onclick = () => startBilling(Number(b.dataset.bn), b.dataset.bd));
@@ -1516,13 +1536,95 @@ function openBillModal() {
 function startBilling(no, date) {
   if (!date) return toast('Pick the date accomplished');
   const clash = billings().find(b => b.date === date && b.no !== no); if (clash) return toast('That date is already Billing ' + clash.no);
+  const isNew = !billings().some(b => b.no === no && b.date === date);
+  if (isNew) { const bl = billings(); const lo = bl.filter(b => b.no < no && b.date >= date).sort((a, b) => b.no - a.no)[0], hi = bl.filter(b => b.no > no && b.date <= date).sort((a, b) => a.no - b.no)[0];
+    if (lo) return toast('Billing ' + no + ' must be dated after Billing ' + lo.no + ' (' + fmtDate(lo.date) + ')'); if (hi) return toast('Billing ' + no + ' must be dated before Billing ' + hi.no + ' (' + fmtDate(hi.date) + ')'); }
   const used = billings().find(b => b.no === no && b.date !== date); if (used) return toast('Billing ' + no + ' already exists (' + fmtDate(used.date) + ') — reopen it below or use the next number');
-  $('#billModal').classList.remove('open');
-  loadWeek(date); S.week.no = no; S.photoIdx = 0; S.zoneSel = null; placeZoneBar(); $('#billNoL').textContent = 'Billing ' + no; $('#billDateL').textContent = fmtDate(date); $('#legCur').textContent = 'Billing ' + no; renderBillStatus();
+  $('#billModal').classList.remove('open'); if (S.view) { S.view = null; $('#viewBar').style.display = 'none'; }
+  loadWeek(date); S.week.no = no; S.photoIdx = 0; S.zoneSel = null; placeZoneBar(); $('#billNoL').textContent = 'Billing ' + no; $('#billDateL').textContent = fmtDate(date); $('#weekBar').style.display = 'flex'; syncLegend(); renderBillStatus();
   if (S.mode !== 'progress') setMode('progress'); else { S.progSel = null; applyHlMode(); renderItems(); draw(); }
 }
 $('#bmStart').onclick = () => startBilling(Math.max(1, Math.round(Number($('#bmNo').value) || 1)), $('#bmDate').value);
 $('#bmCancel').onclick = () => { $('#billModal').classList.remove('open'); if (!S.week.date && S.mode === 'progress') setMode('takeoff'); };
+/* ---- read-only progress view: Latest · Up to billing N · date range; accumulates ---- */
+function viewSets() {
+  const list = billings().slice().sort((a, b) => a.no - b.no), V = S.view; let strong = [], light = [];
+  if (!list.length) return { strong, light, label: 'No billings yet', list };
+  if (V.kind === 'latest') { const last = list[list.length - 1]; strong = [last]; light = list.slice(0, -1); }
+  else if (V.kind === 'upto') { const n = V.no || list[list.length - 1].no; strong = list.filter(b => b.no === n); light = list.filter(b => b.no < n); }
+  else { const f = V.from || '0000', t = V.to || '9999'; strong = list.filter(b => b.date >= f && b.date <= t); light = list.filter(b => b.date < f); }
+  const label = V.kind === 'range' ? (V.from ? fmtDate(V.from) : 'Start') + ' – ' + (V.to ? fmtDate(V.to) : 'today') : strong.length ? 'Billing ' + strong.map(b => b.no).join(', ') : '—';
+  return { strong, light, label, list };
+}
+function viewQty(it) { // done before the period and inside it, from the saved quantities (never above the item total)
+  const vs = viewSets(), d = new Set(vs.light.map(b => b.date)), c = new Set(vs.strong.map(b => b.date));
+  const rows = S.progress.filter(p => p.itemId === it.itemId);
+  const before = Math.min(it.qty, rows.filter(p => d.has(p.weekEnding)).reduce((a, p) => a + progQ(p), 0));
+  const inP = Math.min(it.qty - before, rows.filter(p => c.has(p.weekEnding)).reduce((a, p) => a + progQ(p), 0));
+  return { before, inP };
+}
+function openView(kind) {
+  if (unsavedCount() && !confirm('You have unsaved marks in Billing ' + S.week.no + '. Leave without submitting?')) return;
+  $('#billModal').classList.remove('open');
+  S.view = S.view || { kind: kind || 'latest' }; if (kind) S.view.kind = kind;
+  if (S.mode !== 'progress') { S.mode = 'progress'; document.querySelectorAll('.mode').forEach(b => b.classList.toggle('sel', b.dataset.mode === 'progress')); }
+  if (S.progTrace) stopProgTrace(); if (S.hlReview) cancelHlReview(); S.zoneSel = null; placeZoneBar(); S.pts = []; S.tool = 'select'; ov.style.cursor = 'grab';
+  syncView();
+}
+function closeView() { S.view = null; S.zoneVer++; $('#viewBar').style.display = 'none'; if (S.week.date) { $('#weekBar').style.display = 'flex'; applyHlMode(); renderItems(); draw(); syncLegend(); } else openBillModal(); }
+function syncView() {
+  const V = S.view, list = billings().slice().sort((a, b) => a.no - b.no);
+  $('#weekBar').style.display = 'none'; $('#viewBar').style.display = 'flex'; $('#legend').style.display = 'flex';
+  document.querySelectorAll('#viewKind button').forEach(b => b.classList.toggle('sel', b.dataset.v === V.kind));
+  $('#vUptoRow').style.display = V.kind === 'upto' ? 'flex' : 'none'; $('#vRangeRow').style.display = V.kind === 'range' ? 'flex' : 'none';
+  $('#vUpto').innerHTML = list.map(b => `<option value="${b.no}">Billing ${b.no} · ${fmtDate(b.date)}</option>`).join('');
+  if (V.kind === 'upto') { if (!V.no && list.length) V.no = list[list.length - 1].no; $('#vUpto').value = V.no; }
+  if (V.kind === 'range') { $('#vFrom').value = V.from || ''; $('#vTo').value = V.to || ''; }
+  const vs = viewSets(); let contract = 0, inAmt = 0, cum = 0;
+  S.items.forEach(it => { const r = rate(it), q = viewQty(it); contract += it.qty * r; inAmt += q.inP * r; cum += (q.before + q.inP) * r; });
+  $('#vSum').innerHTML = vs.strong.length ? `<b>${vs.label}</b> adds <b>${peso(inAmt)}</b> · accumulated <b>${peso(cum)}</b> of ${peso(contract)} (<b>${(contract ? cum / contract * 100 : 0).toFixed(1)}%</b>)` : 'No billings in this view.';
+  hint('Progress view · read-only · drag to pan');
+  S.zoneVer++; syncLegend(); renderItems(); draw();
+}
+function syncLegend() {
+  if (S.view) { const vs = viewSets(); $('#legCur').textContent = vs.label; $('#legCurT').textContent = vs.strong.length > 1 || S.view.kind === 'range' ? '' : '(in view)'; $('#legPrev').textContent = 'Earlier billings'; $('#legHl').style.display = 'none'; }
+  else { $('#legCur').textContent = 'Billing ' + (S.week.no || ''); $('#legCurT').textContent = '(this one)'; $('#legPrev').textContent = 'Previous billings'; $('#legHl').style.display = ''; }
+}
+document.querySelectorAll('#viewKind button').forEach(b => b.onclick = () => { S.view.kind = b.dataset.v; syncView(); });
+$('#vUpto').onchange = () => { S.view.no = Number($('#vUpto').value); syncView(); };
+$('#vFrom').onchange = () => { S.view.from = $('#vFrom').value; syncView(); };
+$('#vTo').onchange = () => { S.view.to = $('#vTo').value; syncView(); };
+$('#viewOpen').onclick = () => openView('latest'); $('#viewClose').onclick = closeView;
+$('#bmView').onclick = () => openView('latest');
+function drawView() {
+  const vs = viewSets(), z = renderedZoom; const sd = new Set(vs.strong.map(b => b.date)), ld = new Set(vs.light.map(b => b.date));
+  S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => {
+    const rows = S.progress.filter(p => p.itemId === it.itemId);
+    const sr = rows.filter(p => sd.has(p.weekEnding)), lr = rows.filter(p => ld.has(p.weekEnding));
+    const cz = sr.flatMap(p => p.geometry?.zones || []), pz = lr.flatMap(p => p.geometry?.zones || []);
+    const cdp = new Set(sr.flatMap(p => p.geometry?.doneParts || [])), pdp = new Set(lr.flatMap(p => p.geometry?.doneParts || []));
+    it.parts.forEach((pts, idx) => {
+      if (pdp.has(idx)) return paintDone(it, pts, PREV_COL); if (cdp.has(idx)) return paintDone(it, pts, CUR_COL);
+      if (!pz.length && !cz.length) return;
+      const cv = coverage(it, idx, cz, pz);
+      if (it.type === 'count') { if (cv.before.length) paintDone(it, cv.before, PREV_COL); if (cv.now.length) paintDone(it, cv.now, CUR_COL); }
+      else if (it.type === 'linear') { cv.before.forEach(pc => paintDone(it, pc, PREV_COL)); cv.now.forEach(pc => paintDone(it, pc, CUR_COL)); }
+      else if (cv.fNow > 0 || cv.fBefore > 0) { octx.save(); octx.globalAlpha = 0.3 + 0.5 * Math.min(1, cv.fNow + cv.fBefore); paintDone(it, pts, cv.fNow > 0 ? CUR_COL : PREV_COL, [6, 6]); octx.restore(); }
+    });
+    lr.flatMap(p => p.geometry?.traced || []).forEach(t => paintDone(it, t, PREV_COL)); sr.flatMap(p => p.geometry?.traced || []).forEach(t => paintDone(it, t, CUR_COL));
+  });
+}
+function paintDone(it, pts, col, dash) { const z = renderedZoom; pts = pts.map(R); octx.save(); octx.lineWidth = 7; octx.strokeStyle = col; octx.fillStyle = col.replace(')', ',.28)').replace('rgb', 'rgba'); octx.lineCap = 'round'; octx.lineJoin = 'round'; octx.setLineDash(dash || []);
+  if (it.type === 'count') { pts.forEach(p => { octx.beginPath(); octx.arc(p.x * z, p.y * z, 12, 0, Math.PI * 2); octx.fillStyle = col; octx.fill(); octx.strokeStyle = '#fff'; octx.lineWidth = 2.5; octx.beginPath(); octx.moveTo(p.x * z - 5, p.y * z); octx.lineTo(p.x * z - 1, p.y * z + 4); octx.lineTo(p.x * z + 6, p.y * z - 4); octx.stroke(); }); }
+  else { octx.beginPath(); pts.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); if (it.type !== 'linear' && pts.length > 2) { octx.closePath(); octx.fill(); } octx.stroke(); }
+  octx.restore(); }
+function renderViewList(list) {
+  list.innerHTML = S.items.map(it => {
+    const q = viewQty(it), d = it.type === 'count' ? 0 : 2; const pPrev = it.qty ? q.before / it.qty * 100 : 0, pCur = it.qty ? q.inP / it.qty * 100 : 0; const done = q.before + q.inP >= it.qty - 0.0005;
+    return `<div class="card pitem" data-pid="${it.itemId}"><div class="top"><div class="sw" style="background:${it.color}"><svg viewBox="0 0 24 24">${ICON[it.type]}</svg></div><div class="n" title="${esc(it.name)}">${esc(it.name)}</div>${q.inP > 0.0005 ? `<span class="gain">+${fmt(q.inP, d)}</span>` : ''}${done ? '<span class="done">✓ done</span>' : ''}<div class="st">${fmt(q.before + q.inP, d)} / ${fmt(it.qty, d)} ${it.unit}</div></div><div class="pbar"><i class="prev" style="width:${pPrev}%"></i><i class="cur" style="width:${pCur}%"></i></div></div>`;
+  }).join('') || '<div class="hintcard"><b>No items yet.</b></div>';
+  list.querySelectorAll('.pitem').forEach(el => el.onclick = () => { const it = S.items.find(i => i.itemId === el.dataset.pid); S.hl = it.itemId; if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw(); renderTree(); });
+}
 $('#billPick').onclick = () => { if (unsavedCount() && !confirm('You have unsaved marks in Billing ' + S.week.no + '. Leave without submitting?')) return; openBillModal(); };
 /* marks stay local until Submit; a submitted billing is locked until Edit */
 const unsavedCount = () => Object.values(S.week.entries).filter(e => e.dirty).length;
@@ -1557,6 +1659,7 @@ let hlMode = 'box';
 document.querySelectorAll('#hlTools button').forEach(b => b.onclick = () => { hlMode = b.dataset.hl; document.querySelectorAll('#hlTools button').forEach(x => x.classList.toggle('sel', x === b)); applyHlMode(); });
 function applyHlMode() {
   if (S.mode !== 'progress') { S.zoneSel = null; placeZoneBar(); return; }
+  if (S.view) { S.pts = []; S.tool = 'select'; ov.style.cursor = 'grab'; return; }
   if (S.progTrace) stopProgTrace();
   if (S.week.locked) { S.zoneSel = null; placeZoneBar(); S.pts = []; S.tool = 'select'; ov.style.cursor = 'grab'; hint('Billing ' + S.week.no + ' is submitted — press Edit to change it'); draw(); return; }
   const help = { box: 'Drag a box over the finished zone — every part inside is detected automatically, including partial pipe runs and areas.', lasso: 'Click around the finished zone, press Enter to close it — parts inside are detected automatically.', click: 'Click a single part to mark it done; click again to unmark.' };
@@ -1566,9 +1669,10 @@ function applyHlMode() {
 function setMode(m) {
   S.mode = m; S.progSel = null; if (S.progTrace) stopProgTrace(); if (S.hlReview) cancelHlReview();
   document.querySelectorAll('.mode').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
-  $('#weekBar').style.display = m === 'progress' ? 'flex' : 'none'; $('#legend').style.display = m === 'progress' ? 'flex' : 'none';
+  if (m !== 'progress') { S.view = null; $('#viewBar').style.display = 'none'; }
+  $('#weekBar').style.display = m === 'progress' && !S.view ? 'flex' : 'none'; $('#legend').style.display = m === 'progress' ? 'flex' : 'none';
   document.querySelectorAll('.tool[data-tool]').forEach(b => { if (!['select', 'calibrate', 'dimension'].includes(b.dataset.tool)) b.classList.toggle('locked', m === 'progress'); });
-  if (m === 'progress') { closeDraft(); if (!S.week.date) { renderItems(); draw(); openBillModal(); return; } applyHlMode(); } else { S.tool = 'select'; ov.style.cursor = 'grab'; hint(''); }
+  if (m === 'progress') { closeDraft(); if (S.view) return syncView(); if (!S.week.date) { renderItems(); draw(); openBillModal(); return; } applyHlMode(); } else { S.tool = 'select'; ov.style.cursor = 'grab'; hint(''); }
   renderItems(); draw();
 }
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => { if (S.mode === 'progress' && b.dataset.mode !== 'progress' && unsavedCount() && !confirm('You have unsaved marks in Billing ' + S.week.no + '. Leave without submitting?')) return; setMode(b.dataset.mode); });
@@ -1587,6 +1691,7 @@ async function photoSrc(p) {
 let photoKey = '';
 async function renderPhoto(force) {
   const box = $('#bPhoto'), view = $('#bpView'); const d = S.week && S.week.date;
+  if (S.mode === 'progress' && S.view) return renderViewPhotos();
   if (S.mode !== 'progress' || !d) { box.style.display = 'none'; photoKey = ''; return; }
   box.style.display = 'block';
   const list = photosFor(d); if (S.photoIdx >= list.length) S.photoIdx = Math.max(0, list.length - 1);
@@ -1630,6 +1735,16 @@ $('#bpFile').onchange = async e => {
   } catch (err) { toast('Photo not saved — ' + (err.message || err)); }
   renderPhoto(true);
 };
+async function renderViewPhotos() {
+  const box = $('#bPhoto'), view = $('#bpView'); const vs = viewSets(); const dates = new Set(vs.strong.map(b => b.date));
+  const list = (S.photos || []).filter(p => dates.has(p.billingDate)); if (!list.length) { box.style.display = 'none'; photoKey = ''; return; }
+  box.style.display = 'block'; if (S.photoIdx >= list.length) S.photoIdx = 0;
+  const key = 'view|' + [...dates].join() + '|' + S.photoIdx + '|' + list.length; if (key === photoKey) return; photoKey = key;
+  const p = list[S.photoIdx], b = vs.strong.find(x => x.date === p.billingDate);
+  view.innerHTML = `<div class="bpbusy">Loading photo…</div><span class="bptag">Billing ${b ? b.no : ''} · ${fmtDate(p.billingDate)}</span>${list.length > 1 ? `<button class="bpnav l" id="bpPrev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="bpnav r" id="bpNext"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><div class="bpdots">${list.map((_, i) => `<i class="${i === S.photoIdx ? 'on' : ''}"></i>`).join('')}</div>` : ''}`;
+  if ($('#bpPrev')) { $('#bpPrev').onclick = () => { S.photoIdx = (S.photoIdx - 1 + list.length) % list.length; renderViewPhotos(); }; $('#bpNext').onclick = () => { S.photoIdx = (S.photoIdx + 1) % list.length; renderViewPhotos(); }; }
+  try { const src = await photoSrc(p); if (photoKey !== key) return; const img = new Image(); img.alt = 'Site photo'; img.src = src; img.onclick = () => openLightbox(src); view.prepend(img); view.querySelector('.bpbusy')?.remove(); } catch (e) {}
+}
 function openLightbox(src) { $('#lbImg').src = src; $('#lightbox').classList.add('open'); }
 $('#lbClose').onclick = () => $('#lightbox').classList.remove('open');
 $('#lightbox').onclick = e => { if (e.target.id === 'lightbox') $('#lightbox').classList.remove('open'); };
@@ -1750,6 +1865,7 @@ function renderItems() {
   const total = S.items.reduce((s, i) => s + i.qty * rate(i), 0);
   const list = $('#itemList');
   renderPhoto();
+  if (S.mode === 'progress' && S.view) { renderViewList(list); renderStrip(); return; }
   if (S.mode === 'progress') { renderProgressList(list); renderStrip(); return; }
   const it = S.items.find(i => i.itemId === S.hl);
   if (S.draft) { list.innerHTML = ''; renderStrip(); return; } // the draft / tracing card is the panel's job right now
@@ -1801,6 +1917,8 @@ function renderProgressList(list) {
   });
 }
 function renderStrip() {
+  if (S.mode === 'progress' && S.view) { let contract = 0, inAmt = 0, cum = 0; S.items.forEach(it => { const r = rate(it), q = viewQty(it); contract += it.qty * r; inAmt += q.inP * r; cum += (q.before + q.inP) * r; });
+    $('#sContract').textContent = peso(contract); $('#sWeek').textContent = peso(inAmt); $('#sToDate').textContent = peso(cum); const pc = contract ? cum / contract * 100 : 0; $('#sBar').style.width = pc + '%'; $('#sPct').textContent = pc.toFixed(1) + '%'; $('#sWeekL').textContent = 'In view · ' + viewSets().label; return; }
   const wk = S.mode === 'progress' ? S.week.date : ([...new Set(S.progress.map(p => p.weekEnding))].sort().pop() || '');
   let contract = 0, week = 0, toDate = 0;
   S.items.forEach(it => {

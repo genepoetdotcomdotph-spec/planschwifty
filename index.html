@@ -156,12 +156,15 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .mode svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mode.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
 .mode.sel.prog{background:var(--done);border-color:var(--done)}
-.weekbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--done-soft)}
+.weekbar{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--done-soft)}
+.wrow{display:flex;align-items:center;gap:8px}
+.status{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid #bbf7d0;color:var(--muted);white-space:nowrap;margin-left:auto}
+.status.ok{color:var(--done);border-color:var(--done)}.status.warn{color:#b45309;border-color:#fcd34d;background:#fffbeb}
+.weekbar.locked .seg{opacity:.45;pointer-events:none}
 .billpick{display:flex;align-items:center;gap:8px;font:inherit;padding:5px 8px 5px 10px;border:1px solid #bbf7d0;border-radius:10px;background:#fff;cursor:pointer;text-align:left;transition:box-shadow .25s}
 .billpick:hover{box-shadow:var(--shadow)}.billpick b{font-size:13px;white-space:nowrap}.billpick small{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .billpick svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.savest{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;transition:opacity .3s}.savest.on{color:var(--done)}
-.seg.mini button{flex:none;padding:6px 8px}.seg.mini svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.seg.mini button{flex:none;padding:6px 10px;gap:5px;font-size:11.5px}.seg.mini svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bmrow{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-size:12.5px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;margin-top:5px;text-align:left}
 .bmrow:hover{background:var(--bg)}.bmrow b{min-width:72px}.bmrow span{color:var(--muted)}.bmrow i{margin-left:auto;font-style:normal;font-size:11px;color:var(--muted)}
 .weekbar label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
@@ -422,7 +425,7 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
     </div>
     <div class="legend card" id="legend" style="display:none">
       <span><i style="background:rgb(22,163,74)"></i><b id="legCur">Billing 2</b> (this one)</span>
-      <span><i style="background:rgb(134,239,172)"></i>Earlier billings</span>
+      <span><i style="background:rgb(134,239,172)"></i>Previous billings</span>
       <span><i style="background:rgba(250,204,21,.5);border:1.5px dashed #ca8a04"></i>Your highlight</span>
     </div>
     <div class="hud">
@@ -443,13 +446,19 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
       <button class="btn" id="reportBtn" title="Billing report" style="padding:9px 11px"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
     </div>
     <div class="weekbar" id="weekBar" style="display:none">
-      <button class="billpick" id="billPick" title="Change billing"><b id="billNoL">Billing 1</b><small id="billDateL">—</small><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-      <span class="savest" id="saveSt"></span>
-      <div class="spacer"></div>
-      <div class="seg mini" id="hlTools">
-        <button data-hl="box" class="sel" title="Highlight box — drag over the finished zone"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2" stroke-dasharray="4 2.5"/></svg></button>
-        <button data-hl="lasso" title="Lasso — click around the finished zone, Enter closes"><svg viewBox="0 0 24 24"><path d="M4 14c2-8 14-8 16-2s-6 8-10 6-4-6 1-6" stroke-dasharray="3 2"/></svg></button>
-        <button data-hl="click" title="Click part — mark one part at a time"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg></button>
+      <div class="wrow">
+        <button class="billpick" id="billPick" title="Change billing"><b id="billNoL">Billing 1</b><small id="billDateL">—</small><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <span class="status" id="billStatus">Draft</span>
+      </div>
+      <div class="wrow">
+        <div class="seg mini" id="hlTools">
+          <button data-hl="box" class="sel" title="Drag a box over the finished zone"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2" stroke-dasharray="4 2.5"/></svg>Box</button>
+          <button data-hl="lasso" title="Click around the finished zone, Enter closes"><svg viewBox="0 0 24 24"><path d="M4 14c2-8 14-8 16-2s-6 8-10 6-4-6 1-6" stroke-dasharray="3 2"/></svg>Lasso</button>
+          <button data-hl="click" title="Mark one part at a time"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg>Click</button>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn primary" id="billSubmit" style="background:var(--done);border-color:var(--done)"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Submit</button>
+        <button class="btn" id="billEdit" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/></svg>Edit</button>
       </div>
     </div>
     <div class="panelbody" id="panelBody">
@@ -936,6 +945,7 @@ function detectHighlight(poly) {
 }
 function applyHighlight(poly) {
   if (!S.week.date) { S.hl1 = null; draw(); return openBillModal(); }
+  if (S.week.locked) { S.hl1 = null; draw(); return toast('Billing ' + S.week.no + ' is submitted — press Edit to change it'); }
   const rows = detectHighlight(poly);
   if (!rows.length) { S.hl1 = null; draw(); return toast('Nothing new inside that zone'); }
   S.hlReview = { poly, rows, ticked: new Set(rows.map(r => r.it.itemId)) }; S.hl1 = poly; // zone stays drawn while you review
@@ -1331,7 +1341,7 @@ async function openPlan(planId, b64) {
   await loadDoc(b64, S.plan.name); $('#stageInner').style.opacity = 1;
   S.items = (await api('listItems', planId)).map(normalizeItem);
   S.progress = await api('listProgress', planId);
-  S.week = { date: '', no: null, entries: {} }; if (S.mode === 'progress') setMode('takeoff');
+  S.week = { date: '', no: null, locked: false, entries: {} }; if (S.mode === 'progress') setMode('takeoff');
   updateScalePill(); renderAll(); await fitToScreen();
   if (!Number(S.plan.pxPerM)) setTool('calibrate');
 }
@@ -1360,7 +1370,7 @@ const fmtDate = d => { if (!d) return '—'; const t = new Date(d + 'T00:00:00')
 function openBillModal() {
   const list = billings(); const next = list.length ? Math.max(...list.map(b => b.no)) + 1 : 1;
   $('#bmNo').value = next; $('#bmDate').value = new Date().toISOString().slice(0, 10);
-  $('#bmList').innerHTML = list.length ? '<div class="muted" style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Or reopen</div>' + list.map(b => `<button class="bmrow" data-bd="${b.date}" data-bn="${b.no}"><b>Billing ${b.no}</b><span>${fmtDate(b.date)}</span><i>${S.progress.filter(p => p.weekEnding === b.date && progQ(p) > 0).length} items</i></button>`).join('') : '';
+  $('#bmList').innerHTML = list.length ? '<div class="muted" style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Or reopen</div>' + list.map(b => `<button class="bmrow" data-bd="${b.date}" data-bn="${b.no}"><b>Billing ${b.no}</b><span>${fmtDate(b.date)}</span><i>${billSubmitted(b.date) ? '✓ submitted' : 'draft'}</i></button>`).join('') : '';
   $('#bmList').querySelectorAll('.bmrow').forEach(b => b.onclick = () => startBilling(Number(b.dataset.bn), b.dataset.bd));
   $('#billModal').classList.add('open'); setTimeout(() => $('#bmDate').focus(), 200);
 }
@@ -1369,28 +1379,47 @@ function startBilling(no, date) {
   const clash = billings().find(b => b.date === date && b.no !== no); if (clash) return toast('That date is already Billing ' + clash.no);
   const used = billings().find(b => b.no === no && b.date !== date); if (used) return toast('Billing ' + no + ' already exists (' + fmtDate(used.date) + ') — reopen it below or use the next number');
   $('#billModal').classList.remove('open');
-  loadWeek(date); S.week.no = no; $('#billNoL').textContent = 'Billing ' + no; $('#billDateL').textContent = fmtDate(date); $('#legCur').textContent = 'Billing ' + no;
+  loadWeek(date); S.week.no = no; $('#billNoL').textContent = 'Billing ' + no; $('#billDateL').textContent = fmtDate(date); $('#legCur').textContent = 'Billing ' + no; renderBillStatus();
   if (S.mode !== 'progress') setMode('progress'); else { S.progSel = null; applyHlMode(); renderItems(); draw(); }
 }
 $('#bmStart').onclick = () => startBilling(Math.max(1, Math.round(Number($('#bmNo').value) || 1)), $('#bmDate').value);
 $('#bmCancel').onclick = () => { $('#billModal').classList.remove('open'); if (!S.week.date && S.mode === 'progress') setMode('takeoff'); };
-$('#billPick').onclick = openBillModal;
-/* marks save themselves a moment after each change */
-let saveTimer = null;
-function autosave() {
-  clearTimeout(saveTimer); const st = $('#saveSt'); st.textContent = 'Saving…'; st.classList.remove('on');
-  saveTimer = setTimeout(async () => {
-    const ids = Object.keys(S.week.entries).filter(id => S.week.entries[id].dirty);
-    try { for (const id of ids) await confirmEntry(id); st.textContent = ids.length ? 'Saved' : ''; st.classList.add('on'); setTimeout(() => { if (st.textContent === 'Saved') st.textContent = ''; }, 2500); }
-    catch (e) { st.textContent = 'Not saved — ' + (e.message || e); }
-  }, 400);
+$('#billPick').onclick = () => { if (unsavedCount() && !confirm('You have unsaved marks in Billing ' + S.week.no + '. Leave without submitting?')) return; openBillModal(); };
+/* marks stay local until Submit; a submitted billing is locked until Edit */
+const unsavedCount = () => Object.values(S.week.entries).filter(e => e.dirty).length;
+function billSubmitted(date) { return S.progress.some(p => p.weekEnding === date && /submitted/i.test(p.remarks || '')); }
+function renderBillStatus() {
+  const bar = $('#weekBar'), st = $('#billStatus'); if (!S.week.date) return;
+  const locked = !!S.week.locked, n = unsavedCount();
+  bar.classList.toggle('locked', locked);
+  st.className = 'status ' + (locked ? 'ok' : n ? 'warn' : ''); st.textContent = locked ? '✓ Submitted' : n ? n + ' unsaved' : 'Draft';
+  $('#billSubmit').style.display = locked ? 'none' : 'inline-flex'; $('#billEdit').style.display = locked ? 'inline-flex' : 'none';
 }
+function autosave() { renderBillStatus(); }
+async function submitBilling() {
+  if (!S.week.date) return; const b = $('#billSubmit'); b.disabled = true; b.textContent = 'Saving…';
+  try {
+    S.week.locked = true; const ids = Object.keys(S.week.entries).filter(id => S.week.entries[id].dirty || weekQty(S.items.find(i => i.itemId === id) || { parts: [] }) > 0);
+    for (const id of ids) await confirmEntry(id);
+    if (!ids.length) { S.week.locked = false; toast('Nothing marked yet — highlight the finished work first'); }
+    else toast('Billing ' + S.week.no + ' submitted');
+  } catch (e) { S.week.locked = false; toast('Not saved — ' + (e.message || e)); }
+  b.disabled = false; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Submit';
+  applyHlMode(); renderItems(); renderBillStatus();
+}
+async function editBilling() {
+  if (!S.week.date) return; S.week.locked = false;
+  try { const ids = Object.keys(S.week.entries); for (const id of ids) await confirmEntry(id); } catch (e) { toast('Could not unlock — ' + (e.message || e)); S.week.locked = true; }
+  applyHlMode(); renderItems(); renderBillStatus();
+}
+$('#billSubmit').onclick = submitBilling; $('#billEdit').onclick = editBilling;
 const prevDoneParts = (id, wk) => new Set(S.progress.filter(p => p.itemId === id && p.weekEnding < wk).flatMap(p => (p.geometry?.doneParts) || []));
 let hlMode = 'box';
 document.querySelectorAll('#hlTools button').forEach(b => b.onclick = () => { hlMode = b.dataset.hl; document.querySelectorAll('#hlTools button').forEach(x => x.classList.toggle('sel', x === b)); applyHlMode(); });
 function applyHlMode() {
   if (S.mode !== 'progress') return;
   if (S.progTrace) stopProgTrace();
+  if (S.week.locked) { S.pts = []; S.tool = 'select'; ov.style.cursor = 'grab'; hint('Billing ' + S.week.no + ' is submitted — press Edit to change it'); draw(); return; }
   const help = { box: 'Drag a box over the finished zone — every part inside is detected automatically, including partial pipe runs and areas.', lasso: 'Click around the finished zone, press Enter to close it — parts inside are detected automatically.', click: 'Click a single part to mark it done; click again to unmark.' };
   S.pts = []; S.tool = hlMode === 'box' ? 'hlbox' : hlMode === 'lasso' ? 'hllasso' : 'select';
   ov.style.cursor = S.tool === 'select' ? 'grab' : 'crosshair'; hint(HINTS[S.tool] || 'Progress: click a part on the plan to mark it done this week'); draw();
@@ -1403,7 +1432,7 @@ function setMode(m) {
   if (m === 'progress') { closeDraft(); if (!S.week.date) { renderItems(); draw(); openBillModal(); return; } applyHlMode(); } else { S.tool = 'select'; ov.style.cursor = 'grab'; hint(''); }
   renderItems(); draw();
 }
-document.querySelectorAll('.mode').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => { if (S.mode === 'progress' && b.dataset.mode !== 'progress' && unsavedCount() && !confirm('You have unsaved marks in Billing ' + S.week.no + '. Leave without submitting?')) return; setMode(b.dataset.mode); });
 $('#rbProgress').onclick = () => setMode('progress');
 $('#rbBilling').onclick = () => openReport();
 $('#reportBtn').onclick = () => openReport();
@@ -1413,7 +1442,7 @@ $('#printBtn').onclick = () => { openReport(); setTimeout(() => window.print(), 
 
 /* week entries kept in memory until saved */
 function loadWeek(wk) {
-  const b = billings().find(x => x.date === wk); S.week = { date: wk, no: b ? b.no : (S.week && S.week.date === wk ? S.week.no : null), entries: {} };
+  const b = billings().find(x => x.date === wk); S.week = { date: wk, no: b ? b.no : (S.week && S.week.date === wk ? S.week.no : null), locked: billSubmitted(wk), entries: {} };
   S.progress.filter(p => p.weekEnding === wk).forEach(p => { const g = p.geometry || {}; const hasGeo = (g.doneParts?.length || g.traced?.length || g.zones?.length); S.week.entries[p.itemId] = { doneParts: new Set(g.doneParts || []), traced: g.traced || [], zones: g.zones || [], manual: hasGeo ? null : progQ(p), confirmed: true, dirty: false }; }); S.zoneVer++;
 }
 function entryFor(id) { return S.week.entries[id] || (S.week.entries[id] = { doneParts: new Set(), traced: [], zones: [], manual: null, confirmed: false, dirty: false }); }
@@ -1429,6 +1458,7 @@ function weekQty(it) {
 
 function markPart(itemId, idx) {
   const it = S.items.find(i => i.itemId === itemId); if (!it) return;
+  if (S.week.locked) return toast('Billing ' + S.week.no + ' is submitted — press Edit to change it');
   if (prevDoneParts(itemId, S.week.date).has(idx)) return toast('That part was already done in an earlier week');
   pushHistory();
   const e = entryFor(itemId); e.manual = null;
@@ -1450,7 +1480,7 @@ async function commitProgTrace(part) {
 async function confirmEntry(itemId) {
   const it = S.items.find(i => i.itemId === itemId); const e = entryFor(itemId); if (!S.week.date) return;
   const q = Number(weekQty(it).toFixed(3));
-  const payload = { itemId, weekEnding: S.week.date, qtyDone: q, remarks: S.week.no ? 'Billing ' + S.week.no : '', geometry: { doneParts: [...e.doneParts], traced: e.traced, zones: e.zones || [] } };
+  const payload = { itemId, weekEnding: S.week.date, qtyDone: q, remarks: (S.week.no ? 'Billing ' + S.week.no : '') + (S.week.locked ? ' submitted' : ''), geometry: { doneParts: [...e.doneParts], traced: e.traced, zones: e.zones || [] } };
   await api('saveProgressBatch', [payload]);
   const k = S.progress.find(p => p.itemId === itemId && p.weekEnding === S.week.date);
   if (k) { k.qtyDone = q; k.geometry = payload.geometry; k.remarks = payload.remarks; } else S.progress.push({ progressId: uid('PRG'), ...payload });
@@ -1559,13 +1589,13 @@ function renderProgressList(list) {
     return `<div class="card pitem ${it.itemId === S.progSel ? 'sel' : ''}" data-pid="${it.itemId}">
       <div class="top"><div class="sw" style="background:${it.color}"><svg viewBox="0 0 24 24">${ICON[it.type]}</svg></div><div class="n" title="${esc(it.name)}">${esc(it.name)}</div>
         ${cur > 0.0005 ? `<span class="gain">+${fmt(cur, d)}</span>` : allDone ? `<span class="done">✓ done</span>` : ''}<div class="st">${fmt(before + cur, d)} / ${fmt(it.qty, d)} ${it.unit}</div>
-        ${cur > 0.0005 ? `<button class="clr" data-clear="${it.itemId}" title="Remove this billing's marks for this item"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}</div>
+        ${cur > 0.0005 && !S.week.locked ? `<button class="clr" data-clear="${it.itemId}" title="Remove this billing's marks for this item"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}</div>
       <div class="pbar"><i class="prev" style="width:${pPrev}%"></i><i class="cur" style="width:${pCur}%"></i></div>
     </div>`;
   }).join('') || '<div class="hintcard"><b>No items yet.</b> Trace items in Takeoff first.</div>';
   list.querySelectorAll('.pitem').forEach(el => el.onclick = e => {
     const id = el.dataset.pid;
-    if (e.target.closest('[data-clear]')) { pushHistory(); const en = entryFor(id); en.doneParts.clear(); en.traced = []; en.zones = []; en.manual = null; en.dirty = true; en.confirmed = false; S.zoneVer++; renderItems(); draw(); autosave(); return; }
+    if (e.target.closest('[data-clear]')) { if (S.week.locked) return; pushHistory(); const en = entryFor(id); en.doneParts.clear(); en.traced = []; en.zones = []; en.manual = null; en.dirty = true; en.confirmed = false; S.zoneVer++; renderItems(); draw(); autosave(); return; }
     const it = S.items.find(i => i.itemId === id); S.progSel = id; S.hl = id; if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw(); renderItems(); renderTree();
   });
 }

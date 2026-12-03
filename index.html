@@ -919,7 +919,7 @@ function drawProgress() {
   const wk = S.week.date; const z = renderedZoom;
   S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => {
     const prev = prevDoneParts(it.itemId, wk); const e = S.week.entries[it.itemId];
-    const prevTraced = S.progress.filter(p => p.itemId === it.itemId && p.weekEnding < wk).flatMap(p => p.geometry?.traced || []);
+    const prevTraced = S.progress.filter(p => p.itemId === it.itemId && p.weekEnding !== wk).flatMap(p => p.geometry?.traced || []);
     const paint = (pts, col, dash) => { pts = pts.map(R); octx.save(); octx.lineWidth = 7; octx.strokeStyle = col; octx.fillStyle = col.replace(')', ',.28)').replace('rgb', 'rgba'); octx.lineCap = 'round'; octx.lineJoin = 'round'; octx.setLineDash(dash || []);
       if (it.type === 'count') { pts.forEach(p => { octx.beginPath(); octx.arc(p.x * z, p.y * z, 12, 0, Math.PI * 2); octx.fillStyle = col; octx.fill(); octx.strokeStyle = '#fff'; octx.lineWidth = 2.5; octx.beginPath(); octx.moveTo(p.x * z - 5, p.y * z); octx.lineTo(p.x * z - 1, p.y * z + 4); octx.lineTo(p.x * z + 6, p.y * z - 4); octx.stroke(); }); }
       else { octx.beginPath(); pts.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); if (it.type !== 'linear' && pts.length > 2) { octx.closePath(); octx.fill(); } octx.stroke(); }
@@ -938,7 +938,7 @@ function drawProgress() {
     if (e) e.traced.forEach(pts => paint(pts, CUR_COL, [10, 6]));
   });
   // this week's highlight zones (drawn once, even if several items share them)
-  const seenPrev = new Set(); S.progress.filter(p => p.weekEnding < wk).forEach(p => (p.geometry?.zones || []).forEach(zn => { const k = JSON.stringify(zn); if (seenPrev.has(k)) return; seenPrev.add(k); const rp = zn.map(R); octx.save(); octx.strokeStyle = 'rgba(21,128,61,.35)'; octx.lineWidth = 1.5; octx.setLineDash([4, 4]); octx.beginPath(); rp.forEach((q, i) => i ? octx.lineTo(q.x * z, q.y * z) : octx.moveTo(q.x * z, q.y * z)); octx.closePath(); octx.stroke(); octx.restore(); }));
+  const seenPrev = new Set(); S.progress.filter(p => p.weekEnding !== wk).forEach(p => (p.geometry?.zones || []).forEach(zn => { const k = JSON.stringify(zn); if (seenPrev.has(k)) return; seenPrev.add(k); const rp = zn.map(R); octx.save(); octx.strokeStyle = 'rgba(21,128,61,.35)'; octx.lineWidth = 1.5; octx.setLineDash([4, 4]); octx.beginPath(); rp.forEach((q, i) => i ? octx.lineTo(q.x * z, q.y * z) : octx.moveTo(q.x * z, q.y * z)); octx.closePath(); octx.stroke(); octx.restore(); }));
   const seen = new Set(); Object.values(S.week.entries).forEach(e => (e.zones || []).forEach(zn => { const k = JSON.stringify(zn); if (seen.has(k)) return; seen.add(k); const rp = zn.map(R); octx.save(); octx.strokeStyle = 'rgba(202,138,4,.6)'; octx.fillStyle = 'rgba(250,204,21,.08)'; octx.lineWidth = 1.5; octx.setLineDash([6, 5]); octx.beginPath(); rp.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); octx.closePath(); octx.fill(); octx.stroke(); octx.restore(); }));
   if (S.progTrace && S.pts.length) { const live = S.mouse ? [...S.pts, S.mouse] : S.pts; drawShape(S.tool, live, '#16a34a', true, null, true, 'solid', 0); }
 }
@@ -963,7 +963,15 @@ function areaFractionInPoly(part, poly) {
 }
 const inZones = (p, zones) => zones.some(z => pointInPoly(p, z));
 const covMemo = new Map(); S.zoneVer = 0;
-function prevZones(itemId, wk) { return S.progress.filter(p => p.itemId === itemId && p.weekEnding < wk).flatMap(p => p.geometry?.zones || []); }
+function prevZones(itemId, wk) { return S.progress.filter(p => p.itemId === itemId && p.weekEnding !== wk).flatMap(p => p.geometry?.zones || []); }
+/* older versions sometimes saved a billing twice for the same item: keep only the latest row per item per billing date */
+function dedupeProgress(rows) {
+  const by = new Map(); (rows || []).forEach(p => { const k = p.itemId + '|' + p.weekEnding; const o = by.get(k); if (!o || new Date(p.timestamp) >= new Date(o.timestamp)) by.set(k, p); });
+  return [...by.values()];
+}
+/* quantity already billed for an item in every OTHER billing (any date), never above the item's total */
+function doneElsewhere(id, wk) { const it = S.items.find(i => i.itemId === id); const q = S.progress.filter(p => p.itemId === id && p.weekEnding !== wk).reduce((a, p) => a + progQ(p), 0); return it ? Math.min(it.qty, q) : q; }
+const remainingFor = (it, wk) => Math.max(0, it.qty - doneElsewhere(it.itemId, wk));
 /* coverage of one part by this week's zones, excluding what earlier weeks' zones already covered */
 function coverage(it, idx, cur, prev) {
   const key = it.itemId + '|' + idx + '|' + S.zoneVer + '|' + S.week.date + '|' + cur.length + '|' + prev.length;
@@ -987,14 +995,19 @@ function coverage(it, idx, cur, prev) {
   covMemo.set(key, out); return out;
 }
 /* what would a zone add this week? pure — nothing is marked until the user applies the review card */
+function zoneTouches(it, poly) { return it.parts.some(part => part.some(p => pointInPoly(p, poly)) || (part.length > 1 && clipPolylineToPoly(part, poly).length)); }
+let skipped = [];
 function detectHighlight(poly) {
-  const rows = [];
+  const rows = []; skipped = [];
   S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId) && !S.excl.has(i.itemId)).forEach(it => {
     const e0 = S.week.entries[it.itemId]; const prev = prevZones(it.itemId, S.week.date); const cur = [...((e0 && e0.zones) || []), poly];
     const prevDP = prevDoneParts(it.itemId, S.week.date);
+    const left = Math.max(0, remainingFor(it, S.week.date) - (e0 ? weekQty(it) : 0));
+    if (left <= 0.0005) { if (zoneTouches(it, poly)) skipped.push(it.name); return; }
     let gain = 0; it.parts.forEach((part, idx) => { if (prevDP.has(idx) || (e0 && e0.doneParts.has(idx))) return; const before = e0 ? coverage(it, idx, e0.zones || [], prev).qty : 0; S.zoneVer++; gain += coverage(it, idx, cur, prev).qty - before; });
     S.zoneVer++;
-    if (gain > 0.0005) rows.push({ it, gain });
+    gain = Math.min(gain, left);
+    if (gain > 0.0005) rows.push({ it, gain }); else if (zoneTouches(it, poly)) skipped.push(it.name);
   });
   return rows;
 }
@@ -1002,7 +1015,7 @@ function applyHighlight(poly) {
   if (!S.week.date) { S.hl1 = null; draw(); return openBillModal(); }
   if (S.week.locked) { S.hl1 = null; draw(); return toast('Billing ' + S.week.no + ' is submitted — press Edit to change it'); }
   const rows = detectHighlight(poly);
-  if (!rows.length) { S.hl1 = null; draw(); return toast('Nothing new inside that zone'); }
+  if (!rows.length) { S.hl1 = null; draw(); return toast(skipped.length ? 'Already billed — nothing new inside that zone (' + [...new Set(skipped)].join(', ') + ')' : 'Nothing new inside that zone'); }
   S.hlReview = { poly, rows, ticked: new Set(rows.map(r => r.it.itemId)) }; S.hl1 = poly; // zone stays drawn while you review
   renderHlReview(); draw();
 }
@@ -1396,7 +1409,7 @@ async function openPlan(planId, b64) {
   if (!b64) b64 = (await api('getPlanFile', S.plan.fileId)).base64;
   await loadDoc(b64, S.plan.name); $('#stageInner').style.opacity = 1;
   S.items = (await api('listItems', planId)).map(normalizeItem);
-  S.progress = await api('listProgress', planId);
+  S.progress = dedupeProgress(await api('listProgress', planId));
   S.photos = []; S.photoIdx = 0; try { S.photos = await api('listPhotos', planId); } catch (e) { S.photos = []; }
   S.week = { date: '', no: null, locked: false, entries: {} }; if (S.mode === 'progress') setMode('takeoff');
   updateScalePill(); renderAll(); await fitToScreen();
@@ -1470,7 +1483,7 @@ async function editBilling() {
   applyHlMode(); renderItems(); renderBillStatus();
 }
 $('#billSubmit').onclick = submitBilling; $('#billEdit').onclick = editBilling;
-const prevDoneParts = (id, wk) => new Set(S.progress.filter(p => p.itemId === id && p.weekEnding < wk).flatMap(p => (p.geometry?.doneParts) || []));
+const prevDoneParts = (id, wk) => new Set(S.progress.filter(p => p.itemId === id && p.weekEnding !== wk).flatMap(p => (p.geometry?.doneParts) || []));
 let hlMode = 'box';
 document.querySelectorAll('#hlTools button').forEach(b => b.onclick = () => { hlMode = b.dataset.hl; document.querySelectorAll('#hlTools button').forEach(x => x.classList.toggle('sel', x === b)); applyHlMode(); });
 function applyHlMode() {
@@ -1565,7 +1578,7 @@ function loadWeek(wk) {
 function entryFor(id) { return S.week.entries[id] || (S.week.entries[id] = { doneParts: new Set(), traced: [], zones: [], manual: null, confirmed: false, dirty: false }); }
 function weekQty(it) {
   const e = S.week.entries[it.itemId]; if (!e) return 0;
-  const before = doneBefore(it.itemId, S.week.date), remaining = Math.max(0, it.qty - before);
+  const remaining = remainingFor(it, S.week.date);
   if (e.manual != null) return Math.min(e.manual, remaining * 1.0001);
   let q = 0; e.doneParts.forEach(i => { if (it.parts[i]) q += measure(it.type, it.parts[i], it.depth); });
   e.traced.forEach(pts => q += measure(it.type, pts, it.depth));
@@ -1576,7 +1589,9 @@ function weekQty(it) {
 function markPart(itemId, idx) {
   const it = S.items.find(i => i.itemId === itemId); if (!it) return;
   if (S.week.locked) return toast('Billing ' + S.week.no + ' is submitted — press Edit to change it');
-  if (prevDoneParts(itemId, S.week.date).has(idx)) return toast('That part was already done in an earlier week');
+  if (prevDoneParts(itemId, S.week.date).has(idx)) return toast('That part is already billed in another billing');
+  const pz = prevZones(itemId, S.week.date); if (pz.length) { S.zoneVer++; const cv = coverage(it, idx, pz, []); S.zoneVer++; const full = it.type === 'count' ? cv.now.length >= it.parts[idx].length : it.type === 'linear' ? cv.qty >= measure('linear', it.parts[idx]) * 0.98 : cv.fNow >= 0.98; if (full && !(S.week.entries[itemId] && S.week.entries[itemId].doneParts.has(idx))) return toast('That part is already billed in another billing'); }
+  if (remainingFor(it, S.week.date) <= 0.0005 && !(S.week.entries[itemId] && S.week.entries[itemId].doneParts.has(idx))) return toast(it.name + ' is fully billed already');
   pushHistory();
   const e = entryFor(itemId); e.manual = null;
   e.doneParts.has(idx) ? e.doneParts.delete(idx) : e.doneParts.add(idx);
@@ -1700,7 +1715,7 @@ function renderItems() {
 function renderProgressList(list) {
   const wk = S.week.date;
   list.innerHTML = S.items.map(it => {
-    const e = S.week.entries[it.itemId]; const before = doneBefore(it.itemId, wk); const cur = e ? weekQty(it) : 0;
+    const e = S.week.entries[it.itemId]; const before = doneElsewhere(it.itemId, wk); const cur = e ? weekQty(it) : 0;
     const pPrev = it.qty ? Math.min(100, before / it.qty * 100) : 0, pCur = it.qty ? Math.min(100 - pPrev, cur / it.qty * 100) : 0;
     const allDone = Math.max(0, it.qty - before) <= 0.0005; const d = it.type === 'count' ? 0 : 2;
     return `<div class="card pitem ${it.itemId === S.progSel ? 'sel' : ''}" data-pid="${it.itemId}">

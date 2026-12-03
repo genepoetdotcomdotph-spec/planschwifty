@@ -227,7 +227,9 @@ td input{width:84px;padding:6px 8px}
 .draft .dh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .draft .dh .sw{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;box-shadow:var(--shadow);transition:background .3s}
 .draft .dh .sw svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dfoot{display:flex;gap:8px;margin-top:12px}.dfoot #dDelete{margin-right:auto}.dfoot #dCancel,.dfoot #dStart{flex:1;justify-content:center}
 .draft .dh b{font-size:14px}.draft .dh small{display:block;color:var(--muted);font-size:11.5px}
+.csel{position:relative}.csel select{padding-left:34px}.csel .cdot{position:absolute;left:11px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:5px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .swatches{display:flex;gap:6px;flex-wrap:wrap}
 .swatch{width:26px;height:26px;border-radius:8px;cursor:pointer;border:2px solid transparent;box-shadow:inset 0 0 0 2px #fff;transition:transform .25s var(--ease),border .2s}
 .swatch:hover{transform:scale(1.12)}.swatch.sel{border-color:var(--ink)}
@@ -235,6 +237,8 @@ td input{width:84px;padding:6px 8px}
 .seg button{flex:1;font:inherit;font-size:12px;font-weight:600;padding:8px 6px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s,color .2s}
 .seg button.sel{background:var(--ink);color:#fff}
 .seg svg{width:34px;height:10px;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round}
+.opt-tag{font-weight:500;color:#94a3b8;margin-left:4px;text-transform:none}
+.asmbar{display:grid;grid-template-columns:auto 1fr auto;gap:6px;margin-top:4px}.asmbar .btn,.asmbar select{padding:7px 10px;font-size:12px;justify-content:center;white-space:nowrap;min-width:0}
 .asmrow{display:grid;grid-template-columns:1fr 54px 64px 74px 24px;gap:5px;align-items:center}
 .asmrow input{padding:6px 7px;font-size:12px;min-width:0}
 .asmrow .x{border:0;background:transparent;color:#b91c1c;cursor:pointer;font-size:14px}
@@ -410,19 +414,21 @@ td input{width:84px;padding:6px 8px}
         <div class="field"><label>Item name</label><input type="text" id="dName" placeholder="e.g. 50mm PVC sanitary line"></div>
         <div class="row" style="gap:10px"><div class="field" style="flex:1;margin:0"><label>BOM code / pay item</label><input type="text" id="dBom" placeholder="PL-04"></div><div class="field" style="flex:1;margin:0"><label>Unit price (₱)</label><input type="number" id="dPrice" step="0.01" placeholder="0.00"></div></div>
         <div class="field" id="dDepthF" style="display:none;margin-top:10px"><label id="dDepthL">Depth / thickness (m)</label><input type="number" id="dDepth" step="0.01" value="0.10"></div>
-        <div class="field" style="margin-top:10px"><label>Color</label><div class="swatches" id="dSwatches"></div></div>
-        <div class="field" style="margin-top:10px"><label style="display:flex;align-items:center;gap:8px">Sub-materials (assembly) <span class="muted" style="font-weight:500;text-transform:none;letter-spacing:0">per 1 <span id="dAsmUnit">m</span> of this item</span><span class="spacer"></span><select id="dAsmTpl" style="padding:4px 8px;font-size:12px;max-width:150px"><option value="">Load template…</option></select></label>
+        <div class="field" style="margin-top:10px"><label>Color</label><div class="csel"><span class="cdot" id="dColorDot"></span><select id="dColor"></select></div></div>
+        <div class="field" style="margin-top:10px"><label>Materials inside this item <span class="opt-tag">optional</span></label>
+          <div class="muted" style="font-size:12px;line-height:1.45">List what each <b>1 <span id="dAsmUnit">m</span></b> of this item uses — e.g. a sprinkler head needs 1 riser nipple and 1 elbow. Their cost is added to the unit price, so one trace bills the whole thing.</div>
           <div id="dAsmRows" style="display:flex;flex-direction:column;gap:6px"></div>
-          <div class="row" style="margin-top:6px"><button class="btn" id="dAsmAdd" style="padding:5px 10px;font-size:12px">+ Add sub-material</button><button class="btn" id="dAsmSave" style="padding:5px 10px;font-size:12px" title="Save this list as a reusable template">Save as template</button><span class="muted" id="dAsmRate" style="margin-left:auto;font-size:12px"></span></div>
+          <div class="asmbar"><button class="btn" id="dAsmAdd">+ Add material</button><select id="dAsmTpl" title="Reuse a list you saved before"><option value="">Saved lists…</option></select><button class="btn" id="dAsmSave" title="Keep this list so the next item of this type can reuse it">Save list</button></div>
+          <div class="muted" id="dAsmRate" style="font-size:12px;margin-top:4px"></div>
         </div>
         <div class="field" id="dStyleF"><label>Line type</label><div class="seg" id="dStyle">
           <button data-st="solid"><svg viewBox="0 0 34 10"><path d="M2 5h30"/></svg>Solid</button>
           <button data-st="dashed"><svg viewBox="0 0 34 10"><path d="M2 5h30" stroke-dasharray="7 4"/></svg>Dashed</button>
           <button data-st="dotted"><svg viewBox="0 0 34 10"><path d="M2 5h30" stroke-dasharray="1 5"/></svg>Dotted</button>
         </div></div>
-        <div class="row" style="justify-content:space-between;margin-top:4px">
-          <button class="btn danger" id="dDelete" style="display:none">Delete item</button><span></span>
-          <div class="row"><button class="btn" id="dCancel">Cancel</button><button class="btn primary" id="dStart"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg>Start tracing</button></div>
+        <div class="dfoot">
+          <button class="btn danger" id="dDelete" style="display:none">Delete item</button>
+          <button class="btn" id="dCancel">Cancel</button><button class="btn primary" id="dStart"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg>Start tracing</button>
         </div>
       </div>
       <div class="card draft tracing" id="traceCard" style="display:none">
@@ -762,11 +768,12 @@ function measure(type, pts, depth) {
 /* ================= DRAWING ================= */
 const DASH = { solid: [], dashed: [10, 6], dotted: [2, 6] };
 const PALETTE = ['#2563eb', '#16a34a', '#9333ea', '#ea580c', '#dc2626', '#0891b2', '#ca8a04', '#db2777', '#0f766e', '#475569'];
+const PALETTE_NAMES = { '#2563eb': 'Blue', '#16a34a': 'Green', '#9333ea': 'Purple', '#ea580c': 'Orange', '#dc2626': 'Red', '#0891b2': 'Teal', '#ca8a04': 'Gold', '#db2777': 'Pink', '#0f766e': 'Pine', '#475569': 'Slate' };
 function draw() {
   octx.clearRect(0, 0, ov.width, ov.height);
   S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => {
-    const active = it.itemId === S.hl || it.itemId === S.draft?.itemId;
-    it.parts.forEach((pts, i) => drawShape(it.type, pts, it.color, active, i === it.parts.length - 1 ? it.name : null, false, it.style, it.type === 'count' ? it.parts.slice(0, i).reduce((n, p) => n + p.length, 0) : 0, S.selPart && S.selPart.itemId === it.itemId && S.selPart.idx === i));
+    const active = (it.itemId && it.itemId === S.hl) || it === S.draft?._it || (it.itemId && it.itemId === S.draft?.itemId);
+    it.parts.forEach((pts, i) => drawShape(it.type, pts, it.color, active, null, false, it.style, it.type === 'count' ? it.parts.slice(0, i).reduce((n, p) => n + p.length, 0) : 0, S.selPart && S.selPart.itemId === it.itemId && S.selPart.idx === i));
   });
   if (S.mode === 'progress') drawProgress();
   if (S.hl1) drawZone(S.hl1);
@@ -909,7 +916,7 @@ function drawShape(type, pts, color, hl, label, sketching, style, countOffset, s
   octx.save(); octx.lineWidth = hl ? 3.5 : 2.5; octx.strokeStyle = color; octx.fillStyle = color + '33';
   octx.lineJoin = 'round'; octx.lineCap = 'round';
   if (type === 'count') {
-    pts.forEach((p, i) => { octx.beginPath(); octx.arc(p.x * z, p.y * z, hl ? 9 : 7, 0, Math.PI * 2); octx.fillStyle = color; octx.fill(); octx.fillStyle = '#fff'; octx.font = 'bold 10px Inter'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(countOffset + i + 1, p.x * z, p.y * z); });
+    pts.forEach(p => { octx.beginPath(); octx.arc(p.x * z, p.y * z, 7, 0, Math.PI * 2); octx.fillStyle = color; octx.fill(); octx.beginPath(); octx.arc(p.x * z, p.y * z, 2.4, 0, Math.PI * 2); octx.fillStyle = '#fff'; octx.fill(); });
   } else {
     octx.beginPath(); pts.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z));
     if ((type === 'area' || type === 'volume') && pts.length > 2) { octx.closePath(); octx.fill(); }
@@ -931,7 +938,7 @@ function snap() { return JSON.stringify({ items: S.items, week: serWeek(), hl: S
 function pushHistory() { H.undo.push(snap()); if (H.undo.length > 80) H.undo.shift(); H.redo = []; updateUndoUI(); }
 function updateUndoUI() { $('#undoBtn').disabled = !H.undo.length; $('#redoBtn').disabled = !H.redo.length; }
 async function restore(json) {
-  const st = JSON.parse(json); const before = S.items;
+  const st = JSON.parse(json); const before = S.items; saveTimers.forEach(t => clearTimeout(t)); saveTimers.clear();
   S.items = st.items; S.week = deserWeek(st.week); S.hl = st.hl; S.selPart = null; S.zoneVer++; if (S.draft) closeDraft(); if (S.progTrace) stopProgTrace(); if (S.hlReview) cancelHlReview();
   // sync the Sheet with what changed
   const bMap = new Map(before.map(i => [i.itemId, JSON.stringify(i)]));
@@ -1040,8 +1047,8 @@ function updateScalePill() { const p = $('#scalePill'); const k = Number(S.plan?
 
 /* ================= ITEM DRAFT (name → color → line type → trace) ================= */
 const ICON = { linear: '<path d="M4 18L10 8l4 6 6-10"/>', area: '<path d="M5 5h10l4 6-3 8H5z"/>', volume: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>', count: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/>' };
-$('#dSwatches').innerHTML = PALETTE.map(c => `<div class="swatch" data-c="${c}" style="background:${c}"></div>`).join('');
-$('#dSwatches').querySelectorAll('.swatch').forEach(el => el.onclick = () => { S.draft.color = el.dataset.c; syncDraftUI(); });
+$('#dColor').innerHTML = PALETTE.map(c => `<option value="${c}">${PALETTE_NAMES[c]}</option>`).join('');
+$('#dColor').onchange = () => { S.draft.color = $('#dColor').value; syncDraftUI(); };
 $('#dStyle').querySelectorAll('button').forEach(b => b.onclick = () => { S.draft.style = b.dataset.st; syncDraftUI(); });
 function nextColor() { const used = new Set(S.items.map(i => i.color)); return PALETTE.find(c => !used.has(c)) || PALETTE[S.items.length % PALETTE.length]; }
 function openDraft(existing, type) {
@@ -1065,7 +1072,7 @@ function openDraft(existing, type) {
 function syncDraftUI() {
   const d = S.draft; if (!d) return;
   $('#dSw').style.background = d.color; $('#dIcon').innerHTML = ICON[d.type];
-  $('#dSwatches').querySelectorAll('.swatch').forEach(el => el.classList.toggle('sel', el.dataset.c === d.color));
+  $('#dColor').value = d.color; $('#dColorDot').style.background = d.color;
   $('#dStyle').querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.st === d.style));
   document.querySelectorAll('.tool[data-tool]').forEach(b => b.classList.toggle('active', d.phase === 'tracing' && b.dataset.tool === d.type));
 }
@@ -1080,22 +1087,22 @@ function renderAsmRows() {
   updateAsmRate();
 }
 function readAsmRows() { S.draft.assembly = S.draft.assembly.filter(c => (c.name || '').trim()); }
-function updateAsmRate() { const d = S.draft; const extra = d.assembly.reduce((s, c) => s + (Number(c.per) || 0) * (Number(c.price) || 0), 0); $('#dAsmRate').textContent = extra ? '+ ' + peso(extra) + ' per ' + UNITS[d.type] + ' in sub-materials' : ''; }
+function updateAsmRate() { const d = S.draft; const extra = d.assembly.reduce((s, c) => s + (Number(c.per) || 0) * (Number(c.price) || 0), 0); $('#dAsmRate').textContent = extra ? 'Adds ' + peso(extra) + ' per ' + UNITS[d.type] + ' to the unit price' : ''; }
 $('#dAsmAdd').onclick = () => { S.draft.assembly.push({ name: '', unit: 'pc', per: 0, price: 0 }); renderAsmRows(); setTimeout(() => { const last = $('#dAsmRows').querySelector('.asmrow:last-child input'); last && last.focus(); }, 30); };
 function renderAsmTpl() {
   const sel = $('#dAsmTpl'); const list = (S.assemblies || []).filter(a => a.type === S.draft.type);
-  sel.innerHTML = '<option value="">Load template…</option>' + list.map(a => `<option value="${a.assemblyId}">${esc(a.name)} (${a.components.length})</option>`).join('') + (list.length ? '<option value="__del">Delete a template…</option>' : '');
+  sel.innerHTML = '<option value="">Saved lists…</option>' + list.map(a => `<option value="${a.assemblyId}">${esc(a.name)} (${a.components.length})</option>`).join('') + (list.length ? '<option value="__del">Delete a saved list…</option>' : '');
   sel.onchange = async () => {
-    if (sel.value === '__del') { const name = prompt('Type the exact name of the template to delete:\n' + list.map(a => '• ' + a.name).join('\n')); const a = list.find(x => x.name === name); if (a) { await api('deleteAssembly', a.assemblyId); S.assemblies = S.assemblies.filter(x => x.assemblyId !== a.assemblyId); toast('Template deleted'); } renderAsmTpl(); return; }
+    if (sel.value === '__del') { const name = prompt('Type the exact name of the saved list to delete:\n' + list.map(a => '• ' + a.name).join('\n')); const a = list.find(x => x.name === name); if (a) { await api('deleteAssembly', a.assemblyId); S.assemblies = S.assemblies.filter(x => x.assemblyId !== a.assemblyId); toast('Saved list deleted'); } renderAsmTpl(); return; }
     const a = list.find(x => x.assemblyId === sel.value); if (!a) return;
     S.draft.assembly = JSON.parse(JSON.stringify(a.components)); if (!$('#dPrice').value && a.unitPrice) $('#dPrice').value = a.unitPrice; renderAsmRows(); sel.value = ''; toast('Loaded "' + a.name + '"');
   };
 }
 $('#dAsmSave').onclick = async () => {
-  readAsmRows(); if (!S.draft.assembly.length) return toast('Add at least one sub-material first');
-  const name = prompt('Template name (e.g. "BI pipe 50mm with fittings"):', $('#dName').value.trim()); if (!name) return;
+  readAsmRows(); if (!S.draft.assembly.length) return toast('Add at least one material first');
+  const name = prompt('Name this list so you can reuse it (e.g. "Sprinkler head with fittings"):', $('#dName').value.trim()); if (!name) return;
   const a = await api('saveAssembly', { name, type: S.draft.type, unitPrice: Number($('#dPrice').value) || 0, components: S.draft.assembly });
-  S.assemblies = [...(S.assemblies || []).filter(x => x.assemblyId !== a.assemblyId), a]; renderAsmTpl(); renderAsmRows(); toast('Template saved');
+  S.assemblies = [...(S.assemblies || []).filter(x => x.assemblyId !== a.assemblyId), a]; renderAsmTpl(); renderAsmRows(); toast('List saved — pick it from "Reuse saved list" next time');
 };
 function closeDraft() { S.draft = null; S.pts = []; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none'; setTool('select'); renderItems(); draw(); }
 $('#dCancel').onclick = closeDraft;
@@ -1119,7 +1126,7 @@ function startTracing() {
   setTool(d.type); syncDraftUI(); updateTraceCard();
 }
 function updateTraceCard() {
-  const d = S.draft; const it = d.itemId ? S.items.find(i => i.itemId === d.itemId) : null;
+  const d = S.draft; const it = draftItem();
   const q = it ? it.qty : 0, n = it ? it.parts.length : 0;
   $('#tQty').innerHTML = fmt(q, d.type === 'count' ? 0 : 2) + '<small>' + UNITS[d.type] + '</small>';
   $('#tParts').textContent = d.type === 'count' ? (n ? 'Every click is saved · Undo removes the last piece' : 'Click each piece on the plan — each click is saved') : n + (n === 1 ? ' part' : ' parts') + ' · trace another to add to this item';
@@ -1130,19 +1137,28 @@ function measureParts(it) { return it.parts.reduce((s, pts) => s + measure(it.ty
 async function persistItem(it) {
   const payload = { ...it, geometry: { page: it.page, parts: it.parts }, assembly: JSON.stringify(it.assembly || []) }; delete payload.parts;
   const saved = await api('saveItem', payload); const norm = normalizeItem(saved);
-  const i = S.items.findIndex(x => x.itemId === norm.itemId); if (i >= 0) S.items[i] = norm; else S.items.push(norm);
-  return norm;
+  it.itemId = it.itemId || norm.itemId; it.created = norm.created || it.created; // keep the local object (clicks made while saving stay)
+  if (!S.items.includes(it) && !S.items.some(x => x.itemId === it.itemId)) S.items.push(it);
+  return it;
+}
+/* save a little after the last click instead of once per click — one network call per burst, nothing waits on it */
+const saveTimers = new Map(), saving = new WeakMap();
+function persistSoon(it, ms) {
+  if (!it.itemId) { if (!saving.get(it)) saving.set(it, persistItem(it).finally(() => saving.delete(it))); return saving.get(it); } // first save creates the id
+  clearTimeout(saveTimers.get(it));
+  return new Promise(res => saveTimers.set(it, setTimeout(async () => { saveTimers.delete(it); const pr = (saving.get(it) || Promise.resolve()).then(() => persistItem(it)); saving.set(it, pr); try { await pr; } finally { if (saving.get(it) === pr) saving.delete(it); } res(it); }, ms == null ? 500 : ms)));
 }
 async function commitPart(part) {
-  pushHistory(); const d = S.draft; let it = d.itemId ? S.items.find(i => i.itemId === d.itemId) : null;
-  if (!it) it = { planId: S.plan.planId, type: d.type, name: d.name, bomCode: d.bomCode, unitPrice: d.unitPrice, depth: d.depth, color: d.color, style: d.style, assembly: d.assembly, unit: UNITS[d.type], page: S.page, parts: [] };
+  pushHistory(); const d = S.draft; let it = d.itemId ? S.items.find(i => i.itemId === d.itemId) : (d._it || null);
+  if (!it) { it = { planId: S.plan.planId, type: d.type, name: d.name, bomCode: d.bomCode, unitPrice: d.unitPrice, depth: d.depth, color: d.color, style: d.style, assembly: d.assembly, unit: UNITS[d.type], page: S.page, parts: [] }; d._it = it; S.items.push(it); }
   it.parts = [...it.parts, part]; it.qty = Number(measureParts(it).toFixed(3));
-  draw(); $('#live').textContent = it.type === 'count' ? it.qty + ' pcs' : '—';
-  const norm = await persistItem(it); d.itemId = norm.itemId; S.hl = norm.itemId;
-  updateTraceCard(); renderItems(); renderTree(); draw();
+  S.hl = it.itemId || null; draw(); $('#live').textContent = it.type === 'count' ? it.qty + ' pcs' : '—';
+  updateTraceCard(); renderItems(); renderTree(); // drawn and counted right away; the Sheet catches up in the background
+  await persistSoon(it, it.type === 'count' ? 600 : 0); d.itemId = it.itemId; S.hl = it.itemId; renderTree();
 }
-$('#tUndo').onclick = async () => { const it = S.items.find(i => i.itemId === S.draft?.itemId); if (!it || !it.parts.length) return; pushHistory(); it.parts = it.parts.slice(0, -1); it.qty = Number(measureParts(it).toFixed(3)); await persistItem(it); updateTraceCard(); renderItems(); draw(); };
-$('#tDone').onclick = () => { const it = S.items.find(i => i.itemId === S.draft?.itemId); if (it) toast(it.name + ': ' + fmt(it.qty, it.type === 'count' ? 0 : 2) + ' ' + it.unit); if (!it) toast('Nothing traced'); closeDraft(); };
+const draftItem = () => S.draft ? (S.items.find(i => i.itemId && i.itemId === S.draft.itemId) || S.draft._it || null) : null;
+$('#tUndo').onclick = async () => { const it = draftItem(); if (!it || !it.parts.length) return; pushHistory(); it.parts = it.parts.slice(0, -1); it.qty = Number(measureParts(it).toFixed(3)); updateTraceCard(); renderItems(); renderTree(); draw(); await persistSoon(it, 300); };
+$('#tDone').onclick = () => { const it = draftItem(); if (it) toast(it.name + ': ' + fmt(it.qty, it.type === 'count' ? 0 : 2) + ' ' + it.unit); if (!it) toast('Nothing traced'); closeDraft(); };
 async function deletePart(itemId, idx) {
   const it = S.items.find(i => i.itemId === itemId); if (!it) return;
   if (it.parts.length === 1) { if (!confirm('This is the only part of "' + it.name + '". Delete the whole item?')) return; return delItem(itemId); }

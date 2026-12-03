@@ -43,22 +43,30 @@ select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
 .pill.warn{background:#fff7ed;color:#c2410c}
 
 /* main layout */
-main{display:grid;grid-template-columns:300px 1fr 380px;min-height:0}
+main{display:grid;grid-template-columns:300px 1fr 380px;min-height:0;transition:grid-template-columns .4s var(--ease)}
+body.noleft main{grid-template-columns:0 1fr 380px}body.noright main{grid-template-columns:300px 1fr 0}body.noleft.noright main{grid-template-columns:0 1fr 0}
+aside.left,aside.panel{overflow:hidden;min-width:0}
+.ptog{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:22px;height:56px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);cursor:pointer;display:grid;place-items:center;transition:background .25s,transform .25s var(--ease)}
+.ptog svg{width:14px;height:14px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--ease)}
+.ptog:hover{background:var(--bg)}
+.ptog.l{left:0;border-left:0;border-radius:0 10px 10px 0}.ptog.r{right:0;border-right:0;border-radius:10px 0 0 10px}
+body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 /* ---- ribbon (PlanSwift-style grouped toolbar) ---- */
-.ribbon{display:flex;align-items:stretch;gap:6px;padding:8px 14px 6px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow);z-index:5;overflow-x:auto}
-.rg{display:flex;flex-direction:column;align-items:center;padding:0 8px;border-right:1px solid var(--line)}
+.ribbon{display:flex;align-items:stretch;gap:0;padding:6px 10px 4px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow);z-index:5;overflow-x:auto}
+.rg{display:flex;flex-direction:column;align-items:center;padding:0 6px;border-right:1px solid var(--line)}
+.rg:first-child{padding-left:0}
 .rg:last-child{border-right:0}
-.rg-items{display:flex;gap:4px;align-items:flex-start}
-.rg-label{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:4px}
-.tool{min-width:56px;width:auto;padding:0 7px;height:58px;border-radius:12px;border:1px solid transparent;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:all .25s var(--ease);position:relative}
-.tool .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--tc,var(--ink));box-shadow:0 2px 6px rgba(15,23,42,.14);transition:transform .25s var(--ease)}
+.rg-items{display:flex;gap:2px;align-items:flex-start}
+.rg-label{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:3px}
+.tool{min-width:48px;width:auto;padding:0 6px;height:54px;border-radius:11px;border:1px solid transparent;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:all .25s var(--ease);position:relative}
+.tool .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--tc,var(--ink));box-shadow:0 2px 6px rgba(15,23,42,.14);transition:transform .25s var(--ease)}
 .tool svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .tool span{font-size:11px;font-weight:600;color:var(--ink);letter-spacing:.01em;line-height:1;white-space:nowrap}
 .tool:hover{background:var(--bg);border-color:var(--line)}
 .tool:hover .ic{transform:translateY(-1px)}
 .tool.active{background:var(--accent-soft);border-color:var(--accent)}
 .tool.active span{color:var(--accent)}
-.tool.sm{min-width:50px}
+.tool.sm{min-width:46px}
 .tool.sm .ic{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.06)}
 .tool.sm svg{stroke:var(--ink)}
 .tool:disabled{opacity:.4;cursor:default}
@@ -223,6 +231,7 @@ td input{width:84px;padding:6px 8px}
 .spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
 /* item draft (PlanSwift-style: name it first, then trace) */
+kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3)}
 .draft{padding:14px;border:2px solid var(--accent);animation:fade .35s var(--ease)}
 .draft .dh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .draft .dh .sw{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;box-shadow:var(--shadow);transition:background .3s}
@@ -354,6 +363,8 @@ td input{width:84px;padding:6px 8px}
 
   <!-- STAGE -->
   <section class="stage" id="stage">
+    <button class="ptog l" id="togLeft" title="Hide / show Pages & Items (Ctrl+[)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="ptog r" id="togRight" title="Hide / show the right panel (Ctrl+])"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <div class="hint" id="hint"></div>
     <div class="empty" id="empty">
       <div>
@@ -432,11 +443,12 @@ td input{width:84px;padding:6px 8px}
         </div>
       </div>
       <div class="card draft tracing" id="traceCard" style="display:none">
-        <div class="dh"><div class="sw" id="tSw"><svg viewBox="0 0 24 24" id="tIcon"></svg></div><div><b id="tName">Item</b><small id="tHint" style="color:rgba(255,255,255,.7)">Click along the run · Enter to finish this part</small></div></div>
+        <div class="dh"><div class="sw" id="tSw"><svg viewBox="0 0 24 24" id="tIcon"></svg></div><div><b id="tName">Item</b><small id="tHint" style="color:rgba(255,255,255,.7)">Click along the run · Enter finishes a part</small></div></div>
         <div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:4px">
           <div><div class="l">Measured so far</div><div class="v" id="tQty">0<small>m</small></div><div class="l" id="tParts" style="margin-top:2px;text-transform:none;letter-spacing:0">0 parts</div></div>
-          <div class="row"><button class="btn ghost" id="tUndo">Undo part</button><button class="btn" id="tDone"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Done</button></div>
+          <button class="btn ghost" id="tUndo">Undo</button>
         </div>
+        <div class="l" style="margin-top:8px;text-transform:none;letter-spacing:0;color:rgba(255,255,255,.6)"><kbd>Esc</kbd> when finished</div>
       </div>
       <div id="itemList" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
@@ -951,7 +963,7 @@ async function redo() { if (!H.redo.length) return toast('Nothing to redo'); H.u
 $('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
 
 /* ================= TOOLS & SKETCHING ================= */
-const HINTS = { hlbox: 'Drag a box over the finished zone · Esc cancels', hllasso: 'Click around the finished zone · Enter closes · Esc cancels', dimension: 'Click two points to measure · Esc clears', select: 'Drag to pan · scroll to zoom · click an item to select it', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click finishes this part · Esc cancels', area: 'Click the corners · Enter / double-click closes the shape', volume: 'Trace the footprint · depth is taken from the item', count: 'Click each piece — it is saved instantly · Undo removes the last · Done closes' };
+const HINTS = { hlbox: 'Drag a box over the finished zone · Esc cancels', hllasso: 'Click around the finished zone · Enter closes · Esc cancels', dimension: 'Click two points to measure · Esc clears', select: 'Drag to pan · scroll to zoom · click an item to select it', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click finishes this part · Esc cancels', area: 'Click the corners · Enter / double-click closes the shape', volume: 'Trace the footprint · depth is taken from the item', count: 'Click each piece · Esc when finished' };
 document.querySelectorAll('.tool[data-tool]').forEach(b => b.onclick = () => {
   const t = b.dataset.tool;
   if (t === 'select' || t === 'calibrate' || t === 'dimension') { closeDraft(); setTool(t); return; }
@@ -991,11 +1003,13 @@ ov.addEventListener('click', e => {
 ov.addEventListener('dblclick', e => { e.preventDefault(); if (S.tool === 'select' && S.mode === 'takeoff' && S.selPart) { const it = S.items.find(i => i.itemId === S.selPart.itemId); if (it) openDraft(it); return; } finishSketch(); });
 document.addEventListener('keydown', e => {
   if ($('#calModal').classList.contains('open') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key === '[') { e.preventDefault(); togglePanel('left'); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key === ']') { e.preventDefault(); togglePanel('right'); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
   if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
   if ((e.key === 'Delete') && S.selPart && S.mode === 'takeoff' && !S.draft) { deletePart(S.selPart.itemId, S.selPart.idx); return; }
   if (e.key === 'Enter') finishSketch();
-  if (e.key === 'Escape') { if ($('#report').classList.contains('open')) { $('#report').classList.remove('open'); return; } if (S.hlReview) { cancelHlReview(); return; } if (S.hl1) { S.hl1 = null; draw(); return; } if (S.pts.length) cancelSketch(); else if (S.progTrace) stopProgTrace(); else if (S.dim) { S.dim = null; draw(); } else if (S.draft) closeDraft(); }
+  if (e.key === 'Escape') { if ($('#report').classList.contains('open')) { $('#report').classList.remove('open'); return; } if (S.hlReview) { cancelHlReview(); return; } if (S.hl1) { S.hl1 = null; draw(); return; } if (S.pts.length) cancelSketch(); else if (S.progTrace) stopProgTrace(); else if (S.dim) { S.dim = null; draw(); } else if (S.draft) finishDraft(); }
   if (e.key === 'Backspace' && S.pts.length) { S.pts.pop(); draw(); }
 });
 function liveReadout() {
@@ -1122,14 +1136,14 @@ function startTracing() {
   const d = S.draft; d.phase = 'tracing';
   $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'block';
   $('#tSw').style.background = d.color; $('#tIcon').innerHTML = ICON[d.type]; $('#tName').textContent = d.name;
-  $('#tHint').textContent = HINTS[d.type].replace(' · Esc cancels', '');
+  $('#tHint').textContent = HINTS[d.type].replace(' · Esc cancels', '').replace(' · Esc when finished', '');
   setTool(d.type); syncDraftUI(); updateTraceCard();
 }
 function updateTraceCard() {
   const d = S.draft; const it = draftItem();
   const q = it ? it.qty : 0, n = it ? it.parts.length : 0;
   $('#tQty').innerHTML = fmt(q, d.type === 'count' ? 0 : 2) + '<small>' + UNITS[d.type] + '</small>';
-  $('#tParts').textContent = d.type === 'count' ? (n ? 'Every click is saved · Undo removes the last piece' : 'Click each piece on the plan — each click is saved') : n + (n === 1 ? ' part' : ' parts') + ' · trace another to add to this item';
+  $('#tParts').textContent = d.type === 'count' ? (n ? 'Saved as you click' : 'Click each piece on the plan') : n + (n === 1 ? ' part' : ' parts') + ' · trace another to add more';
   $('#tUndo').textContent = d.type === 'count' ? 'Undo piece' : 'Undo part';
   $('#tUndo').style.display = n ? 'inline-flex' : 'none';
 }
@@ -1142,6 +1156,10 @@ async function persistItem(it) {
   return it;
 }
 /* save a little after the last click instead of once per click — one network call per burst, nothing waits on it */
+/* side panels fold away so the plan gets the whole screen */
+function togglePanel(side) { document.body.classList.toggle('no' + side); try { localStorage.setItem('planbill_panels', JSON.stringify({ l: document.body.classList.contains('noleft'), r: document.body.classList.contains('noright') })); } catch (e) {} setTimeout(() => { draw(); }, 420); }
+$('#togLeft').onclick = () => togglePanel('left'); $('#togRight').onclick = () => togglePanel('right');
+try { const pp = JSON.parse(localStorage.getItem('planbill_panels') || '{}'); if (pp.l) document.body.classList.add('noleft'); if (pp.r) document.body.classList.add('noright'); } catch (e) {}
 const saveTimers = new Map(), saving = new WeakMap();
 function persistSoon(it, ms) {
   if (!it.itemId) { if (!saving.get(it)) saving.set(it, persistItem(it).finally(() => saving.delete(it))); return saving.get(it); } // first save creates the id
@@ -1158,7 +1176,7 @@ async function commitPart(part) {
 }
 const draftItem = () => S.draft ? (S.items.find(i => i.itemId && i.itemId === S.draft.itemId) || S.draft._it || null) : null;
 $('#tUndo').onclick = async () => { const it = draftItem(); if (!it || !it.parts.length) return; pushHistory(); it.parts = it.parts.slice(0, -1); it.qty = Number(measureParts(it).toFixed(3)); updateTraceCard(); renderItems(); renderTree(); draw(); await persistSoon(it, 300); };
-$('#tDone').onclick = () => { const it = draftItem(); if (it) toast(it.name + ': ' + fmt(it.qty, it.type === 'count' ? 0 : 2) + ' ' + it.unit); if (!it) toast('Nothing traced'); closeDraft(); };
+function finishDraft() { const it = draftItem(); if (it) toast(it.name + ': ' + fmt(it.qty, it.type === 'count' ? 0 : 2) + ' ' + it.unit); closeDraft(); }
 async function deletePart(itemId, idx) {
   const it = S.items.find(i => i.itemId === itemId); if (!it) return;
   if (it.parts.length === 1) { if (!confirm('This is the only part of "' + it.name + '". Delete the whole item?')) return; return delItem(itemId); }

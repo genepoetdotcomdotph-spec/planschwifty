@@ -43,13 +43,15 @@ select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
 .pill.warn{background:#fff7ed;color:#c2410c}
 
 /* main layout */
-main{display:grid;grid-template-columns:300px 1fr 380px;min-height:0;transition:grid-template-columns .4s var(--ease)}
+main{display:grid;grid-template-columns:300px 1fr 380px;min-height:0;transition:grid-template-columns .4s var(--ease);position:relative}
 body.noleft main{grid-template-columns:0 1fr 380px}body.noright main{grid-template-columns:300px 1fr 0}body.noleft.noright main{grid-template-columns:0 1fr 0}
 aside.left,aside.panel{overflow:hidden;min-width:0}
 .ptog{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:22px;height:56px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);cursor:pointer;display:grid;place-items:center;transition:background .25s,transform .25s var(--ease)}
 .ptog svg{width:14px;height:14px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--ease)}
 .ptog:hover{background:var(--bg)}
-.ptog.l{left:0;border-left:0;border-radius:0 10px 10px 0}.ptog.r{right:0;border-right:0;border-radius:10px 0 0 10px}
+.ptog{transition:left .4s var(--ease),right .4s var(--ease),background .25s}
+.ptog.l{left:300px;border-left:0;border-radius:0 10px 10px 0}.ptog.r{right:380px;border-right:0;border-radius:10px 0 0 10px}
+body.noleft .ptog.l{left:0}body.noright .ptog.r{right:0}
 body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 /* ---- ribbon (PlanSwift-style grouped toolbar) ---- */
 .ribbon{display:flex;align-items:stretch;gap:0;padding:6px 10px 4px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow);z-index:5;overflow-x:auto}
@@ -152,7 +154,14 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .mode svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mode.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
 .mode.sel.prog{background:var(--done);border-color:var(--done)}
-.weekbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--done-soft)}
+.weekbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--done-soft)}
+.billpick{display:flex;align-items:center;gap:8px;font:inherit;padding:5px 8px 5px 10px;border:1px solid #bbf7d0;border-radius:10px;background:#fff;cursor:pointer;text-align:left;transition:box-shadow .25s}
+.billpick:hover{box-shadow:var(--shadow)}.billpick b{font-size:13px;white-space:nowrap}.billpick small{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.billpick svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.savest{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;transition:opacity .3s}.savest.on{color:var(--done)}
+.seg.mini button{flex:none;padding:6px 8px}.seg.mini svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bmrow{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-size:12.5px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;margin-top:5px;text-align:left}
+.bmrow:hover{background:var(--bg)}.bmrow b{min-width:72px}.bmrow span{color:var(--muted)}.bmrow i{margin-left:auto;font-style:normal;font-size:11px;color:var(--muted)}
 .weekbar label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
 .panelbody{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 .strip{border-top:1px solid var(--line);padding:10px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#fff}
@@ -168,14 +177,17 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .report .rh{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
 .report .rb{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 /* progress rows */
-.pitem{padding:10px 12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:box-shadow .3s,transform .3s var(--ease)}
+.pitem{padding:7px 10px;display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:box-shadow .3s,transform .3s var(--ease)}
 .pitem.sel{border-color:var(--done);box-shadow:0 0 0 3px var(--done-soft)}
-.pitem .top{display:flex;align-items:center;gap:10px}
-.pitem .sw{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;box-shadow:var(--shadow)}
-.pitem .sw svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.pitem .n{font-weight:600;font-size:13.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pitem .st{font-size:11.5px;color:var(--muted);white-space:nowrap}
-.pbar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;display:flex}
+.pitem .top{display:flex;align-items:center;gap:8px}
+.pitem .sw{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none}
+.pitem .sw svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pitem .n{font-weight:600;font-size:12.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitem .st{font-size:11px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pitem .gain{font-size:11px;font-weight:700;color:var(--done);background:var(--done-soft);padding:1px 7px;border-radius:999px;white-space:nowrap}
+.pitem .done{font-size:11px;font-weight:600;color:var(--done)}
+.pitem .clr{opacity:0}.pitem:hover .clr{opacity:1}
+.pbar{height:4px;border-radius:999px;background:var(--line);overflow:hidden;display:flex}
 .pbar i{display:block;height:100%;transition:width .6s var(--ease)}
 .pbar .prev{background:#15803d}.pbar .cur{background:var(--done)}
 .pitem .ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -214,7 +226,7 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .skipt.on{color:#b45309}.skipt.on i{background:#f59e0b}.skipt.on i::after{transform:translateX(11px)}
 .pitem .wk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.pitem .wk b{color:var(--done);font-variant-numeric:tabular-nums}
 .pitem .unsv{font-size:10.5px;font-weight:600;color:#b45309;background:#fef3c7;padding:1px 6px;border-radius:999px}
-.pitem .clr{margin-left:auto;width:22px;height:22px;border-radius:6px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}.pitem .clr svg{width:12px;height:12px;stroke:var(--muted);fill:none;stroke-width:2.4;stroke-linecap:round}.pitem .clr:hover{background:#fef2f2}.pitem .clr:hover svg{stroke:#dc2626}
+.pitem .clr{width:20px;height:20px;border-radius:6px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}.pitem .clr svg{width:12px;height:12px;stroke:var(--muted);fill:none;stroke-width:2.4;stroke-linecap:round}.pitem .clr:hover{background:#fef2f2}.pitem .clr:hover svg{stroke:#dc2626}
 .ptrace{background:var(--done);color:#fff;border-color:var(--done)}
 .ptrace.on{background:var(--ink);border-color:var(--ink)}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -378,6 +390,8 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 
 <div class="cmenu" id="cmenu"></div>
 <main>
+  <button class="ptog l" id="togLeft" title="Hide / show Pages & Items (Ctrl+[)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="ptog r" id="togRight" title="Hide / show the right panel (Ctrl+])"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   <!-- LEFT: pages & items -->
   <aside class="left">
     <div class="ph"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Pages &amp; Items<span class="cnt" id="treeCnt">0 items</span></div>
@@ -390,8 +404,6 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 
   <!-- STAGE -->
   <section class="stage" id="stage">
-    <button class="ptog l" id="togLeft" title="Hide / show Pages & Items (Ctrl+[)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button class="ptog r" id="togRight" title="Hide / show the right panel (Ctrl+])"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <div class="hint" id="hint"></div>
     <div class="empty" id="empty">
       <div>
@@ -424,21 +436,16 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
       <button class="btn" id="reportBtn" title="Billing report" style="padding:9px 11px"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
     </div>
     <div class="weekbar" id="weekBar" style="display:none">
-      <label>Week</label><input type="date" id="weekEnd" style="padding:7px 8px">
+      <button class="billpick" id="billPick" title="Change billing"><b id="billNoL">Billing 1</b><small id="billDateL">—</small><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <span class="savest" id="saveSt"></span>
       <div class="spacer"></div>
-      <button class="btn primary" id="saveProg" style="background:var(--done);border-color:var(--done);white-space:nowrap"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save week</button>
+      <div class="seg mini" id="hlTools">
+        <button data-hl="box" class="sel" title="Highlight box — drag over the finished zone"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2" stroke-dasharray="4 2.5"/></svg></button>
+        <button data-hl="lasso" title="Lasso — click around the finished zone, Enter closes"><svg viewBox="0 0 24 24"><path d="M4 14c2-8 14-8 16-2s-6 8-10 6-4-6 1-6" stroke-dasharray="3 2"/></svg></button>
+        <button data-hl="click" title="Click part — mark one part at a time"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg></button>
+      </div>
     </div>
     <div class="panelbody" id="panelBody">
-      <div class="card" id="progHint" style="display:none;padding:10px 12px;font-size:12.5px;background:var(--done-soft);border-color:#bbf7d0">
-        <div style="font-weight:700;margin-bottom:6px">Mark what's done this week</div>
-        <div class="steps"><span><i>1</i>Highlight the finished zone</span><span><i>2</i>Untick anything not done</span><span><i>3</i>Apply, then Save week</span></div>
-        <div class="seg" id="hlTools" style="margin-bottom:8px">
-          <button data-hl="box" class="sel"><svg viewBox="0 0 34 10" style="width:18px;height:12px"><rect x="3" y="1" width="28" height="8" rx="1.5" stroke-dasharray="4 2"/></svg>Box</button>
-          <button data-hl="lasso"><svg viewBox="0 0 34 10" style="width:18px;height:12px"><path d="M3 7c4-7 10-7 14-3s9 5 14 1" stroke-dasharray="3 2"/></svg>Lasso</button>
-          <button data-hl="click"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M5 3l14 8-7 1-3 7z"/></svg>Click part</button>
-        </div>
-        <div class="muted" id="hlHelp">Drag a box over the finished zone — every part inside is detected automatically, including partial pipe runs and areas.</div>
-      </div>
       <div class="card hlrev" id="hlReview" style="display:none">
         <div class="hh"><div class="zi"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" stroke-dasharray="4 2.5"/><path d="M9 12l2 2 4-4"/></svg></div><div><b>Found in this zone</b><small id="hlRevSub">Untick anything that isn't done yet</small></div></div>
         <div id="hlRevRows"></div>
@@ -478,7 +485,7 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
     </div>
     <div class="strip">
       <div class="k"><div class="l">Contract</div><div class="v" id="sContract">₱0</div></div>
-      <div class="k hi"><div class="l">This week</div><div class="v" id="sWeek">₱0</div></div>
+      <div class="k hi"><div class="l">This billing</div><div class="v" id="sWeek">₱0</div></div>
       <div class="k"><div class="l">To date</div><div class="v" id="sToDate">₱0</div><div class="bar" style="margin-top:4px;height:4px"><i id="sBar"></i></div></div>
     </div>
 
@@ -488,12 +495,12 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
       <div class="rb">
         <div class="kpis">
           <div class="card kpi"><div class="l">Contract</div><div class="v" id="bContract">₱0</div></div>
-          <div class="card kpi accent"><div class="l">This week's bill</div><div class="v" id="bWeek">₱0</div></div>
+          <div class="card kpi accent"><div class="l">This billing</div><div class="v" id="bWeek">₱0</div></div>
           <div class="card kpi"><div class="l">Billed to date</div><div class="v" id="bToDate">₱0</div></div>
           <div class="card kpi"><div class="l">Overall progress</div><div class="v" id="bPct">0%</div><div class="bar"><i id="bBar"></i></div></div>
         </div>
         <div class="card" style="padding:4px 8px;overflow:auto">
-          <table id="billTable"><thead><tr><th>BOM / Item</th><th class="num">Qty</th><th class="num">Unit ₱</th><th class="num">This week</th><th class="num">To date</th></tr></thead><tbody></tbody></table>
+          <table id="billTable"><thead><tr><th>BOM / Item</th><th class="num">Qty</th><th class="num">Unit ₱</th><th class="num">This billing</th><th class="num">To date</th></tr></thead><tbody></tbody></table>
         </div>
       </div>
     </div>
@@ -541,6 +548,21 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 </div>
 
 <!-- CALIBRATE MODAL -->
+<div class="modal" id="billModal">
+  <div class="card box">
+    <h3>Progress billing</h3>
+    <p>Which billing is this accomplishment for? Marks are saved as you apply them.</p>
+    <div class="row" style="gap:10px;align-items:flex-end">
+      <div class="field" style="flex:0 0 110px;margin:0"><label>Billing No.</label><input type="number" id="bmNo" min="1" step="1"></div>
+      <div class="field" style="flex:1;margin:0"><label>Date accomplished</label><input type="date" id="bmDate"></div>
+    </div>
+    <div id="bmList" style="margin-top:12px"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn" id="bmCancel">Cancel</button>
+      <button class="btn primary" id="bmStart" style="background:var(--done);border-color:var(--done)"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg>Start marking</button>
+    </div>
+  </div>
+</div>
 <div class="modal" id="calModal">
   <div class="card box">
     <h3>Set the scale</h3>
@@ -904,7 +926,7 @@ function detectHighlight(poly) {
   return rows;
 }
 function applyHighlight(poly) {
-  if (!S.week.date) { S.hl1 = null; draw(); return toast('Pick the week-ending date first'); }
+  if (!S.week.date) { S.hl1 = null; draw(); return openBillModal(); }
   const rows = detectHighlight(poly);
   if (!rows.length) { S.hl1 = null; draw(); return toast('Nothing new inside that zone'); }
   S.hlReview = { poly, rows, ticked: new Set(rows.map(r => r.it.itemId)) }; S.hl1 = poly; // zone stays drawn while you review
@@ -929,7 +951,7 @@ function commitHlReview() {
   const rv = S.hlReview; if (!rv) return; pushHistory();
   const found = [];
   rv.rows.forEach(({ it, gain }) => { if (!rv.ticked.has(it.itemId)) return; const e = entryFor(it.itemId); e.zones = e.zones || []; e.zones.push(rv.poly); e.manual = null; e.dirty = true; e.confirmed = false; found.push(it.name + ' +' + fmt(gain, it.type === 'count' ? 0 : 2) + ' ' + it.unit); });
-  S.hlReview = null; S.hl1 = null; S.zoneVer++; renderHlReview(); draw(); renderItems();
+  S.hlReview = null; S.hl1 = null; S.zoneVer++; renderHlReview(); draw(); renderItems(); autosave();
   toast(found.length ? 'Added: ' + found.join(' · ') : 'Nothing applied');
 }
 function cancelHlReview() { if (!S.hlReview) return; S.hlReview = null; S.hl1 = null; S.zoneVer++; renderHlReview(); draw(); }
@@ -975,7 +997,7 @@ function pushHistory() { H.undo.push(snap()); if (H.undo.length > 80) H.undo.shi
 function updateUndoUI() { $('#undoBtn').disabled = !H.undo.length; $('#redoBtn').disabled = !H.redo.length; }
 async function restore(json) {
   const st = JSON.parse(json); const before = S.items; saveTimers.forEach(t => clearTimeout(t)); saveTimers.clear();
-  S.items = st.items; S.week = deserWeek(st.week); S.hl = st.hl; S.selPart = null; S.zoneVer++; if (S.draft) closeDraft(); if (S.progTrace) stopProgTrace(); if (S.hlReview) cancelHlReview();
+  S.items = st.items; S.week = deserWeek(st.week); S.hl = st.hl; S.selPart = null; S.zoneVer++; if (S.draft) closeDraft(); if (S.progTrace) stopProgTrace(); if (S.hlReview) cancelHlReview(); if (S.mode === 'progress' && S.week.date) { Object.values(S.week.entries).forEach(e => e.dirty = true); autosave(); }
   // sync the Sheet with what changed
   const bMap = new Map(before.map(i => [i.itemId, JSON.stringify(i)]));
   for (const it of S.items) if (bMap.get(it.itemId) !== JSON.stringify(it)) { const payload = { ...it, geometry: { page: it.page, parts: it.parts }, assembly: JSON.stringify(it.assembly || []) }; delete payload.parts; await api('saveItem', payload); }
@@ -1300,7 +1322,7 @@ async function openPlan(planId, b64) {
   await loadDoc(b64, S.plan.name); $('#stageInner').style.opacity = 1;
   S.items = (await api('listItems', planId)).map(normalizeItem);
   S.progress = await api('listProgress', planId);
-  loadWeek($('#weekEnd').value); if (S.mode === 'progress') setMode('progress');
+  S.week = { date: '', no: null, entries: {} }; if (S.mode === 'progress') setMode('takeoff');
   updateScalePill(); renderAll(); await fitToScreen();
   if (!Number(S.plan.pxPerM)) setTool('calibrate');
 }
@@ -1310,9 +1332,50 @@ $('#dbBtn').onclick = async () => { const u = await api('getDatabaseUrl'); if (u
 /* ================= MODES: Takeoff / Progress on ONE list ================= */
 S.mode = 'takeoff'; S.week = { date: '', entries: {} }; S.progSel = null; S.progTrace = null;
 const progQ = p => Number(p.qtyDone || 0);
-const doneBefore = (id, wk) => S.progress.filter(p => p.itemId === id && (!wk || p.weekEnding < wk)).reduce((s, p) => s + progQ(p), 0);
-const doneOn = (id, wk) => S.progress.filter(p => p.itemId === id && p.weekEnding === wk).reduce((s, p) => s + progQ(p), 0);
-const doneAll = id => doneBefore(id, null);
+/* running total per item in date order, never above the item's quantity — so a billing can't claim more than what's left */
+function cumDone(id, wk, inclusive) {
+  const it = S.items.find(i => i.itemId === id); if (!it) return 0; let run = 0;
+  S.progress.filter(p => p.itemId === id).sort((a, b) => a.weekEnding < b.weekEnding ? -1 : 1).forEach(p => { if (wk && (inclusive ? p.weekEnding > wk : p.weekEnding >= wk)) return; run = Math.min(it.qty, run + progQ(p)); });
+  return run;
+}
+const doneBefore = (id, wk) => cumDone(id, wk, false);
+const doneOn = (id, wk) => cumDone(id, wk, true) - cumDone(id, wk, false);
+const doneAll = id => cumDone(id, null, false);
+/* billings = one per accomplishment date; the number is kept in the Progress "remarks" column */
+function billings() {
+  const by = {}; S.progress.forEach(p => { const d = p.weekEnding; if (!d) return; by[d] = by[d] || { date: d, no: null }; const m = /(\d+)/.exec(p.remarks || ''); if (m) by[d].no = Number(m[1]); });
+  const list = Object.values(by).sort((a, b) => a.date < b.date ? -1 : 1); let n = 0; list.forEach(b => { if (b.no) n = Math.max(n, b.no); else b.no = ++n; }); return list;
+}
+const billLabel = d => { const b = billings().find(x => x.date === d); return b ? 'Billing ' + b.no + ' · ' + fmtDate(d) : d; };
+const fmtDate = d => { if (!d) return '—'; const t = new Date(d + 'T00:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-PH', { day: 'numeric', month: 'short', year: 'numeric' }); };
+function openBillModal() {
+  const list = billings(); const next = list.length ? Math.max(...list.map(b => b.no)) + 1 : 1;
+  $('#bmNo').value = next; $('#bmDate').value = new Date().toISOString().slice(0, 10);
+  $('#bmList').innerHTML = list.length ? '<div class="muted" style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Or reopen</div>' + list.map(b => `<button class="bmrow" data-bd="${b.date}" data-bn="${b.no}"><b>Billing ${b.no}</b><span>${fmtDate(b.date)}</span><i>${S.progress.filter(p => p.weekEnding === b.date && progQ(p) > 0).length} items</i></button>`).join('') : '';
+  $('#bmList').querySelectorAll('.bmrow').forEach(b => b.onclick = () => startBilling(Number(b.dataset.bn), b.dataset.bd));
+  $('#billModal').classList.add('open'); setTimeout(() => $('#bmDate').focus(), 200);
+}
+function startBilling(no, date) {
+  if (!date) return toast('Pick the date accomplished');
+  const clash = billings().find(b => b.date === date && b.no !== no); if (clash) return toast('That date is already Billing ' + clash.no);
+  const used = billings().find(b => b.no === no && b.date !== date); if (used) return toast('Billing ' + no + ' already exists (' + fmtDate(used.date) + ') — reopen it below or use the next number');
+  $('#billModal').classList.remove('open');
+  loadWeek(date); S.week.no = no; $('#billNoL').textContent = 'Billing ' + no; $('#billDateL').textContent = fmtDate(date);
+  if (S.mode !== 'progress') setMode('progress'); else { S.progSel = null; applyHlMode(); renderItems(); draw(); }
+}
+$('#bmStart').onclick = () => startBilling(Math.max(1, Math.round(Number($('#bmNo').value) || 1)), $('#bmDate').value);
+$('#bmCancel').onclick = () => { $('#billModal').classList.remove('open'); if (!S.week.date && S.mode === 'progress') setMode('takeoff'); };
+$('#billPick').onclick = openBillModal;
+/* marks save themselves a moment after each change */
+let saveTimer = null;
+function autosave() {
+  clearTimeout(saveTimer); const st = $('#saveSt'); st.textContent = 'Saving…'; st.classList.remove('on');
+  saveTimer = setTimeout(async () => {
+    const ids = Object.keys(S.week.entries).filter(id => S.week.entries[id].dirty);
+    try { for (const id of ids) await confirmEntry(id); st.textContent = ids.length ? 'Saved' : ''; st.classList.add('on'); setTimeout(() => { if (st.textContent === 'Saved') st.textContent = ''; }, 2500); }
+    catch (e) { st.textContent = 'Not saved — ' + (e.message || e); }
+  }, 400);
+}
 const prevDoneParts = (id, wk) => new Set(S.progress.filter(p => p.itemId === id && p.weekEnding < wk).flatMap(p => (p.geometry?.doneParts) || []));
 let hlMode = 'box';
 document.querySelectorAll('#hlTools button').forEach(b => b.onclick = () => { hlMode = b.dataset.hl; document.querySelectorAll('#hlTools button').forEach(x => x.classList.toggle('sel', x === b)); applyHlMode(); });
@@ -1320,7 +1383,6 @@ function applyHlMode() {
   if (S.mode !== 'progress') return;
   if (S.progTrace) stopProgTrace();
   const help = { box: 'Drag a box over the finished zone — every part inside is detected automatically, including partial pipe runs and areas.', lasso: 'Click around the finished zone, press Enter to close it — parts inside are detected automatically.', click: 'Click a single part to mark it done; click again to unmark.' };
-  $('#hlHelp').textContent = help[hlMode];
   S.pts = []; S.tool = hlMode === 'box' ? 'hlbox' : hlMode === 'lasso' ? 'hllasso' : 'select';
   ov.style.cursor = S.tool === 'select' ? 'grab' : 'crosshair'; hint(HINTS[S.tool] || 'Progress: click a part on the plan to mark it done this week'); draw();
 }
@@ -1328,9 +1390,8 @@ function setMode(m) {
   S.mode = m; S.progSel = null; if (S.progTrace) stopProgTrace(); if (S.hlReview) cancelHlReview();
   document.querySelectorAll('.mode').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
   $('#weekBar').style.display = m === 'progress' ? 'flex' : 'none';
-  $('#progHint').style.display = m === 'progress' ? 'block' : 'none';
   document.querySelectorAll('.tool[data-tool]').forEach(b => { if (!['select', 'calibrate', 'dimension'].includes(b.dataset.tool)) b.classList.toggle('locked', m === 'progress'); });
-  if (m === 'progress') { closeDraft(); loadWeek($('#weekEnd').value); applyHlMode(); } else { S.tool = 'select'; ov.style.cursor = 'grab'; hint(''); }
+  if (m === 'progress') { closeDraft(); if (!S.week.date) { renderItems(); draw(); openBillModal(); return; } applyHlMode(); } else { S.tool = 'select'; ov.style.cursor = 'grab'; hint(''); }
   renderItems(); draw();
 }
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => setMode(b.dataset.mode));
@@ -1343,7 +1404,7 @@ $('#printBtn').onclick = () => { openReport(); setTimeout(() => window.print(), 
 
 /* week entries kept in memory until saved */
 function loadWeek(wk) {
-  S.week = { date: wk, entries: {} };
+  const b = billings().find(x => x.date === wk); S.week = { date: wk, no: b ? b.no : (S.week && S.week.date === wk ? S.week.no : null), entries: {} };
   S.progress.filter(p => p.weekEnding === wk).forEach(p => { const g = p.geometry || {}; const hasGeo = (g.doneParts?.length || g.traced?.length || g.zones?.length); S.week.entries[p.itemId] = { doneParts: new Set(g.doneParts || []), traced: g.traced || [], zones: g.zones || [], manual: hasGeo ? null : progQ(p), confirmed: true, dirty: false }; }); S.zoneVer++;
 }
 function entryFor(id) { return S.week.entries[id] || (S.week.entries[id] = { doneParts: new Set(), traced: [], zones: [], manual: null, confirmed: false, dirty: false }); }
@@ -1356,7 +1417,6 @@ function weekQty(it) {
   if (e.zones && e.zones.length) { const prev = prevZones(it.itemId, S.week.date), prevDP = prevDoneParts(it.itemId, S.week.date); it.parts.forEach((part, idx) => { if (e.doneParts.has(idx) || prevDP.has(idx)) return; q += coverage(it, idx, e.zones, prev).qty; }); }
   return Math.min(q, remaining);
 }
-$('#weekEnd').onchange = () => { const dirty = Object.values(S.week.entries).some(e => e.dirty); if (dirty && !confirm('Unsaved marks for this week will be lost. Switch week?')) { $('#weekEnd').value = S.week.date; return; } if (S.hlReview) cancelHlReview(); loadWeek($('#weekEnd').value); S.progSel = null; renderItems(); draw(); };
 
 function markPart(itemId, idx) {
   const it = S.items.find(i => i.itemId === itemId); if (!it) return;
@@ -1364,7 +1424,7 @@ function markPart(itemId, idx) {
   pushHistory();
   const e = entryFor(itemId); e.manual = null;
   e.doneParts.has(idx) ? e.doneParts.delete(idx) : e.doneParts.add(idx);
-  e.dirty = true; e.confirmed = false; S.progSel = itemId; renderItems(); draw();
+  e.dirty = true; e.confirmed = false; S.progSel = itemId; renderItems(); draw(); autosave();
 }
 function startProgTrace(itemId) {
   const it = S.items.find(i => i.itemId === itemId); S.progTrace = itemId; S.progSel = itemId;
@@ -1379,23 +1439,14 @@ async function commitProgTrace(part) {
   renderItems(); draw(); const it = S.items.find(i => i.itemId === S.progTrace); toast('Done so far: ' + fmt(weekQty(it), it.type === 'count' ? 0 : 2) + ' ' + it.unit);
 }
 async function confirmEntry(itemId) {
-  const it = S.items.find(i => i.itemId === itemId); const e = entryFor(itemId); if (!S.week.date) return toast('Pick the week-ending date first');
+  const it = S.items.find(i => i.itemId === itemId); const e = entryFor(itemId); if (!S.week.date) return;
   const q = Number(weekQty(it).toFixed(3));
-  const payload = { itemId, weekEnding: S.week.date, qtyDone: q, geometry: { doneParts: [...e.doneParts], traced: e.traced, zones: e.zones || [] } };
+  const payload = { itemId, weekEnding: S.week.date, qtyDone: q, remarks: S.week.no ? 'Billing ' + S.week.no : '', geometry: { doneParts: [...e.doneParts], traced: e.traced, zones: e.zones || [] } };
   await api('saveProgressBatch', [payload]);
   const k = S.progress.find(p => p.itemId === itemId && p.weekEnding === S.week.date);
-  if (k) { k.qtyDone = q; k.geometry = payload.geometry; } else S.progress.push({ progressId: uid('PRG'), ...payload });
+  if (k) { k.qtyDone = q; k.geometry = payload.geometry; k.remarks = payload.remarks; } else S.progress.push({ progressId: uid('PRG'), ...payload });
   e.confirmed = true; e.dirty = false; S.zoneVer++; renderItems(); renderTree(); draw();
 }
-$('#saveProg').onclick = async () => {
-  if (!S.week.date) return toast('Pick the week-ending date first');
-  const ids = Object.keys(S.week.entries).filter(id => S.week.entries[id].dirty);
-  if (!ids.length) return toast('Nothing new to save for this week');
-  $('#saveProg').innerHTML = '<span class="spin"></span>';
-  for (const id of ids) await confirmEntry(id);
-  $('#saveProg').innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Save week';
-  toast('Week ' + S.week.date + ' saved'); renderAll();
-};
 
 function renderAll() { draw(); renderItems(); renderTree(); renderStrip(); }
 const TYPE_LABEL = { linear: 'Linear', area: 'Area', volume: 'Volume', count: 'Count' };
@@ -1495,18 +1546,17 @@ function renderProgressList(list) {
   list.innerHTML = S.items.map(it => {
     const e = S.week.entries[it.itemId]; const before = doneBefore(it.itemId, wk); const cur = e ? weekQty(it) : 0;
     const pPrev = it.qty ? Math.min(100, before / it.qty * 100) : 0, pCur = it.qty ? Math.min(100 - pPrev, cur / it.qty * 100) : 0;
-    const allDone = Math.max(0, it.qty - before) <= 0.0005; const d = it.type === 'count' ? 0 : 2; const unsaved = e && e.dirty;
+    const allDone = Math.max(0, it.qty - before) <= 0.0005; const d = it.type === 'count' ? 0 : 2;
     return `<div class="card pitem ${it.itemId === S.progSel ? 'sel' : ''}" data-pid="${it.itemId}">
-      <div class="top"><div class="sw" style="background:${it.color}"><svg viewBox="0 0 24 24">${ICON[it.type]}</svg></div><div class="n" title="${esc(it.name)}">${esc(it.name)}</div><div class="st">${fmt(before + cur, d)} / ${fmt(it.qty, d)} ${it.unit}</div></div>
+      <div class="top"><div class="sw" style="background:${it.color}"><svg viewBox="0 0 24 24">${ICON[it.type]}</svg></div><div class="n" title="${esc(it.name)}">${esc(it.name)}</div>
+        ${cur > 0.0005 ? `<span class="gain">+${fmt(cur, d)}</span>` : allDone ? `<span class="done">✓ done</span>` : ''}<div class="st">${fmt(before + cur, d)} / ${fmt(it.qty, d)} ${it.unit}</div>
+        ${cur > 0.0005 ? `<button class="clr" data-clear="${it.itemId}" title="Remove this billing's marks for this item"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}</div>
       <div class="pbar"><i class="prev" style="width:${pPrev}%"></i><i class="cur" style="width:${pCur}%"></i></div>
-      ${allDone ? `<div class="st" style="color:var(--done);font-weight:600">✓ Completed in earlier weeks</div>`
-        : cur > 0.0005 ? `<div class="wk"><b>+${fmt(cur, d)} ${it.unit}</b> this week${unsaved ? ' <span class="unsv">unsaved</span>' : ''}<button class="clr" data-clear="${it.itemId}" title="Remove this week's marks for this item"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`
-        : `<div class="st">Nothing marked this week</div>`}
     </div>`;
   }).join('') || '<div class="hintcard"><b>No items yet.</b> Trace items in Takeoff first.</div>';
   list.querySelectorAll('.pitem').forEach(el => el.onclick = e => {
     const id = el.dataset.pid;
-    if (e.target.closest('[data-clear]')) { pushHistory(); const en = entryFor(id); en.doneParts.clear(); en.traced = []; en.zones = []; en.manual = null; en.dirty = true; en.confirmed = false; S.zoneVer++; renderItems(); draw(); return; }
+    if (e.target.closest('[data-clear]')) { pushHistory(); const en = entryFor(id); en.doneParts.clear(); en.traced = []; en.zones = []; en.manual = null; en.dirty = true; en.confirmed = false; S.zoneVer++; renderItems(); draw(); autosave(); return; }
     const it = S.items.find(i => i.itemId === id); S.progSel = id; S.hl = id; if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw(); renderItems(); renderTree();
   });
 }
@@ -1526,7 +1576,7 @@ async function delItem(id) { if (!confirm('Delete this item and its progress rec
 function renderBilling() {
   const weeks = [...new Set(S.progress.map(p => p.weekEnding))].sort();
   const sel = $('#billWeek'); const keep = sel.value;
-  sel.innerHTML = weeks.map(w => `<option value="${w}">Week ending ${w}</option>`).join('') || '<option value="">No weeks recorded</option>';
+  sel.innerHTML = weeks.map(w => `<option value="${w}">${billLabel(w)}</option>`).join('') || '<option value="">No billings yet</option>';
   sel.value = weeks.includes(keep) ? keep : (weeks[weeks.length - 1] || '');
   sel.onchange = renderBilling;
   const wk = sel.value;
@@ -1546,7 +1596,7 @@ function renderBilling() {
 }
 $('#csvBtn').onclick = () => {
   const wk = $('#billWeek').value;
-  const lines = [['BOM code', 'Item', 'Unit', 'Qty', 'Unit price', 'Done before', 'Done this week', 'Done to date', 'Amount this week', 'Amount to date']];
+  const lines = [['BOM code', 'Item', 'Unit', 'Qty', 'Unit price', 'Done before', 'Done this billing', 'Done to date', 'Amount this billing', 'Amount to date']];
   S.items.forEach(it => { const b = doneBefore(it.itemId, wk), c = doneOn(it.itemId, wk); lines.push([it.bomCode, it.name, it.unit, it.qty, it.unitPrice, b, c, b + c, c * it.unitPrice, (b + c) * it.unitPrice]);
     (it.assembly || []).forEach(a => lines.push([it.bomCode, '  ↳ ' + a.name, a.unit, it.qty * a.per, a.price, b * a.per, c * a.per, (b + c) * a.per, c * a.per * a.price, (b + c) * a.per * a.price])); });
   const csv = lines.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
@@ -1556,10 +1606,9 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 
 /* ================= INIT ================= */
 (async () => {
-  const d = new Date(); d.setDate(d.getDate() + (6 - d.getDay())); $('#weekEnd').value = d.toISOString().slice(0, 10);
   $('#connBtn').onclick = connectApi;
   if (HAS_GAS || DEFAULT_API_URL) $('#connBtn').style.display = 'none';
-  updateConnPill(); renderTree(); loadWeek($('#weekEnd').value); renderStrip();
+  updateConnPill(); renderTree(); renderStrip();
   await refreshPlans();
   const last = localStorage.getItem('planbill_last_' + (DEFAULT_API_URL || API_URL || 'demo'));
   if (last && (S.plansCache || []).some(p => p.planId === last)) { $('#planSel').value = last; try { await openPlan(last); } catch (e) { showWelcome(1); } } else showWelcome(1);

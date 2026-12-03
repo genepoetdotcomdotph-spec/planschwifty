@@ -124,7 +124,7 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .acc .ah svg{width:14px;height:14px;stroke:var(--accent);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .acc .ah .ar{margin-left:auto;stroke:var(--muted);transition:transform .25s var(--ease)}
 .acc.open .ah .ar{transform:rotate(90deg)}
-.acc .ab{display:none;padding:4px 12px 10px;max-height:200px;overflow:auto}
+.acc .ab{display:none;padding:4px 12px 12px;max-height:300px;overflow:auto}
 .acc.open .ab{display:block}
 .sumrow{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;border-bottom:1px dashed var(--line)}
 .sumrow:last-child{border-bottom:0}
@@ -151,8 +151,9 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 
 /* right panel */
 .panel{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;position:relative}
-.modes{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
-.mode{flex:1;font:inherit;font-size:13px;font-weight:600;padding:9px 8px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .25s var(--ease)}
+.modes{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
+.mode:not(.sel):hover{border-color:#94a3b8;color:var(--ink)}
+.mode{white-space:nowrap;font:inherit;font-size:13px;font-weight:600;padding:9px 8px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .25s var(--ease)}
 .mode svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mode.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
 .mode.sel.prog{background:var(--done);border-color:var(--done)}
@@ -169,6 +170,32 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .bmrow:hover{background:var(--bg)}.bmrow b{min-width:72px}.bmrow span{color:var(--muted)}.bmrow i{margin-left:auto;font-style:normal;font-size:11px;color:var(--muted)}
 .weekbar label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
 .panelbody{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.bphoto{padding:12px 12px 0;background:var(--done-soft)}
+.bpview{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#0f172a;box-shadow:var(--shadow)}
+.bpview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:zoom-in;transition:transform .5s var(--ease)}
+.bpview:hover img{transform:scale(1.02)}
+.bpempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed #86efac;border-radius:14px;background:#fff;color:var(--muted);font-size:12px;cursor:pointer;transition:background .25s,border-color .25s;text-align:center;padding:10px}
+.bpempty:hover{background:#f0fdf4;border-color:var(--done)}.bpempty b{color:var(--ink);font-size:13px}
+.bpempty .ic{width:40px;height:40px;border-radius:12px;background:var(--done);display:grid;place-items:center;box-shadow:0 6px 16px rgba(22,163,74,.35);margin-bottom:2px}
+.bpempty .ic svg,.bpbtn svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bptag{position:absolute;left:10px;top:10px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(15,23,42,.72);color:#fff}
+.bpctl{position:absolute;right:8px;top:8px;display:flex;gap:6px}
+.bpbtn{width:30px;height:30px;border-radius:9px;border:0;background:rgba(15,23,42,.72);display:grid;place-items:center;cursor:pointer;transition:background .2s}.bpbtn:hover{background:rgba(15,23,42,.92)}.bpbtn.del:hover{background:#dc2626}
+.bpnav{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.bpnav svg{width:15px;height:15px;stroke:#0f172a;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.bpnav.l{left:8px}.bpnav.r{right:8px}
+.bpdots{position:absolute;bottom:9px;left:0;right:0;display:flex;justify-content:center;gap:5px;pointer-events:none}.bpdots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.55);transition:width .3s var(--ease)}.bpdots i.on{background:#fff;width:16px}
+.bpbusy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,23,42,.5);color:#fff;font-size:12px;font-weight:600}
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.88);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.lightbox.open{opacity:1;pointer-events:auto}.lightbox img{max-width:92vw;max-height:88vh;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.lightbox button{position:absolute;top:18px;right:18px}
+.sumk{display:grid;gap:8px;padding-top:4px}
+.sumk .k{padding:9px 11px;border-radius:11px;background:var(--bg);border:1px solid var(--line)}
+.sumk .k .l{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.sumk .k .v{font-size:16px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-top:1px}
+.sumk .k.hi{background:var(--done);border-color:var(--done);color:#fff}.sumk .k.hi .l{color:rgba(255,255,255,.9)}
+.sumk .bar{height:5px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:6px}.sumk .bar i{display:block;height:100%;background:var(--done);transition:width .6s var(--ease)}
+.sumk .pc{float:right;font-size:11px;font-weight:700;color:var(--done)}
+.rphotos{display:flex;gap:8px;overflow:auto;padding-bottom:2px}.rphotos img{height:84px;border-radius:10px;cursor:zoom-in;box-shadow:var(--shadow)}
 .strip{border-top:1px solid var(--line);padding:10px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#fff}
 .strip .k{padding:7px 9px;min-width:0;overflow:hidden;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .strip .k .l{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -205,7 +232,7 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .tick.on .bx{background:#fff;border-color:#fff}.tick.on .bx svg{stroke:var(--done);opacity:1}
 .tick.dirty{border-color:var(--done);color:var(--done)}
 /* highlight review card */
-.steps{display:flex;flex-direction:column;gap:3px;margin-bottom:8px;font-size:12px;color:#166534;text-align:left}.steps span{display:flex;align-items:center}.steps i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--done);color:#fff;font-style:normal;font-size:10px;font-weight:700;margin-right:6px}
+.psteps-unused{display:none}
 .hlrev{padding:12px;border-color:#fcd34d;background:#fffbeb;animation:fade .3s var(--ease)}
 .hlrev .hh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .hlrev .hh .zi{width:30px;height:30px;border-radius:9px;background:#f59e0b;display:grid;place-items:center;flex:none;box-shadow:0 4px 10px rgba(245,158,11,.35)}
@@ -303,32 +330,51 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 .tracing .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
 .tool.locked{opacity:.45;pointer-events:none}
 /* welcome / start screen */
-.welcome{position:fixed;inset:0;background:var(--bg);z-index:40;display:grid;place-items:center;overflow:auto;transition:opacity .5s var(--ease)}
+.welcome{position:fixed;inset:0;background:#0b1220;color:#fff;z-index:40;display:grid;place-items:center;overflow:auto;transition:opacity .5s var(--ease)}
 .welcome.hide{opacity:0;pointer-events:none}
-.welcome .wrap{width:min(720px,94vw);padding:28px;display:flex;flex-direction:column;gap:18px}
-.steps{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:600;color:var(--muted)}
-.steps b{width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--muted);display:inline-grid;place-items:center;margin-right:6px;font-size:12px}
-.steps .on b{background:var(--accent);color:#fff}.steps .on{color:var(--ink)}
-.drop{border:2px dashed #cbd5e1;border-radius:18px;padding:34px 20px;text-align:center;background:#fff;cursor:pointer;transition:all .3s var(--ease)}
-.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-2px)}
-.drop .tile{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;margin:0 auto 12px;box-shadow:var(--shadow)}
+.welcome .wbg{position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:36px 36px;pointer-events:none}
+.welcome .wglow{position:fixed;width:1000px;height:1000px;border-radius:50%;background:radial-gradient(circle,rgba(22,163,74,.32),transparent 60%);left:50%;top:-38%;transform:translateX(-50%);pointer-events:none;animation:wglow 9s ease-in-out infinite alternate}
+@keyframes wglow{to{transform:translateX(-50%) scale(1.08);opacity:.85}}
+@media (prefers-reduced-motion:reduce){.welcome .wglow{animation:none}}
+.welcome .wrap{position:relative;width:min(760px,92vw);padding:56px 0 40px;display:flex;flex-direction:column;align-items:stretch;gap:22px}
+.wlogo{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:15px}.wlogo i{width:32px;height:32px;border-radius:10px;background:#16a34a;display:grid;place-items:center;box-shadow:0 6px 18px rgba(22,163,74,.45)}.wlogo i svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wh1{font-size:clamp(32px,5vw,52px);line-height:1.04;letter-spacing:-.03em;margin:0;font-weight:800;text-align:center}.wh1 span{color:#86efac}
+.wlead{font-size:16px;line-height:1.55;color:#94a3b8;margin:-4px auto 6px;max-width:520px;text-align:center}
+.wlabel{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;margin-bottom:8px}
+.welcome .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;box-shadow:none}
+.welcome .muted{color:#94a3b8}
+.welcome .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#fff}.welcome .btn:hover{background:rgba(255,255,255,.14)}
+.welcome .btn.primary{background:#16a34a;border-color:#16a34a}.welcome .btn.primary:hover{background:#15803d}
+.welcome input[type=number]{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.2);color:#fff}
+.welcome .steps{display:flex;gap:26px;justify-content:center;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#64748b;margin-top:8px}
+.welcome .steps b{color:#cbd5e1;margin-right:7px}.welcome .steps .on{color:#86efac}.welcome .steps .on b{color:#fff}
+.drop{border:1.5px dashed rgba(255,255,255,.28)!important;border-radius:20px;padding:38px 20px;text-align:center;background:rgba(255,255,255,.04)!important;cursor:pointer;transition:all .35s var(--ease)}
+.drop:hover,.drop.over{border-color:#4ade80!important;background:rgba(22,163,74,.12)!important;transform:translateY(-2px)}
+.drop .tile{width:60px;height:60px;border-radius:17px;background:#16a34a;display:grid;place-items:center;margin:0 auto 12px;box-shadow:var(--shadow)}
 .drop .tile svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.drop h3{margin:0 0 4px;font-size:17px}.drop p{margin:0;color:var(--muted);font-size:13px}
+.drop h3{margin:0 0 4px;font-size:17px}.drop p{margin:0;color:#94a3b8;font-size:13px}
 .chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .chips span{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt{padding:14px;cursor:pointer;display:flex;gap:12px;align-items:center;border:2px solid var(--line);transition:all .3s var(--ease)}
 .opt:hover{transform:translateY(-2px)}
-.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
-.opt .sw{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#334155,#0f172a);box-shadow:var(--shadow);flex:none}
-.opt.sel .sw{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.opt.sel{border-color:#4ade80!important;background:rgba(22,163,74,.14)!important}
+.opt .sw{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.1);box-shadow:var(--shadow);flex:none}
+.opt.sel .sw{background:#16a34a}
 .opt .sw svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.opt b{display:block;font-size:14px}.opt small{color:var(--muted);font-size:12px}
+.opt b{display:block;font-size:14px}.opt small{color:#94a3b8;font-size:12px}
 .filecard{padding:12px 14px;display:flex;gap:12px;align-items:center}
-.filecard .sw{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;flex:none}
+.filecard .sw{width:40px;height:40px;border-radius:12px;background:#16a34a;display:grid;place-items:center;flex:none}
 .filecard .sw svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.existing{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow:auto}
-.existing button{text-align:left;justify-content:flex-start}
+.existing{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:230px;overflow:auto}
+.rc{position:relative;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);cursor:pointer;text-align:left;font:inherit;color:#fff;transition:background .25s,transform .25s var(--ease),border-color .25s}
+.rc:hover{background:rgba(255,255,255,.1);border-color:rgba(134,239,172,.4);transform:translateY(-2px)}
+.rc i{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;flex:none}.rc i svg{width:16px;height:16px;stroke:#cbd5e1;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rc b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rc small{color:#94a3b8;font-size:12px}.rc>div{min-width:0;flex:1}
+.rc .rx{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:7px;border:0;background:transparent;color:#94a3b8;cursor:pointer;opacity:0;transition:opacity .2s,background .2s;font-size:13px}
+.rc:hover .rx,.rc:focus-within .rx{opacity:1}.rc .rx:hover{background:rgba(220,38,38,.25);color:#fecaca}
+.welcome .chips span{border:1px solid rgba(255,255,255,.18)!important;background:transparent!important;color:#cbd5e1!important}
+@media(max-width:640px){.existing{grid-template-columns:1fr}}
 .scalein{display:flex;align-items:center;gap:8px;font-weight:600}
 .scalein input{width:110px}
 @media print{header,.ribbon,.hud,.hint,aside.left,.stage,.modes,.weekbar,.panelbody,.strip{display:none!important}main{grid-template-columns:1fr}.panel{border:0}.report{position:static;display:flex!important}.report .rh .btn,.report .rh select{display:none}}
@@ -387,13 +433,12 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
   </div><div class="rg-label">Takeoff</div></div>
 
   <div class="rg"><div class="rg-items">
-    <button class="tool" id="rbProgress" style="--tc:var(--accent)" title="Record this week's site progress"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-6 4 3 4-7"/></svg></div><span>Progress</span></button>
-    <button class="tool" id="rbBilling" style="--tc:var(--accent)" title="Billing summary"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><span>Billing</span></button>
     <button class="tool sm" id="rbCsv" title="Export billing CSV"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg></div><span>Export</span></button>
-  </div><div class="rg-label">Record</div></div>
+  </div><div class="rg-label">Export</div></div>
 </nav>
 
 <div class="cmenu" id="cmenu"></div>
+<div class="lightbox" id="lightbox"><img id="lbImg" alt="Billing site photo"><button class="btn" id="lbClose">Close</button></div>
 <main>
   <button class="ptog l" id="togLeft" title="Hide / show Pages & Items (Ctrl+[)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button class="ptog r" id="togRight" title="Hide / show the right panel (Ctrl+])"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -403,7 +448,11 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
     <div class="tree" id="tree"></div>
     <div class="acc open" id="accSum">
       <div class="ah"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-6 4 3 4-7"/></svg>Takeoff Summary<svg class="ar" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
-      <div class="ab" id="sumBody"></div>
+      <div class="ab" id="sumBody"><div class="sumk">
+        <div class="k"><div class="l">Contract</div><div class="v" id="sContract">₱0</div></div>
+        <div class="k hi"><div class="l" id="sWeekL">This billing</div><div class="v" id="sWeek">₱0</div></div>
+        <div class="k"><div class="l">To date <span class="pc" id="sPct">0%</span></div><div class="v" id="sToDate">₱0</div><div class="bar"><i id="sBar"></i></div></div>
+      </div></div>
     </div>
   </aside>
 
@@ -440,10 +489,9 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 
   <!-- PANEL -->
   <aside class="panel">
-    <div class="modes">
-      <button class="mode sel" data-mode="takeoff"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Takeoff</button>
-      <button class="mode prog" data-mode="progress"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Progress</button>
-      <button class="btn" id="reportBtn" title="Billing report" style="padding:9px 11px"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
+    <div class="bphoto" id="bPhoto" style="display:none">
+      <div class="bpview" id="bpView"></div>
+      <input type="file" id="bpFile" accept="image/*" multiple hidden>
     </div>
     <div class="weekbar" id="weekBar" style="display:none">
       <div class="wrow">
@@ -499,16 +547,17 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
       </div>
       <div id="itemList" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
-    <div class="strip">
-      <div class="k"><div class="l">Contract</div><div class="v" id="sContract">₱0</div></div>
-      <div class="k hi"><div class="l">This billing</div><div class="v" id="sWeek">₱0</div></div>
-      <div class="k"><div class="l">To date</div><div class="v" id="sToDate">₱0</div><div class="bar" style="margin-top:4px;height:4px"><i id="sBar"></i></div></div>
+    <div class="modes">
+      <button class="mode sel" data-mode="takeoff"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Takeoff</button>
+      <button class="mode prog" data-mode="progress"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Progress</button>
+      <button class="mode rep" id="reportBtn"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Billing report</button>
     </div>
 
     <!-- BILLING REPORT (overlay) -->
     <div class="report" id="report">
       <div class="rh" style="flex-wrap:wrap"><button class="btn" id="reportClose"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><b style="font-size:14px">Billing report</b><div class="spacer"></div><button class="btn" id="csvBtn" title="Export CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>CSV</button><button class="btn" onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M6 14h12v7H6z"/></svg>Print</button><select id="billWeek" style="width:100%"></select></div>
       <div class="rb">
+        <div class="rphotos" id="billPhotos"></div>
         <div class="kpis">
           <div class="card kpi"><div class="l">Contract</div><div class="v" id="bContract">₱0</div></div>
           <div class="card kpi accent"><div class="l">This billing</div><div class="v" id="bWeek">₱0</div></div>
@@ -525,10 +574,11 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 
 <!-- START SCREEN -->
 <div class="welcome" id="welcome">
+  <div class="wbg"></div><div class="wglow"></div>
   <div class="wrap">
-    <div class="logo" style="justify-content:center"><div class="tile"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-6h6v6"/></svg></div><div>PlanBill<small>Takeoff · Weekly Progress · Billing</small></div></div>
-    <div class="steps" id="steps"><span class="on"><b>1</b>Choose the plan</span><span>›</span><span><b>2</b>Units &amp; scale</span><span>›</span><span><b>3</b>Trace &amp; bill</span></div>
-
+    <div class="wlogo"><i><svg viewBox="0 0 24 24"><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-6h6v6"/></svg></i>PlanBill</div>
+    <h1 class="wh1">Takeoff and progress billing,<br><span>from one PDF.</span></h1>
+    <p class="wlead" id="wLead">Trace the plan once. Every billing after that is a highlight box and a Submit button.</p>
     <!-- step 1 -->
     <div id="w1" style="display:flex;flex-direction:column;gap:14px">
       <div class="drop card" id="drop">
@@ -539,7 +589,7 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
       </div>
       <div id="cadNote" class="card" style="display:none;padding:12px 14px;font-size:13px;border-color:#fdba74;background:#fff7ed"><b>DWG / DXF can't be drawn by a browser.</b> In AutoCAD: <b>PLOT</b> → printer <b>DWG To PDF.pc3</b> → choose paper size and scale (e.g. 1:100) → save the PDF, then upload that PDF here.</div>
       <div id="existingWrap" style="display:none">
-        <div class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Or open a saved plan</div>
+        <div class="wlabel">Open a saved plan</div>
         <div class="existing" id="existing"></div>
       </div>
     </div>
@@ -547,12 +597,12 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
     <!-- step 2 -->
     <div id="w2" style="display:none;flex-direction:column;gap:14px">
       <div class="card filecard"><div class="sw"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></div><div><b id="wFile">file.pdf</b><div class="muted" id="wFileInfo" style="font-size:12px">—</div></div><div class="spacer"></div><button class="btn" id="wBack">Change</button></div>
-      <div class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Measurement units</div>
+      <div class="wlabel">Measurement units</div>
       <div class="choice" id="unitChoice">
         <div class="card opt sel" data-u="m"><div class="sw"><svg viewBox="0 0 24 24"><path d="M3 12h18M6 9v6M12 8v8M18 9v6"/></svg></div><div><b>Metric</b><small>m · m² · m³</small></div></div>
         <div class="card opt" data-u="ft"><div class="sw"><svg viewBox="0 0 24 24"><path d="M3 12h18M5 9v6M9 10v4M13 9v6M17 10v4M21 9v6"/></svg></div><div><b>English</b><small>ft · ft² · ft³</small></div></div>
       </div>
-      <div class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">How should the drawing be scaled?</div>
+      <div class="wlabel">How should the drawing be scaled?</div>
       <div class="choice" id="scaleChoice">
         <div class="card opt sel" data-s="ratio"><div class="sw"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v3M11 5v3M15 5v3M19 5v3"/></svg></div><div><b>I know the plot scale</b><small>e.g. 1 : 100 on the title block</small><div class="scalein" style="margin-top:8px">1 : <input type="number" id="ratioIn" value="100" min="1" step="1"></div></div></div>
         <div class="card opt" data-s="calib"><div class="sw"><svg viewBox="0 0 24 24"><path d="M3 17L17 3"/><path d="M14 3h3v3M3 14v3h3"/></svg></div><div><b>Calibrate on the drawing</b><small>Click two ends of a known dimension after opening</small></div></div>
@@ -560,6 +610,7 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
       <div id="ratioNote" class="muted" style="font-size:12px">The PDF's real paper size is read from the file, so 1 : N gives exact metres. For images, use Calibrate.</div>
       <div class="row" style="justify-content:flex-end"><button class="btn primary" id="wOpen" style="padding:11px 18px;font-size:14px"><svg viewBox="0 0 24 24"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>Open plan</button></div>
     </div>
+    <div class="steps" id="steps"><span class="on"><b>1</b>Choose the plan</span><span><b>2</b>Units &amp; scale</span><span><b>3</b>Trace &amp; bill</span></div>
   </div>
 </div>
 
@@ -567,7 +618,7 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 <div class="modal" id="billModal">
   <div class="card box">
     <h3>Progress billing</h3>
-    <p>Which billing is this accomplishment for? Marks are saved as you apply them.</p>
+    <p>Which billing is this accomplishment for? Mark the finished work, add site photos, then Submit.</p>
     <div class="row" style="gap:10px;align-items:flex-end">
       <div class="field" style="flex:0 0 110px;margin:0"><label>Billing No.</label><input type="number" id="bmNo" min="1" step="1"></div>
       <div class="field" style="flex:1;margin:0"><label>Date accomplished</label><input type="date" id="bmDate"></div>
@@ -642,6 +693,10 @@ const localApi = {
   deleteItem: id => { demo.items = demo.items.filter(i => i.itemId !== id); demo.progress = demo.progress.filter(p => p.itemId !== id); return true; },
   listProgress: pid => { const ids = new Set(demo.items.filter(i => i.planId === pid).map(i => i.itemId)); return demo.progress.filter(p => ids.has(p.itemId)); },
   saveProgressBatch: es => es.map(e => { const k = demo.progress.find(p => p.itemId === e.itemId && p.weekEnding === e.weekEnding); if (k) Object.assign(k, e); else demo.progress.push({ progressId: uid('PRG'), ...e }); return e; }),
+  listPhotos: id => (demo.photos || []).filter(p => p.planId === id),
+  savePhoto: p => { const r = { photoId: uid('PHO'), planId: p.planId, billingDate: p.billingDate, fileId: uid('F'), name: p.name }; demo.files[r.fileId] = { base64: p.base64, mimeType: p.mimeType }; (demo.photos = demo.photos || []).push(r); return r; },
+  getPhoto: id => demo.files[id],
+  deletePhoto: id => { demo.photos = (demo.photos || []).filter(p => p.photoId !== id); return true; },
   getDatabaseUrl: () => '#'
 };
 
@@ -1074,7 +1129,7 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
   if ((e.key === 'Delete') && S.selPart && S.mode === 'takeoff' && !S.draft) { if (!isLocked(S.selPart.itemId, true)) deletePart(S.selPart.itemId, S.selPart.idx); return; }
   if (e.key === 'Enter') finishSketch();
-  if (e.key === 'Escape') { if ($('#report').classList.contains('open')) { $('#report').classList.remove('open'); return; } if (S.hlReview) { cancelHlReview(); return; } if (S.hl1) { S.hl1 = null; draw(); return; } if (S.pts.length) cancelSketch(); else if (S.progTrace) stopProgTrace(); else if (S.dim) { S.dim = null; draw(); } else if (S.draft) finishDraft(); }
+  if (e.key === 'Escape') { if ($('#report').classList.contains('open')) { $('#report').classList.remove('open'); return; } if ($('#lightbox').classList.contains('open')) { $('#lightbox').classList.remove('open'); return; } if (S.hlReview) { cancelHlReview(); return; } if (S.hl1) { S.hl1 = null; draw(); return; } if (S.pts.length) cancelSketch(); else if (S.progTrace) stopProgTrace(); else if (S.dim) { S.dim = null; draw(); } else if (S.draft) finishDraft(); }
   if (e.key === 'Backspace' && S.pts.length) { S.pts.pop(); draw(); }
 });
 function liveReadout() {
@@ -1307,7 +1362,7 @@ $('#wOpen').onclick = async () => {
     S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
     S.plan = S.plansCache.find(p => p.planId === plan.planId) || plan; S.units = W.units; S.page = 1; S.rot = 0; S.hl = null; S.selPart = null; S.hlReview = null; loadExcl(); loadLocked(); cancelSketch();
     await loadDoc(W.b64, W.file.name);
-    S.items = []; S.progress = [];
+    S.items = []; S.progress = []; S.photos = []; S.photoIdx = 0;
     if (W.method === 'ratio' && S.pdfDoc) {
       const N = Number($('#ratioIn').value) || 100;
       S.plan.pxPerM = 72 / (0.0254 * N); // PDF page units are 1/72 inch
@@ -1326,9 +1381,10 @@ async function refreshPlans() {
 }
 function renderExisting() {
   const list = S.plansCache || []; $('#existingWrap').style.display = list.length ? 'block' : 'none';
-  $('#existing').innerHTML = list.map(p => `<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn" style="flex:1" data-open="${p.planId}"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>${esc(p.name)} <span class="muted" style="font-weight:500;margin-left:6px">${p.units || 'm'} · ${Number(p.pxPerM) ? 'scaled' : 'not calibrated'}</span></button><button class="btn danger" title="Delete this plan and its tracings" data-delplan="${p.planId}">✕</button></div>`).join('');
-  $('#existing').querySelectorAll('[data-open]').forEach(b => b.onclick = () => { $('#planSel').value = b.dataset.open; openPlan(b.dataset.open); });
-  $('#existing').querySelectorAll('[data-delplan]').forEach(b => b.onclick = async () => { const p = list.find(x => x.planId === b.dataset.delplan); if (!confirm('Delete "' + p.name + '" and all its tracings? This cannot be undone.')) return; b.innerHTML = '<span class="spin"></span>'; await api('deletePlan', p.planId); if (S.plan?.planId === p.planId) S.plan = null; await refreshPlans(); toast('Plan deleted'); });
+  const scaleTxt = p => { const v = Number(p.pxPerM); if (!v) return 'not scaled'; const n = 72 / (0.0254 * v); return Math.abs(n - Math.round(n)) < 0.02 ? '1 : ' + Math.round(n) : 'calibrated'; };
+  $('#existing').innerHTML = list.map(p => `<div class="rc" role="button" tabindex="0" data-open="${p.planId}"><i><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></i><div><b title="${esc(p.name)}">${esc(p.name)}</b><small>${scaleTxt(p)} · ${p.units === 'ft' ? 'English' : 'Metric'}</small></div><button class="rx" title="Delete this plan and its tracings" data-delplan="${p.planId}">✕</button></div>`).join('');
+  $('#existing').querySelectorAll('[data-open]').forEach(b => { b.onclick = e => { if (e.target.closest('[data-delplan]')) return; $('#planSel').value = b.dataset.open; openPlan(b.dataset.open); }; b.onkeydown = e => { if (e.key === 'Enter') b.click(); }; });
+  $('#existing').querySelectorAll('[data-delplan]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const p = list.find(x => x.planId === b.dataset.delplan); if (!confirm('Delete "' + p.name + '" and all its tracings? This cannot be undone.')) return; b.innerHTML = '<span class="spin"></span>'; await api('deletePlan', p.planId); if (S.plan?.planId === p.planId) S.plan = null; await refreshPlans(); toast('Plan deleted'); });
 }
 $('#planSel').onchange = e => e.target.value && openPlan(e.target.value);
 function rememberPlan(id) { try { localStorage.setItem('planbill_last_' + (DEFAULT_API_URL || API_URL || 'demo'), id || ''); } catch (e) {} }
@@ -1341,6 +1397,7 @@ async function openPlan(planId, b64) {
   await loadDoc(b64, S.plan.name); $('#stageInner').style.opacity = 1;
   S.items = (await api('listItems', planId)).map(normalizeItem);
   S.progress = await api('listProgress', planId);
+  S.photos = []; S.photoIdx = 0; try { S.photos = await api('listPhotos', planId); } catch (e) { S.photos = []; }
   S.week = { date: '', no: null, locked: false, entries: {} }; if (S.mode === 'progress') setMode('takeoff');
   updateScalePill(); renderAll(); await fitToScreen();
   if (!Number(S.plan.pxPerM)) setTool('calibrate');
@@ -1379,7 +1436,7 @@ function startBilling(no, date) {
   const clash = billings().find(b => b.date === date && b.no !== no); if (clash) return toast('That date is already Billing ' + clash.no);
   const used = billings().find(b => b.no === no && b.date !== date); if (used) return toast('Billing ' + no + ' already exists (' + fmtDate(used.date) + ') — reopen it below or use the next number');
   $('#billModal').classList.remove('open');
-  loadWeek(date); S.week.no = no; $('#billNoL').textContent = 'Billing ' + no; $('#billDateL').textContent = fmtDate(date); $('#legCur').textContent = 'Billing ' + no; renderBillStatus();
+  loadWeek(date); S.week.no = no; S.photoIdx = 0; $('#billNoL').textContent = 'Billing ' + no; $('#billDateL').textContent = fmtDate(date); $('#legCur').textContent = 'Billing ' + no; renderBillStatus();
   if (S.mode !== 'progress') setMode('progress'); else { S.progSel = null; applyHlMode(); renderItems(); draw(); }
 }
 $('#bmStart').onclick = () => startBilling(Math.max(1, Math.round(Number($('#bmNo').value) || 1)), $('#bmDate').value);
@@ -1433,11 +1490,71 @@ function setMode(m) {
   renderItems(); draw();
 }
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => { if (S.mode === 'progress' && b.dataset.mode !== 'progress' && unsavedCount() && !confirm('You have unsaved marks in Billing ' + S.week.no + '. Leave without submitting?')) return; setMode(b.dataset.mode); });
-$('#rbProgress').onclick = () => setMode('progress');
-$('#rbBilling').onclick = () => openReport();
+
+
 $('#reportBtn').onclick = () => openReport();
 $('#reportClose').onclick = () => $('#report').classList.remove('open');
 function openReport() { renderBilling(); $('#report').classList.add('open'); }
+/* ---- billing site photos: one gallery per billing date, shown above the billing bar ---- */
+const photosFor = d => (S.photos || []).filter(p => p.billingDate === d);
+const IC_CAM = '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+async function photoSrc(p) {
+  S.photoData = S.photoData || {}; if (S.photoData[p.fileId]) return S.photoData[p.fileId];
+  const r = await api('getPhoto', p.fileId); const url = 'data:' + (r.mimeType || 'image/jpeg') + ';base64,' + r.base64; S.photoData[p.fileId] = url; return url;
+}
+let photoKey = '';
+async function renderPhoto(force) {
+  const box = $('#bPhoto'), view = $('#bpView'); const d = S.week && S.week.date;
+  if (S.mode !== 'progress' || !d) { box.style.display = 'none'; photoKey = ''; return; }
+  box.style.display = 'block';
+  const list = photosFor(d); if (S.photoIdx >= list.length) S.photoIdx = Math.max(0, list.length - 1);
+  const key = d + '|' + S.photoIdx + '|' + list.map(p => p.photoId).join() + '|' + !!S.week.locked + '|' + S.week.no;
+  if (key === photoKey && !force) return; photoKey = key;
+  const tag = `<span class="bptag">Billing ${S.week.no || ''} · ${fmtDate(d)}</span>`;
+  if (!list.length) {
+    view.innerHTML = `<div class="bpempty" id="bpAdd" role="button" tabindex="0"><div class="ic">${IC_CAM}</div><b>Add site photos for Billing ${S.week.no || ''}</b><span>Shows here whenever this billing is open</span></div>`;
+    $('#bpAdd').onclick = () => $('#bpFile').click(); $('#bpAdd').onkeydown = e => { if (e.key === 'Enter') $('#bpFile').click(); }; return;
+  }
+  const p = list[S.photoIdx];
+  view.innerHTML = `<div class="bpbusy">Loading photo…</div>${tag}
+    <div class="bpctl"><button class="bpbtn" id="bpPlus" title="Add photos">${'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'}</button>${S.week.locked ? '' : '<button class="bpbtn del" id="bpDel" title="Delete this photo"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>'}</div>
+    ${list.length > 1 ? `<button class="bpnav l" id="bpPrev" title="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="bpnav r" id="bpNext" title="Next photo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><div class="bpdots">${list.map((_, i) => `<i class="${i === S.photoIdx ? 'on' : ''}"></i>`).join('')}</div>` : ''}`;
+  $('#bpPlus').onclick = () => $('#bpFile').click();
+  if ($('#bpDel')) $('#bpDel').onclick = async () => { if (!confirm('Delete this photo from Billing ' + S.week.no + '?')) return; await api('deletePhoto', p.photoId); S.photos = S.photos.filter(x => x.photoId !== p.photoId); renderPhoto(true); };
+  if ($('#bpPrev')) { $('#bpPrev').onclick = () => { S.photoIdx = (S.photoIdx - 1 + list.length) % list.length; renderPhoto(); }; $('#bpNext').onclick = () => { S.photoIdx = (S.photoIdx + 1) % list.length; renderPhoto(); }; }
+  try {
+    const src = await photoSrc(p); if (photoKey !== key) return;
+    const img = new Image(); img.alt = 'Site photo, Billing ' + S.week.no; img.src = src; img.onclick = () => openLightbox(src);
+    view.prepend(img); const busy = view.querySelector('.bpbusy'); if (busy) busy.remove();
+  } catch (e) { const busy = view.querySelector('.bpbusy'); if (busy) busy.textContent = 'Could not load this photo'; }
+}
+/* shrink to max 1600 px JPEG before upload so the Sheet call stays small */
+function shrinkImage(file) {
+  return new Promise((res, rej) => { const fr = new FileReader(); fr.onerror = rej; fr.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .82)); }; im.src = fr.result; }; fr.readAsDataURL(file); });
+}
+$('#bpFile').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length || !S.week.date) return;
+  const view = $('#bpView'); const busy = document.createElement('div'); busy.className = 'bpbusy'; view.appendChild(busy);
+  try {
+    for (let i = 0; i < files.length; i++) {
+      busy.textContent = 'Uploading ' + (i + 1) + ' of ' + files.length + '…';
+      const url = await shrinkImage(files[i]);
+      const r = await api('savePhoto', { planId: S.plan.planId, billingDate: S.week.date, name: files[i].name.replace(/\.[^.]+$/, '') + '.jpg', base64: url.split(',')[1], mimeType: 'image/jpeg' });
+      (S.photoData = S.photoData || {})[r.fileId] = url; S.photos.push(r);
+    }
+    S.photoIdx = photosFor(S.week.date).length - 1; toast(files.length + (files.length === 1 ? ' photo' : ' photos') + ' added to Billing ' + S.week.no);
+  } catch (err) { toast('Photo not saved — ' + (err.message || err)); }
+  renderPhoto(true);
+};
+function openLightbox(src) { $('#lbImg').src = src; $('#lightbox').classList.add('open'); }
+$('#lbClose').onclick = () => $('#lightbox').classList.remove('open');
+$('#lightbox').onclick = e => { if (e.target.id === 'lightbox') $('#lightbox').classList.remove('open'); };
+async function renderReportPhotos(d) {
+  const row = $('#billPhotos'); const list = photosFor(d); row.innerHTML = ''; row.style.display = list.length ? 'flex' : 'none';
+  for (const p of list) { try { const src = await photoSrc(p); const im = new Image(); im.src = src; im.alt = 'Site photo'; im.onclick = () => openLightbox(src); row.appendChild(im); } catch (e) {} }
+}
 $('#printBtn').onclick = () => { openReport(); setTimeout(() => window.print(), 200); };
 
 /* week entries kept in memory until saved */
@@ -1520,7 +1637,7 @@ function itemAction(a, id) {
 }
 function renderTree() {
   const tree = $('#tree'); const items = S.items; $('#treeCnt').textContent = items.length + (items.length === 1 ? ' item' : ' items');
-  if (!S.plan) { tree.innerHTML = '<div class="muted" style="padding:14px 8px;font-size:12.5px">Open a plan to see its pages and items.</div>'; $('#sumBody').innerHTML = ''; return; }
+  if (!S.plan) { tree.innerHTML = '<div class="muted" style="padding:14px 8px;font-size:12.5px">Open a plan to see its pages and items.</div>'; return; }
   const pages = Array.from({ length: S.numPages || 1 }, (_, i) => i + 1);
   S.openPages = S.openPages || new Set(pages);
   let h = `<div class="tn open"><svg class="ar" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><svg class="fo" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><b>${esc(S.plan.name)}</b></div>`;
@@ -1542,13 +1659,13 @@ function renderTree() {
   tree.querySelectorAll('[data-item]').forEach(el => { el.ondblclick = () => itemAction('edit', el.dataset.item); el.oncontextmenu = e => { e.preventDefault(); openMenu(el.dataset.item, e.clientX, e.clientY); }; });
   const byType = {}; items.forEach(i => { byType[i.type] = byType[i.type] || { q: 0, n: 0 }; byType[i.type].q += i.qty; byType[i.type].n++; });
   const total = items.reduce((s, i) => s + i.qty * rate(i), 0), done = items.reduce((s, i) => s + Math.min(doneAll(i.itemId), i.qty) * rate(i), 0);
-  $('#sumBody').innerHTML = Object.keys(byType).map(t => `<div class="sumrow"><span><span class="sw" style="background:${COLORS[t]}"></span>${TYPE_LABEL[t]} · ${byType[t].n}</span><b>${fmt(byType[t].q, t === 'count' ? 0 : 2)} ${UNIT_SETS[S.units][t]}</b></div>`).join('')
-    + `<div class="sumrow"><span>Contract</span><b>${peso(total)}</b></div><div class="sumrow"><span>Accomplished</span><b>${peso(done)}</b></div>`;
+  renderStrip();
 }
 
 function renderItems() {
   const total = S.items.reduce((s, i) => s + i.qty * rate(i), 0);
   const list = $('#itemList');
+  renderPhoto();
   if (S.mode === 'progress') { renderProgressList(list); renderStrip(); return; }
   const it = S.items.find(i => i.itemId === S.hl);
   if (S.draft) { list.innerHTML = ''; renderStrip(); return; } // the draft / tracing card is the panel's job right now
@@ -1604,11 +1721,12 @@ function renderStrip() {
   let contract = 0, week = 0, toDate = 0;
   S.items.forEach(it => {
     const r = rate(it); contract += it.qty * r;
-    const cur = S.mode === 'progress' && S.week.entries[it.itemId] ? weekQty(it) : doneOn(it.itemId, wk);
+    const cur = S.mode === 'progress' && S.week.entries[it.itemId] ? Number(weekQty(it).toFixed(3)) : doneOn(it.itemId, wk);
     week += cur * r; toDate += (doneBefore(it.itemId, wk) + cur) * r;
   });
   $('#sContract').textContent = peso(contract); $('#sWeek').textContent = peso(week); $('#sToDate').textContent = peso(toDate);
-  $('#sBar').style.width = (contract ? toDate / contract * 100 : 0) + '%';
+  const pc = contract ? toDate / contract * 100 : 0; $('#sBar').style.width = pc + '%'; $('#sPct').textContent = pc.toFixed(1) + '%';
+  const bb = billings().find(b => b.date === wk); $('#sWeekL').textContent = bb ? 'This billing · Billing ' + bb.no : (S.mode === 'progress' && S.week.no ? 'This billing · Billing ' + S.week.no : 'This billing');
 }
 async function delItem(id) { if (!confirm('Delete this item and its progress records?')) return; pushHistory(); await api('deleteItem', id); S.items = S.items.filter(i => i.itemId !== id); S.progress = S.progress.filter(p => p.itemId !== id); S.hl = null; renderAll(); toast('Deleted'); }
 
@@ -1632,6 +1750,7 @@ function renderBilling() {
   $('#billTable tbody').innerHTML = rows.join('') || '<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Nothing to bill yet.</td></tr>';
   $('#bContract').textContent = peso(contract); $('#bWeek').textContent = peso(week); $('#bToDate').textContent = peso(toDate);
   const pct = contract ? toDate / contract * 100 : 0; $('#bPct').textContent = pct.toFixed(1) + '%'; $('#bBar').style.width = pct + '%';
+  renderReportPhotos(wk);
 }
 $('#csvBtn').onclick = () => {
   const wk = $('#billWeek').value;

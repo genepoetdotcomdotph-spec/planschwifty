@@ -1502,12 +1502,12 @@ onmessage = async e => {
     const doc = await PDFDocument.load(buf, { ignoreEncryption: true, updateMetadata: false });
     if (doc.isEncrypted) return postMessage({ ok: false, error: 'encrypted' });
     const n = doc.getPageCount();
-    if (pages && pages.length) { const keep = new Set(pages.map(p => p - 1)); for (let i = n - 1; i >= 0; i--) if (!keep.has(i)) doc.removePage(i); }
+    const dead = new Set(); if (pages && pages.length) { const keep = new Set(pages.map(p => p - 1)); for (let i = n - 1; i >= 0; i--) if (!keep.has(i)) { dead.add(doc.getPage(i).ref.toString()); doc.removePage(i); } } // bookmarks / links may still point at removed pages: treat those as gone
     const ctx = doc.context;
     // 1) drop everything no longer reachable from the document root
     const seen = new Set(), stack = [ctx.trailerInfo.Root, ctx.trailerInfo.Info].filter(Boolean);
     while (stack.length) { const o = stack.pop(); if (!o) continue;
-      if (o instanceof PDFRef) { const k = o.toString(); if (seen.has(k)) continue; seen.add(k); stack.push(ctx.lookup(o)); }
+      if (o instanceof PDFRef) { const k = o.toString(); if (seen.has(k) || dead.has(k)) continue; seen.add(k); stack.push(ctx.lookup(o)); }
       else if (o instanceof PDFStream) stack.push(o.dict);
       else if (o instanceof PDFDict) { for (const [, v] of o.entries()) stack.push(v); }
       else if (o instanceof PDFArray) { for (let i = 0; i < o.size(); i++) stack.push(o.get(i)); } }

@@ -366,7 +366,15 @@ td input{width:84px;padding:6px 8px}
         <div class="card kpi"><div class="l">Items traced</div><div class="v" id="kItems">0</div></div>
         <div class="card kpi accent"><div class="l">Contract amount</div><div class="v" id="kTotal">₱0</div></div>
       </div>
-      <div class="card" id="progHint" style="display:none;padding:10px 12px;font-size:12.5px;background:var(--done-soft);border-color:#bbf7d0">Pick the week, then <b>click a part on the plan</b> to mark it done, or press <b>Trace done</b> to trace only the finished portion. Tick <b>Confirm</b> per item, then <b>Save week</b>.</div>
+      <div class="card" id="progHint" style="display:none;padding:10px 12px;font-size:12.5px;background:var(--done-soft);border-color:#bbf7d0">
+        <div style="font-weight:700;margin-bottom:6px">Mark what's done on the plan</div>
+        <div class="seg" id="hlTools" style="margin-bottom:8px">
+          <button data-hl="box" class="sel"><svg viewBox="0 0 34 10" style="width:18px;height:12px"><rect x="3" y="1" width="28" height="8" rx="1.5" stroke-dasharray="4 2"/></svg>Highlight box</button>
+          <button data-hl="lasso"><svg viewBox="0 0 34 10" style="width:18px;height:12px"><path d="M3 7c4-7 10-7 14-3s9 5 14 1" stroke-dasharray="3 2"/></svg>Lasso</button>
+          <button data-hl="click"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M5 3l14 8-7 1-3 7z"/></svg>Click part</button>
+        </div>
+        <div class="muted" id="hlHelp">Drag a box over the finished zone — every part inside is detected automatically, including partial pipe runs and areas.</div>
+      </div>
       <div class="card draft" id="draftCard" style="display:none">
         <div class="dh"><div class="sw" id="dSw"><svg viewBox="0 0 24 24" id="dIcon"></svg></div><div><b id="dTitle">New linear item</b><small id="dSub">Name it first, then trace it on the plan</small></div></div>
         <div class="field"><label>Item name</label><input type="text" id="dName" placeholder="e.g. 50mm PVC sanitary line"></div>
@@ -404,7 +412,7 @@ td input{width:84px;padding:6px 8px}
 
     <!-- BILLING REPORT (overlay) -->
     <div class="report" id="report">
-      <div class="rh"><b style="font-size:14px">Billing report</b><select id="billWeek" style="margin-left:auto"></select><button class="btn" id="csvBtn" title="Export CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>CSV</button><button class="btn" onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M6 14h12v7H6z"/></svg>Print</button><button class="btn" id="reportClose">✕</button></div>
+      <div class="rh" style="flex-wrap:wrap"><button class="btn" id="reportClose"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><b style="font-size:14px">Billing report</b><div class="spacer"></div><button class="btn" id="csvBtn" title="Export CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>CSV</button><button class="btn" onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M6 14h12v7H6z"/></svg>Print</button><select id="billWeek" style="width:100%"></select></div>
       <div class="rb">
         <div class="kpis">
           <div class="card kpi"><div class="l">Contract</div><div class="v" id="bContract">₱0</div></div>
@@ -665,6 +673,19 @@ $('#rbCsv').onclick = () => $('#csvBtn').click();
 document.querySelectorAll('.acc .ah').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
 /* ---- pan: middle-button drag anywhere, or left-drag in Select mode ---- */
 let pan = null;
+let hlDrag = null;
+ov.addEventListener('mousedown', e => {
+  if (e.button !== 0 || S.tool !== 'hlbox' || S.mode !== 'progress') return;
+  hlDrag = { a: toPage(e), b: toPage(e) }; S.hl1 = null; e.preventDefault();
+});
+window.addEventListener('mousemove', e => { if (!hlDrag) return; hlDrag.b = toPage(e); S.hl1 = rectPoly(hlDrag.a, hlDrag.b); draw(); });
+window.addEventListener('mouseup', e => {
+  if (!hlDrag) return; const d = hlDrag; hlDrag = null; d.b = toPage(e);
+  const poly = rectPoly(d.a, d.b); S.hl1 = null;
+  if (Math.abs(d.a.x - d.b.x) < 3 && Math.abs(d.a.y - d.b.y) < 3) { S.suppressClick = false; const h = hitTestPart(d.a); if (h) markPart(h.itemId, h.idx); return; }
+  S.suppressClick = true; applyHighlight(poly);
+});
+function rectPoly(a, b) { return [{ x: a.x, y: a.y }, { x: b.x, y: a.y }, { x: b.x, y: b.y }, { x: a.x, y: b.y }]; }
 stage.addEventListener('mousedown', e => {
   const mid = e.button === 1, sel = e.button === 0 && S.tool === 'select' && !S.pts.length;
   if (!mid && !sel) return;
@@ -717,6 +738,8 @@ function draw() {
     it.parts.forEach((pts, i) => drawShape(it.type, pts, it.color, active, i === it.parts.length - 1 ? it.name : null, false, it.style, it.type === 'count' ? it.parts.slice(0, i).reduce((n, p) => n + p.length, 0) : 0, S.selPart && S.selPart.itemId === it.itemId && S.selPart.idx === i));
   });
   if (S.mode === 'progress') drawProgress();
+  if (S.hl1) drawZone(S.hl1);
+  if (S.tool === 'hllasso' && S.pts.length) { const live = S.mouse ? [...S.pts, S.mouse] : S.pts; drawZone(live, true); }
   if (S.dim) drawDim(S.dim);
   if (S.pts.length) {
     const live = S.mouse ? [...S.pts, S.mouse] : S.pts;
@@ -733,11 +756,82 @@ function drawProgress() {
       if (it.type === 'count') { pts.forEach(p => { octx.beginPath(); octx.arc(p.x * z, p.y * z, 12, 0, Math.PI * 2); octx.fillStyle = col; octx.fill(); octx.strokeStyle = '#fff'; octx.lineWidth = 2.5; octx.beginPath(); octx.moveTo(p.x * z - 5, p.y * z); octx.lineTo(p.x * z - 1, p.y * z + 4); octx.lineTo(p.x * z + 6, p.y * z - 4); octx.stroke(); }); }
       else { octx.beginPath(); pts.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); if (it.type !== 'linear' && pts.length > 2) { octx.closePath(); octx.fill(); } octx.stroke(); }
       octx.restore(); };
-    it.parts.forEach((pts, idx) => { if (prev.has(idx)) paint(pts, 'rgb(21,128,61)'); else if (e && e.doneParts.has(idx)) paint(pts, 'rgb(22,163,74)'); });
+    const pz = prevZones(it.itemId, wk), cz = (e && e.zones) || [];
+    it.parts.forEach((pts, idx) => {
+      if (prev.has(idx)) { paint(pts, 'rgb(21,128,61)'); return; } if (e && e.doneParts.has(idx)) { paint(pts, 'rgb(22,163,74)'); return; }
+      if (!pz.length && !cz.length) return;
+      const cv = coverage(it, idx, cz, pz);
+      if (it.type === 'count') { if (cv.before.length) paint(cv.before, 'rgb(21,128,61)'); if (cv.now.length) paint(cv.now, 'rgb(22,163,74)'); }
+      else if (it.type === 'linear') { cv.before.forEach(pc => paint(pc, 'rgb(21,128,61)')); cv.now.forEach(pc => paint(pc, 'rgb(22,163,74)')); }
+      else if (cv.fNow > 0 || cv.fBefore > 0) { octx.save(); octx.globalAlpha = 0.3 + 0.5 * Math.min(1, cv.fNow + cv.fBefore); paint(pts, cv.fNow > 0 ? 'rgb(22,163,74)' : 'rgb(21,128,61)', [6, 6]); octx.restore(); const c = pts.reduce((a, p) => ({ x: a.x + p.x / pts.length, y: a.y + p.y / pts.length }), { x: 0, y: 0 }); const rc = R(c); octx.save(); octx.font = '700 11px Inter'; octx.fillStyle = '#15803d'; octx.textAlign = 'center'; octx.fillText(Math.round((cv.fNow + cv.fBefore) * 100) + '% done' + (cv.fBefore > 0 && cv.fNow > 0 ? ' (+' + Math.round(cv.fNow * 100) + '% this week)' : ''), rc.x * z, rc.y * z + 16); octx.restore(); }
+    });
+
     prevTraced.forEach(pts => paint(pts, 'rgb(21,128,61)'));
     if (e) e.traced.forEach(pts => paint(pts, 'rgb(22,163,74)', [10, 6]));
   });
+  // this week's highlight zones (drawn once, even if several items share them)
+  const seen = new Set(); Object.values(S.week.entries).forEach(e => (e.zones || []).forEach(zn => { const k = JSON.stringify(zn); if (seen.has(k)) return; seen.add(k); const rp = zn.map(R); octx.save(); octx.strokeStyle = 'rgba(202,138,4,.6)'; octx.fillStyle = 'rgba(250,204,21,.08)'; octx.lineWidth = 1.5; octx.setLineDash([6, 5]); octx.beginPath(); rp.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); octx.closePath(); octx.fill(); octx.stroke(); octx.restore(); }));
   if (S.progTrace && S.pts.length) { const live = S.mouse ? [...S.pts, S.mouse] : S.pts; drawShape(S.tool, live, '#16a34a', true, null, true, 'solid', 0); }
+}
+function drawZone(pts, open) {
+  const z = renderedZoom; const rp = pts.map(R); octx.save(); octx.fillStyle = 'rgba(250,204,21,.22)'; octx.strokeStyle = '#ca8a04'; octx.lineWidth = 2; octx.setLineDash([8, 5]);
+  octx.beginPath(); rp.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); if (!open || rp.length > 2) octx.closePath(); octx.fill(); octx.stroke(); octx.restore();
+}
+/* ---- auto-detect what a highlighted zone covers ---- */
+function clipPolylineToPoly(pts, poly) { // returns pieces (polylines) of pts that lie inside poly, by fine sampling
+  const pieces = []; let cur = [];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], L = dist(a, b), n = Math.max(2, Math.ceil(L / 2));
+    for (let k = (i === 1 ? 0 : 1); k <= n; k++) { const t = k / n, p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; if (pointInPoly(p, poly)) cur.push(p); else if (cur.length > 1) { pieces.push(cur); cur = []; } else cur = []; }
+  }
+  if (cur.length > 1) pieces.push(cur); return pieces;
+}
+function areaFractionInPoly(part, poly) {
+  const xs = part.map(p => p.x), ys = part.map(p => p.y); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const N = 48; let inPart = 0, inBoth = 0;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const p = { x: x0 + (x1 - x0) * (i + .5) / N, y: y0 + (y1 - y0) * (j + .5) / N }; if (pointInPoly(p, part)) { inPart++; if (pointInPoly(p, poly)) inBoth++; } }
+  return inPart ? inBoth / inPart : 0;
+}
+const inZones = (p, zones) => zones.some(z => pointInPoly(p, z));
+const covMemo = new Map(); S.zoneVer = 0;
+function prevZones(itemId, wk) { return S.progress.filter(p => p.itemId === itemId && p.weekEnding < wk).flatMap(p => p.geometry?.zones || []); }
+/* coverage of one part by this week's zones, excluding what earlier weeks' zones already covered */
+function coverage(it, idx, cur, prev) {
+  const key = it.itemId + '|' + idx + '|' + S.zoneVer + '|' + S.week.date + '|' + cur.length + '|' + prev.length;
+  if (covMemo.has(key)) return covMemo.get(key);
+  const part = it.parts[idx]; const hit = p => inZones(p, cur) && !inZones(p, prev); const was = p => inZones(p, prev);
+  let out;
+  if (it.type === 'count') { const now = part.filter(hit), before = part.filter(was); out = { qty: now.length, now, before }; }
+  else if (it.type === 'linear') {
+    const pieces = (pred) => { const res = []; let c = [];
+      for (let i = 1; i < part.length; i++) { const A = part[i - 1], B = part[i], L = dist(A, B), n = Math.max(2, Math.ceil(L / 2));
+        for (let k = (i === 1 ? 0 : 1); k <= n; k++) { const t = k / n, q = { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t }; if (pred(q)) c.push(q); else { if (c.length > 1) res.push(c); c = []; } } }
+      if (c.length > 1) res.push(c); return res; };
+    const now = pieces(hit), before = pieces(was); out = { qty: now.reduce((s, pc) => s + measure('linear', pc), 0), now, before };
+  } else {
+    const xs = part.map(p => p.x), ys = part.map(p => p.y); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const N = 40; let inPart = 0, nowN = 0, befN = 0;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const q = { x: x0 + (x1 - x0) * (i + .5) / N, y: y0 + (y1 - y0) * (j + .5) / N }; if (!pointInPoly(q, part)) continue; inPart++; if (hit(q)) nowN++; else if (was(q)) befN++; }
+    const fNow = inPart ? nowN / inPart : 0, fBefore = inPart ? befN / inPart : 0;
+    out = { qty: measure(it.type, part, it.depth) * fNow, fNow, fBefore };
+  }
+  covMemo.set(key, out); return out;
+}
+function applyHighlight(poly) {
+  if (!S.week.date) return toast('Pick the week-ending date first');
+  pushHistory();
+  const found = [];
+  S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => {
+    const e0 = S.week.entries[it.itemId]; const prev = prevZones(it.itemId, S.week.date); const cur = [...((e0 && e0.zones) || []), poly];
+    const prevDP = prevDoneParts(it.itemId, S.week.date);
+    let gain = 0; it.parts.forEach((part, idx) => { if (prevDP.has(idx) || (e0 && e0.doneParts.has(idx))) return; const before = e0 ? coverage(it, idx, e0.zones || [], prev).qty : 0; S.zoneVer++; gain += coverage(it, idx, cur, prev).qty - before; });
+    S.zoneVer++;
+    if (gain <= 0.0005) return;
+    const e = entryFor(it.itemId); e.zones = e.zones || []; e.zones.push(poly); e.manual = null; e.dirty = true; e.confirmed = false;
+    found.push(it.name + ' +' + fmt(gain, it.type === 'count' ? 0 : 2) + ' ' + it.unit);
+  });
+  S.zoneVer++; draw(); renderItems();
+  toast(found.length ? 'Detected: ' + found.join(' · ') : 'Nothing new inside that zone');
 }
 function drawDim(pts) {
   if (pts.length < 2) { drawShape('linear', pts, '#475569', true, null, true, 'solid', 0); return; }
@@ -777,7 +871,7 @@ function pushHistory() { H.undo.push(snap()); if (H.undo.length > 80) H.undo.shi
 function updateUndoUI() { $('#undoBtn').disabled = !H.undo.length; $('#redoBtn').disabled = !H.redo.length; }
 async function restore(json) {
   const st = JSON.parse(json); const before = S.items;
-  S.items = st.items; S.week = deserWeek(st.week); S.hl = st.hl; S.selPart = null; if (S.draft) closeDraft(); if (S.progTrace) stopProgTrace();
+  S.items = st.items; S.week = deserWeek(st.week); S.hl = st.hl; S.selPart = null; S.zoneVer++; if (S.draft) closeDraft(); if (S.progTrace) stopProgTrace();
   // sync the Sheet with what changed
   const bMap = new Map(before.map(i => [i.itemId, JSON.stringify(i)]));
   for (const it of S.items) if (bMap.get(it.itemId) !== JSON.stringify(it)) { const payload = { ...it, geometry: { page: it.page, parts: it.parts }, assembly: JSON.stringify(it.assembly || []) }; delete payload.parts; await api('saveItem', payload); }
@@ -789,7 +883,7 @@ async function redo() { if (!H.redo.length) return toast('Nothing to redo'); H.u
 $('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
 
 /* ================= TOOLS & SKETCHING ================= */
-const HINTS = { dimension: 'Click two points to measure · Esc clears', select: 'Drag to pan · scroll to zoom · click an item to select it', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click finishes this part · Esc cancels', area: 'Click the corners · Enter / double-click closes the shape', volume: 'Trace the footprint · depth is taken from the item', count: 'Click each piece · Enter when done' };
+const HINTS = { hlbox: 'Drag a box over the finished zone · Esc cancels', hllasso: 'Click around the finished zone · Enter closes · Esc cancels', dimension: 'Click two points to measure · Esc clears', select: 'Drag to pan · scroll to zoom · click an item to select it', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click finishes this part · Esc cancels', area: 'Click the corners · Enter / double-click closes the shape', volume: 'Trace the footprint · depth is taken from the item', count: 'Click each piece · Enter when done' };
 document.querySelectorAll('.tool[data-tool]').forEach(b => b.onclick = () => {
   const t = b.dataset.tool;
   if (t === 'select' || t === 'calibrate' || t === 'dimension') { closeDraft(); setTool(t); return; }
@@ -810,6 +904,7 @@ ov.addEventListener('click', e => {
   if (S.suppressClick) { S.suppressClick = false; return; } // it was a drag-pan, not a click
   if (!S.pdfDoc && !S.img) return;
   const p = toPage(e);
+  if (S.tool === 'hlbox') return;
   if (S.tool === 'select') {
     if (S.mode === 'progress') { const h = hitTestPart(p); if (h) markPart(h.itemId, h.idx); else { S.progSel = null; renderItems(); draw(); } return; }
     const h = hitTestPart(p); S.hl = h ? h.itemId : null; S.selPart = h;
@@ -818,6 +913,7 @@ ov.addEventListener('click', e => {
   }
   S.pts.push(p);
   if (S.tool === 'calibrate' && S.pts.length === 2) { S.pending = { pts: S.pts.slice() }; S.pts = []; draw(); openCal(); return; }
+  if (S.tool === 'hllasso') { draw(); return; }
   if (S.tool === 'dimension' && S.pts.length === 2) { S.dim = S.pts.slice(); S.pts = []; S.mouse = null; draw(); $('#live').textContent = fmt(measure('linear', S.dim), 3) + ' ' + UNITS.linear; return; }
   draw(); liveReadout();
 });
@@ -828,7 +924,7 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
   if ((e.key === 'Delete') && S.selPart && S.mode === 'takeoff' && !S.draft) { deletePart(S.selPart.itemId, S.selPart.idx); return; }
   if (e.key === 'Enter') finishSketch();
-  if (e.key === 'Escape') { if (S.pts.length) cancelSketch(); else if (S.progTrace) stopProgTrace(); else if (S.dim) { S.dim = null; draw(); } else if (S.draft) closeDraft(); }
+  if (e.key === 'Escape') { if ($('#report').classList.contains('open')) { $('#report').classList.remove('open'); return; } if (S.hl1) { S.hl1 = null; draw(); return; } if (S.pts.length) cancelSketch(); else if (S.progTrace) stopProgTrace(); else if (S.dim) { S.dim = null; draw(); } else if (S.draft) closeDraft(); }
   if (e.key === 'Backspace' && S.pts.length) { S.pts.pop(); draw(); }
 });
 function liveReadout() {
@@ -843,6 +939,7 @@ function liveReadout() {
 }
 async function finishSketch() {
   const t = S.tool, n = S.pts.length;
+  if (t === 'hllasso') { if (n < 3) return toast('Click at least 3 points around the zone'); const poly = S.pts.slice(); S.pts = []; S.mouse = null; applyHighlight(poly); return; }
   if (t === 'select' || t === 'calibrate' || t === 'dimension' || !n || (!S.draft && !S.progTrace)) return;
   if (n > 1 && dist(S.pts[n - 1], S.pts[n - 2]) < 1) S.pts.pop(); // dblclick duplicate
   if (t === 'linear' && S.pts.length < 2) return toast('Need at least 2 points');
@@ -1035,13 +1132,13 @@ document.querySelectorAll('#unitChoice .opt').forEach(o => o.onclick = () => sel
 document.querySelectorAll('#scaleChoice .opt').forEach(o => o.onclick = () => { if (o.dataset.s === 'ratio' && !isPdfName(W.file?.name)) return toast('Images need calibration'); selOpt('#scaleChoice', o.dataset.s, 's'); });
 $('#ratioIn').onclick = e => e.stopPropagation();
 $('#wBack').onclick = () => showWelcome(1);
-$('#newPlanBtn').onclick = () => showWelcome(1);
+$('#newPlanBtn').onclick = () => { rememberPlan(''); showWelcome(1); };
 $('#wOpen').onclick = async () => {
   if (!W.b64) return showWelcome(1);
   const btn = $('#wOpen'); btn.innerHTML = '<span class="spin"></span> Uploading…';
   try {
     const plan = await api('savePlan', { name: W.file.name, base64: W.b64, mimeType: W.file.type, units: W.units });
-    await refreshPlans(); $('#planSel').value = plan.planId;
+    await refreshPlans(); $('#planSel').value = plan.planId; rememberPlan(plan.planId);
     S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
     S.plan = S.plansCache.find(p => p.planId === plan.planId) || plan; S.units = W.units; S.page = 1; S.rot = 0; S.hl = null; S.selPart = null; cancelSketch();
     await loadDoc(W.b64, W.file.name);
@@ -1069,7 +1166,9 @@ function renderExisting() {
   $('#existing').querySelectorAll('[data-delplan]').forEach(b => b.onclick = async () => { const p = list.find(x => x.planId === b.dataset.delplan); if (!confirm('Delete "' + p.name + '" and all its tracings? This cannot be undone.')) return; b.innerHTML = '<span class="spin"></span>'; await api('deletePlan', p.planId); if (S.plan?.planId === p.planId) S.plan = null; await refreshPlans(); toast('Plan deleted'); });
 }
 $('#planSel').onchange = e => e.target.value && openPlan(e.target.value);
+function rememberPlan(id) { try { localStorage.setItem('planbill_last_' + (DEFAULT_API_URL || API_URL || 'demo'), id || ''); } catch (e) {} }
 async function openPlan(planId, b64) {
+  rememberPlan(planId);
   S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
   S.plan = S.plansCache.find(p => p.planId === planId); S.units = (S.plan.units === 'ft') ? 'ft' : 'm'; S.page = Number(S.plan.page) || 1; S.rot = Number(S.plan.rotation) || 0; S.hl = null; S.selPart = null; cancelSketch();
   hideWelcome(); $('#stageInner').style.opacity = .3;
@@ -1091,6 +1190,16 @@ const doneBefore = (id, wk) => S.progress.filter(p => p.itemId === id && (!wk ||
 const doneOn = (id, wk) => S.progress.filter(p => p.itemId === id && p.weekEnding === wk).reduce((s, p) => s + progQ(p), 0);
 const doneAll = id => doneBefore(id, null);
 const prevDoneParts = (id, wk) => new Set(S.progress.filter(p => p.itemId === id && p.weekEnding < wk).flatMap(p => (p.geometry?.doneParts) || []));
+let hlMode = 'box';
+document.querySelectorAll('#hlTools button').forEach(b => b.onclick = () => { hlMode = b.dataset.hl; document.querySelectorAll('#hlTools button').forEach(x => x.classList.toggle('sel', x === b)); applyHlMode(); });
+function applyHlMode() {
+  if (S.mode !== 'progress') return;
+  if (S.progTrace) stopProgTrace();
+  const help = { box: 'Drag a box over the finished zone — every part inside is detected automatically, including partial pipe runs and areas.', lasso: 'Click around the finished zone, press Enter to close it — parts inside are detected automatically.', click: 'Click a single part to mark it done; click again to unmark.' };
+  $('#hlHelp').textContent = help[hlMode];
+  S.pts = []; S.tool = hlMode === 'box' ? 'hlbox' : hlMode === 'lasso' ? 'hllasso' : 'select';
+  ov.style.cursor = S.tool === 'select' ? 'grab' : 'crosshair'; hint(HINTS[S.tool] || 'Progress: click a part on the plan to mark it done this week'); draw();
+}
 function setMode(m) {
   S.mode = m; S.progSel = null; if (S.progTrace) stopProgTrace();
   document.querySelectorAll('.mode').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
@@ -1098,7 +1207,7 @@ function setMode(m) {
   $('#takeKpis').style.display = m === 'takeoff' ? 'grid' : 'none';
   $('#progHint').style.display = m === 'progress' ? 'block' : 'none';
   document.querySelectorAll('.tool[data-tool]').forEach(b => { if (!['select', 'calibrate', 'dimension'].includes(b.dataset.tool)) b.classList.toggle('locked', m === 'progress'); });
-  if (m === 'progress') { closeDraft(); loadWeek($('#weekEnd').value); hint('Progress: click a part on the plan to mark it done this week'); } else { hint(''); }
+  if (m === 'progress') { closeDraft(); loadWeek($('#weekEnd').value); applyHlMode(); } else { S.tool = 'select'; ov.style.cursor = 'grab'; hint(''); }
   renderItems(); draw();
 }
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => setMode(b.dataset.mode));
@@ -1112,15 +1221,16 @@ $('#printBtn').onclick = () => { openReport(); setTimeout(() => window.print(), 
 /* week entries kept in memory until saved */
 function loadWeek(wk) {
   S.week = { date: wk, entries: {} };
-  S.progress.filter(p => p.weekEnding === wk).forEach(p => { S.week.entries[p.itemId] = { doneParts: new Set(p.geometry?.doneParts || []), traced: p.geometry?.traced || [], manual: (p.geometry && (p.geometry.doneParts?.length || p.geometry.traced?.length)) ? null : progQ(p), confirmed: true, dirty: false }; });
+  S.progress.filter(p => p.weekEnding === wk).forEach(p => { const g = p.geometry || {}; const hasGeo = (g.doneParts?.length || g.traced?.length || g.zones?.length); S.week.entries[p.itemId] = { doneParts: new Set(g.doneParts || []), traced: g.traced || [], zones: g.zones || [], manual: hasGeo ? null : progQ(p), confirmed: true, dirty: false }; }); S.zoneVer++;
 }
-function entryFor(id) { return S.week.entries[id] || (S.week.entries[id] = { doneParts: new Set(), traced: [], manual: null, confirmed: false, dirty: false }); }
+function entryFor(id) { return S.week.entries[id] || (S.week.entries[id] = { doneParts: new Set(), traced: [], zones: [], manual: null, confirmed: false, dirty: false }); }
 function weekQty(it) {
   const e = S.week.entries[it.itemId]; if (!e) return 0;
   const before = doneBefore(it.itemId, S.week.date), remaining = Math.max(0, it.qty - before);
   if (e.manual != null) return Math.min(e.manual, remaining * 1.0001);
   let q = 0; e.doneParts.forEach(i => { if (it.parts[i]) q += measure(it.type, it.parts[i], it.depth); });
   e.traced.forEach(pts => q += measure(it.type, pts, it.depth));
+  if (e.zones && e.zones.length) { const prev = prevZones(it.itemId, S.week.date), prevDP = prevDoneParts(it.itemId, S.week.date); it.parts.forEach((part, idx) => { if (e.doneParts.has(idx) || prevDP.has(idx)) return; q += coverage(it, idx, e.zones, prev).qty; }); }
   return Math.min(q, remaining);
 }
 $('#weekEnd').onchange = () => { const dirty = Object.values(S.week.entries).some(e => e.dirty); if (dirty && !confirm('Unsaved marks for this week will be lost. Switch week?')) { $('#weekEnd').value = S.week.date; return; } loadWeek($('#weekEnd').value); S.progSel = null; renderItems(); draw(); };
@@ -1140,7 +1250,7 @@ function startProgTrace(itemId) {
   hint('Trace only the DONE portion of "' + it.name + '" · Enter finishes · Esc stops');
   renderItems();
 }
-function stopProgTrace() { S.progTrace = null; S.pts = []; S.tool = 'select'; ov.style.cursor = 'grab'; hint('Progress: click a part on the plan to mark it done this week'); renderItems(); draw(); }
+function stopProgTrace() { S.progTrace = null; S.pts = []; S.tool = hlMode === 'box' ? 'hlbox' : hlMode === 'lasso' ? 'hllasso' : 'select'; ov.style.cursor = S.tool === 'select' ? 'grab' : 'crosshair'; hint(HINTS[S.tool] || 'Progress: click a part on the plan to mark it done this week'); renderItems(); draw(); }
 async function commitProgTrace(part) {
   pushHistory(); const e = entryFor(S.progTrace); e.traced.push(part); e.manual = null; e.dirty = true; e.confirmed = false;
   renderItems(); draw(); const it = S.items.find(i => i.itemId === S.progTrace); toast('Done so far: ' + fmt(weekQty(it), it.type === 'count' ? 0 : 2) + ' ' + it.unit);
@@ -1148,11 +1258,11 @@ async function commitProgTrace(part) {
 async function confirmEntry(itemId) {
   const it = S.items.find(i => i.itemId === itemId); const e = entryFor(itemId); if (!S.week.date) return toast('Pick the week-ending date first');
   const q = Number(weekQty(it).toFixed(3));
-  const payload = { itemId, weekEnding: S.week.date, qtyDone: q, geometry: { doneParts: [...e.doneParts], traced: e.traced } };
+  const payload = { itemId, weekEnding: S.week.date, qtyDone: q, geometry: { doneParts: [...e.doneParts], traced: e.traced, zones: e.zones || [] } };
   await api('saveProgressBatch', [payload]);
   const k = S.progress.find(p => p.itemId === itemId && p.weekEnding === S.week.date);
   if (k) { k.qtyDone = q; k.geometry = payload.geometry; } else S.progress.push({ progressId: uid('PRG'), ...payload });
-  e.confirmed = true; e.dirty = false; renderItems(); renderTree(); draw();
+  e.confirmed = true; e.dirty = false; S.zoneVer++; renderItems(); renderTree(); draw();
 }
 $('#saveProg').onclick = async () => {
   if (!S.week.date) return toast('Pick the week-ending date first');
@@ -1247,7 +1357,7 @@ function renderProgressList(list) {
     const it = S.items.find(i => i.itemId === id); S.progSel = id; S.hl = id; if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw(); renderItems(); renderTree();
   });
   list.querySelectorAll('input[data-wq]').forEach(inp => {
-    inp.onchange = () => { pushHistory(); const e = entryFor(inp.dataset.wq); const v = inp.value === '' ? null : Number(inp.value); e.manual = v; if (v == null) { e.doneParts.clear(); e.traced = []; } e.dirty = true; e.confirmed = false; renderItems(); draw(); };
+    inp.onchange = () => { pushHistory(); const e = entryFor(inp.dataset.wq); const v = inp.value === '' ? null : Number(inp.value); e.manual = v; if (v == null) { e.doneParts.clear(); e.traced = []; e.zones = []; S.zoneVer++; } e.dirty = true; e.confirmed = false; renderItems(); draw(); };
     inp.onclick = ev => ev.stopPropagation();
   });
 }
@@ -1301,7 +1411,9 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
   $('#connBtn').onclick = connectApi;
   if (HAS_GAS || DEFAULT_API_URL) $('#connBtn').style.display = 'none';
   updateConnPill(); renderTree(); loadWeek($('#weekEnd').value); renderStrip();
-  await refreshPlans(); showWelcome(1);
+  await refreshPlans();
+  const last = localStorage.getItem('planbill_last_' + (DEFAULT_API_URL || API_URL || 'demo'));
+  if (last && (S.plansCache || []).some(p => p.planId === last)) { $('#planSel').value = last; try { await openPlan(last); } catch (e) { showWelcome(1); } } else showWelcome(1);
   if (!HAS_GAS && !API_URL) toast('Demo mode — press Connect and paste your Apps Script URL to save for real');
 })();
 

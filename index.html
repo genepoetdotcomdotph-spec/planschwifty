@@ -171,13 +171,21 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .weekbar label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
 .panelbody{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 .bphoto{padding:12px 12px 0;background:var(--done-soft)}
-.btn.ghosty{padding:4px 9px;font-size:11.5px;background:#fff}.btn.ghosty svg{width:14px;height:14px}
+.ib{width:32px;height:32px;flex:none;border-radius:9px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;transition:background .2s,border-color .2s}
+.ib:hover{border-color:#94a3b8;background:var(--bg)}.ib:disabled{opacity:.4;cursor:default}
+.ib svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.weekbar .bl{display:flex;flex-direction:column;line-height:1.15}.weekbar .bl b{font-size:13px}.weekbar .bl small{font-size:11.5px;color:var(--muted)}
+.seg.icons button{padding:6px 8px}.seg.icons svg{width:16px;height:16px}
+.vlabel{font-size:12px;font-weight:600;color:#1e3a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.btn.nb{padding:6px 10px;font-size:12px;white-space:nowrap}.btn.nb svg{width:14px;height:14px}
+.newrow input[type=number]{width:58px;padding:6px 8px;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:9px}
+.newrow .btn{padding:6px 12px;font-size:12px}
 .viewbar{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:#eff6ff}
 .viewbar .vh{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px}.viewbar .vh svg{width:16px;height:16px;stroke:#2563eb;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .viewbar .status{margin-left:0;border-color:#bfdbfe;color:#1d4ed8}
-.vseg{display:grid!important;grid-template-columns:1fr 1.3fr 1.2fr}.vseg button{justify-content:center}
 .viewbar .vl{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
-.viewbar select,.viewbar input[type=date]{flex:1;min-width:0;padding:6px 8px;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.viewbar select{flex:0 1 150px;min-width:0;padding:6px 8px;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.viewbar input[type=date]{flex:1;min-width:0;padding:6px 8px;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:9px;background:#fff}
 .vsum{font-size:12px;color:#1e3a8a;background:#fff;border:1px solid #bfdbfe;border-radius:10px;padding:7px 10px;line-height:1.45}.vsum b{font-variant-numeric:tabular-nums}
 .legend em{font-style:normal;color:var(--muted)}
 .bpview{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#0f172a;box-shadow:var(--shadow)}
@@ -505,10 +513,19 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
   <!-- PANEL -->
   <aside class="panel">
     <div class="viewbar" id="viewBar" style="display:none">
-      <div class="wrow"><span class="vh"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Progress view</span><span class="status">Read-only</span><div class="spacer"></div><button class="btn" id="viewClose">Mark a billing</button></div>
-      <div class="seg mini vseg" id="viewKind"><button data-v="latest" class="sel">Latest</button><button data-v="upto">Up to billing</button><button data-v="range">Date range</button></div>
-      <div class="wrow" id="vUptoRow" style="display:none"><label class="vl">Show billings 1 to</label><select id="vUpto"></select></div>
+      <div class="wrow">
+        <div class="seg mini icons" id="viewKind">
+          <button data-v="latest" class="sel" title="Latest — everything billed so far"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></button>
+          <button data-v="upto" title="Up to a billing"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h13M4 17h16"/></svg></button>
+          <button data-v="range" title="Date range"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></button>
+        </div>
+        <select id="vUpto" title="Show billings 1 to this one" style="display:none"></select>
+        <div class="spacer"></div>
+        <button class="ib" id="vEditBtn" title="Edit this billing"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M12 8l4 4"/></svg></button>
+        <button class="btn primary nb" id="vNewBtn" title="Start the next billing"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New billing</button>
+      </div>
       <div class="wrow" id="vRangeRow" style="display:none"><label class="vl">From</label><input type="date" id="vFrom"><label class="vl">to</label><input type="date" id="vTo"></div>
+      <div class="wrow newrow" id="vNewRow" style="display:none"><label class="vl">Billing</label><input type="number" id="nbNo" min="1" step="1"><input type="date" id="nbDate"><button class="btn primary" id="nbStart">Start</button><button class="ib" id="nbCancel" title="Cancel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="vsum" id="vSum"></div>
     </div>
     <div class="bphoto" id="bPhoto" style="display:none">
@@ -517,9 +534,8 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
     </div>
     <div class="weekbar" id="weekBar" style="display:none">
       <div class="wrow">
-        <button class="billpick" id="billPick" title="Change billing"><b id="billNoL">Choose billing</b><small id="billDateL"></small><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="ib" id="billPick" title="Back to the progress view"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bl"><b id="billNoL">Billing</b><small id="billDateL"></small></div><svg style="display:none" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
         <span class="status" id="billStatus">Draft</span>
-        <button class="btn ghosty" id="viewOpen" title="See accumulated progress (read-only)"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>View</button>
       </div>
       <div class="wrow">
         <div class="seg mini" id="hlTools">
@@ -638,22 +654,6 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 </div>
 
 <!-- CALIBRATE MODAL -->
-<div class="modal" id="billModal">
-  <div class="card box">
-    <h3>Progress billing</h3>
-    <p>Which billing is this accomplishment for? Mark the finished work, add site photos, then Submit.</p>
-    <div class="row" style="gap:10px;align-items:flex-end">
-      <div class="field" style="flex:0 0 110px;margin:0"><label>Billing No.</label><input type="number" id="bmNo" min="1" step="1"></div>
-      <div class="field" style="flex:1;margin:0"><label>Date accomplished</label><input type="date" id="bmDate"></div>
-    </div>
-    <div id="bmList" style="margin-top:12px"></div>
-    <div class="row" style="justify-content:flex-end;margin-top:14px">
-      <button class="btn" id="bmView" style="margin-right:auto"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Just view progress</button>
-      <button class="btn" id="bmCancel">Cancel</button>
-      <button class="btn primary" id="bmStart" style="background:var(--done);border-color:var(--done)"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-7 1-3 7z"/></svg>Start marking</button>
-    </div>
-  </div>
-</div>
 <div class="modal" id="calModal">
   <div class="card box">
     <h3>Set the scale</h3>
@@ -1526,13 +1526,17 @@ function billings() {
 }
 const billLabel = d => { const b = billings().find(x => x.date === d); return b ? 'Billing ' + b.no + ' · ' + fmtDate(d) : d; };
 const fmtDate = d => { if (!d) return '—'; const t = new Date(d + 'T00:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-PH', { day: 'numeric', month: 'short', year: 'numeric' }); };
-function openBillModal() {
-  const list = billings().slice().sort((a, b) => a.no - b.no); const next = list.length ? Math.max(...list.map(b => b.no)) + 1 : 1;
-  $('#bmNo').value = next; $('#bmDate').value = new Date().toISOString().slice(0, 10);
-  $('#bmList').innerHTML = list.length ? '<div class="muted" style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">Or reopen</div>' + list.map(b => `<button class="bmrow" data-bd="${b.date}" data-bn="${b.no}"><b>Billing ${b.no}</b><span>${fmtDate(b.date)}</span><i>${billSubmitted(b.date) ? '✓ submitted' : 'draft'}</i></button>`).join('') : '';
-  $('#bmList').querySelectorAll('.bmrow').forEach(b => b.onclick = () => startBilling(Number(b.dataset.bn), b.dataset.bd));
-  $('#billModal').classList.add('open'); setTimeout(() => $('#bmDate').focus(), 200);
+function openBillModal() { openView(S.view ? S.view.kind : 'latest'); showNewRow(); }
+function showNewRow() {
+  const list = billings(); const next = list.length ? Math.max(...list.map(b => b.no)) + 1 : 1;
+  const last = list.slice().sort((a, b) => a.no - b.no).pop(); const today = new Date().toISOString().slice(0, 10);
+  $('#nbNo').value = next; $('#nbDate').value = last && last.date >= today ? '' : today; $('#vNewRow').style.display = 'flex'; $('#vNewBtn').style.display = 'none'; setTimeout(() => $('#nbDate').focus(), 50);
 }
+function hideNewRow() { $('#vNewRow').style.display = 'none'; $('#vNewBtn').style.display = ''; }
+$('#vNewBtn').onclick = showNewRow; $('#nbCancel').onclick = hideNewRow;
+$('#nbStart').onclick = () => startBilling(Math.max(1, Math.round(Number($('#nbNo').value) || 1)), $('#nbDate').value);
+$('#nbDate').onkeydown = e => { if (e.key === 'Enter') $('#nbStart').click(); };
+$('#vEditBtn').onclick = () => { const vs = viewSets(); const b = vs.strong[vs.strong.length - 1]; if (b) startBilling(b.no, b.date); };
 function startBilling(no, date) {
   if (!date) return toast('Pick the date accomplished');
   const clash = billings().find(b => b.date === date && b.no !== no); if (clash) return toast('That date is already Billing ' + clash.no);
@@ -1540,12 +1544,10 @@ function startBilling(no, date) {
   if (isNew) { const bl = billings(); const lo = bl.filter(b => b.no < no && b.date >= date).sort((a, b) => b.no - a.no)[0], hi = bl.filter(b => b.no > no && b.date <= date).sort((a, b) => a.no - b.no)[0];
     if (lo) return toast('Billing ' + no + ' must be dated after Billing ' + lo.no + ' (' + fmtDate(lo.date) + ')'); if (hi) return toast('Billing ' + no + ' must be dated before Billing ' + hi.no + ' (' + fmtDate(hi.date) + ')'); }
   const used = billings().find(b => b.no === no && b.date !== date); if (used) return toast('Billing ' + no + ' already exists (' + fmtDate(used.date) + ') — reopen it below or use the next number');
-  $('#billModal').classList.remove('open'); if (S.view) { S.view = null; $('#viewBar').style.display = 'none'; }
+  hideNewRow(); if (S.view) { S.view = null; $('#viewBar').style.display = 'none'; }
   loadWeek(date); S.week.no = no; S.photoIdx = 0; S.zoneSel = null; placeZoneBar(); $('#billNoL').textContent = 'Billing ' + no; $('#billDateL').textContent = fmtDate(date); $('#weekBar').style.display = 'flex'; syncLegend(); renderBillStatus();
   if (S.mode !== 'progress') setMode('progress'); else { S.progSel = null; applyHlMode(); renderItems(); draw(); }
 }
-$('#bmStart').onclick = () => startBilling(Math.max(1, Math.round(Number($('#bmNo').value) || 1)), $('#bmDate').value);
-$('#bmCancel').onclick = () => { $('#billModal').classList.remove('open'); if (!S.week.date && S.mode === 'progress') setMode('takeoff'); };
 /* ---- read-only progress view: Latest · Up to billing N · date range; accumulates ---- */
 function viewSets() {
   const list = billings().slice().sort((a, b) => a.no - b.no), V = S.view; let strong = [], light = [];
@@ -1553,7 +1555,7 @@ function viewSets() {
   if (V.kind === 'latest') { const last = list[list.length - 1]; strong = [last]; light = list.slice(0, -1); }
   else if (V.kind === 'upto') { const n = V.no || list[list.length - 1].no; strong = list.filter(b => b.no === n); light = list.filter(b => b.no < n); }
   else { const f = V.from || '0000', t = V.to || '9999'; strong = list.filter(b => b.date >= f && b.date <= t); light = list.filter(b => b.date < f); }
-  const label = V.kind === 'range' ? (V.from ? fmtDate(V.from) : 'Start') + ' – ' + (V.to ? fmtDate(V.to) : 'today') : strong.length ? 'Billing ' + strong.map(b => b.no).join(', ') : '—';
+  const label = V.kind === 'range' ? (V.from ? fmtDate(V.from) : 'Start') + ' – ' + (V.to ? fmtDate(V.to) : 'today') : strong.length === 1 ? 'Billing ' + strong[0].no + ' · ' + fmtDate(strong[0].date) : strong.length ? 'Billing ' + strong.map(b => b.no).join(', ') : '—';
   return { strong, light, label, list };
 }
 function viewQty(it) { // done before the period and inside it, from the saved quantities (never above the item total)
@@ -1564,25 +1566,28 @@ function viewQty(it) { // done before the period and inside it, from the saved q
   return { before, inP };
 }
 function openView(kind) {
-  if (unsavedCount() && !confirm('You have unsaved marks in Billing ' + S.week.no + '. Leave without submitting?')) return;
-  $('#billModal').classList.remove('open');
+  if (kind) S.lastViewKind = kind;
+  if (!S.view && unsavedCount() && !confirm('You have unsaved marks in Billing ' + S.week.no + '. Leave without submitting?')) return;
+  if (!S.view) { S.week = { date: '', no: null, locked: false, entries: {} }; }
   S.view = S.view || { kind: kind || 'latest' }; if (kind) S.view.kind = kind;
   if (S.mode !== 'progress') { S.mode = 'progress'; document.querySelectorAll('.mode').forEach(b => b.classList.toggle('sel', b.dataset.mode === 'progress')); }
   if (S.progTrace) stopProgTrace(); if (S.hlReview) cancelHlReview(); S.zoneSel = null; placeZoneBar(); S.pts = []; S.tool = 'select'; ov.style.cursor = 'grab';
   syncView();
 }
-function closeView() { S.view = null; S.zoneVer++; $('#viewBar').style.display = 'none'; if (S.week.date) { $('#weekBar').style.display = 'flex'; applyHlMode(); renderItems(); draw(); syncLegend(); } else openBillModal(); }
+function closeView() { /* marking starts from New billing or Edit */ }
 function syncView() {
   const V = S.view, list = billings().slice().sort((a, b) => a.no - b.no);
   $('#weekBar').style.display = 'none'; $('#viewBar').style.display = 'flex'; $('#legend').style.display = 'flex';
   document.querySelectorAll('#viewKind button').forEach(b => b.classList.toggle('sel', b.dataset.v === V.kind));
-  $('#vUptoRow').style.display = V.kind === 'upto' ? 'flex' : 'none'; $('#vRangeRow').style.display = V.kind === 'range' ? 'flex' : 'none';
-  $('#vUpto').innerHTML = list.map(b => `<option value="${b.no}">Billing ${b.no} · ${fmtDate(b.date)}</option>`).join('');
+  $('#vUpto').style.display = V.kind === 'upto' ? '' : 'none'; $('#vRangeRow').style.display = V.kind === 'range' ? 'flex' : 'none';
+  $('#vUpto').innerHTML = list.map(b => `<option value="${b.no}">Billing ${b.no} · ${fmtDate(b.date).replace(/, \d{4}$/, "")}</option>`).join('');
   if (V.kind === 'upto') { if (!V.no && list.length) V.no = list[list.length - 1].no; $('#vUpto').value = V.no; }
   if (V.kind === 'range') { $('#vFrom').value = V.from || ''; $('#vTo').value = V.to || ''; }
-  const vs = viewSets(); let contract = 0, inAmt = 0, cum = 0;
+  const vs = viewSets(); const lastB = vs.strong[vs.strong.length - 1];
+  $('#vEditBtn').disabled = !lastB; $('#vEditBtn').title = lastB ? 'Edit Billing ' + lastB.no : 'No billing to edit';
+  let contract = 0, inAmt = 0, cum = 0;
   S.items.forEach(it => { const r = rate(it), q = viewQty(it); contract += it.qty * r; inAmt += q.inP * r; cum += (q.before + q.inP) * r; });
-  $('#vSum').innerHTML = vs.strong.length ? `<b>${vs.label}</b> adds <b>${peso(inAmt)}</b> · accumulated <b>${peso(cum)}</b> of ${peso(contract)} (<b>${(contract ? cum / contract * 100 : 0).toFixed(1)}%</b>)` : 'No billings in this view.';
+  $('#vSum').innerHTML = vs.strong.length ? `${V.kind === 'latest' ? 'Latest: ' : V.kind === 'upto' ? 'Up to ' : ''}<b>${vs.label}</b> adds <b>${peso(inAmt)}</b> · accumulated <b>${peso(cum)}</b> of ${peso(contract)} (<b>${(contract ? cum / contract * 100 : 0).toFixed(1)}%</b>)` : (list.length ? 'No billings in this view.' : 'No billings yet — press <b>New billing</b> to start Billing 1.');
   hint('Progress view · read-only · drag to pan');
   S.zoneVer++; syncLegend(); renderItems(); draw();
 }
@@ -1590,12 +1595,10 @@ function syncLegend() {
   if (S.view) { const vs = viewSets(); $('#legCur').textContent = vs.label; $('#legCurT').textContent = vs.strong.length > 1 || S.view.kind === 'range' ? '' : '(in view)'; $('#legPrev').textContent = 'Earlier billings'; $('#legHl').style.display = 'none'; }
   else { $('#legCur').textContent = 'Billing ' + (S.week.no || ''); $('#legCurT').textContent = '(this one)'; $('#legPrev').textContent = 'Previous billings'; $('#legHl').style.display = ''; }
 }
-document.querySelectorAll('#viewKind button').forEach(b => b.onclick = () => { S.view.kind = b.dataset.v; syncView(); });
+document.querySelectorAll('#viewKind button').forEach(b => b.onclick = () => { S.view.kind = b.dataset.v; S.lastViewKind = b.dataset.v; syncView(); });
 $('#vUpto').onchange = () => { S.view.no = Number($('#vUpto').value); syncView(); };
 $('#vFrom').onchange = () => { S.view.from = $('#vFrom').value; syncView(); };
 $('#vTo').onchange = () => { S.view.to = $('#vTo').value; syncView(); };
-$('#viewOpen').onclick = () => openView('latest'); $('#viewClose').onclick = closeView;
-$('#bmView').onclick = () => openView('latest');
 function drawView() {
   const vs = viewSets(), z = renderedZoom; const sd = new Set(vs.strong.map(b => b.date)), ld = new Set(vs.light.map(b => b.date));
   S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => {
@@ -1625,7 +1628,7 @@ function renderViewList(list) {
   }).join('') || '<div class="hintcard"><b>No items yet.</b></div>';
   list.querySelectorAll('.pitem').forEach(el => el.onclick = () => { const it = S.items.find(i => i.itemId === el.dataset.pid); S.hl = it.itemId; if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw(); renderTree(); });
 }
-$('#billPick').onclick = () => { if (unsavedCount() && !confirm('You have unsaved marks in Billing ' + S.week.no + '. Leave without submitting?')) return; openBillModal(); };
+$('#billPick').onclick = () => openView(S.lastViewKind || 'latest');
 /* marks stay local until Submit; a submitted billing is locked until Edit */
 const unsavedCount = () => Object.values(S.week.entries).filter(e => e.dirty).length;
 function billSubmitted(date) { return S.progress.some(p => p.weekEnding === date && /submitted/i.test(p.remarks || '')); }
@@ -1672,7 +1675,7 @@ function setMode(m) {
   if (m !== 'progress') { S.view = null; $('#viewBar').style.display = 'none'; }
   $('#weekBar').style.display = m === 'progress' && !S.view ? 'flex' : 'none'; $('#legend').style.display = m === 'progress' ? 'flex' : 'none';
   document.querySelectorAll('.tool[data-tool]').forEach(b => { if (!['select', 'calibrate', 'dimension'].includes(b.dataset.tool)) b.classList.toggle('locked', m === 'progress'); });
-  if (m === 'progress') { closeDraft(); if (S.view) return syncView(); if (!S.week.date) { renderItems(); draw(); openBillModal(); return; } applyHlMode(); } else { S.tool = 'select'; ov.style.cursor = 'grab'; hint(''); }
+  if (m === 'progress') { closeDraft(); S.view = S.view || { kind: 'latest' }; S.tool = 'select'; ov.style.cursor = 'grab'; return syncView(); } else { S.tool = 'select'; ov.style.cursor = 'grab'; hint(''); }
   renderItems(); draw();
 }
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => { if (S.mode === 'progress' && b.dataset.mode !== 'progress' && unsavedCount() && !confirm('You have unsaved marks in Billing ' + S.week.no + '. Leave without submitting?')) return; setMode(b.dataset.mode); });

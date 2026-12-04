@@ -1615,10 +1615,11 @@ $('#wOpen').onclick = async () => {
   } catch (e) { toast('Could not open: ' + (e.message || e)); }
   btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>Open plan';
 };
+function fillPlanSel(plans) { const sel = $('#planSel'); sel.innerHTML = '<option value="">— choose a plan —</option>' + plans.map(p => `<option value="${p.planId}">${esc(p.name)}</option>`).join(''); if (S.plan) sel.value = S.plan.planId; }
 async function refreshPlans() {
   const plans = await api('listPlans'); const sel = $('#planSel');
   try { S.assemblies = (await api('listAssemblies')).map(a => ({ ...a, components: typeof a.components === 'string' ? JSON.parse(a.components || '[]') : (a.components || []) })); } catch (e) { S.assemblies = S.assemblies || []; }
-  sel.innerHTML = '<option value="">— choose a plan —</option>' + plans.map(p => `<option value="${p.planId}">${esc(p.name)}</option>`).join('');
+  fillPlanSel(plans);
   S.plansCache = plans; renderExisting(); try { localStorage.setItem('planbill_plans_' + (DEFAULT_API_URL || API_URL || 'demo'), JSON.stringify(plans)); } catch (e) {}
 }
 function renderExisting() {
@@ -2134,7 +2135,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
   const key = DEFAULT_API_URL || API_URL || 'demo', last = localStorage.getItem('planbill_last_' + key);
   let cached = []; try { cached = JSON.parse(localStorage.getItem('planbill_plans_' + key) || '[]'); } catch (e) {}
   if (last && cached.some(p => p.planId === last)) { // reopen straight away; the plan list refreshes alongside
-    $('#welcome').classList.add('hide'); S.plansCache = cached; renderExisting();
+    $('#welcome').classList.add('hide'); S.plansCache = cached; renderExisting(); fillPlanSel(cached); $('#planSel').value = last;
     const pl = refreshPlans().catch(() => {});
     try { await openPlan(last); $('#planSel').value = last; } catch (e) { await pl; showWelcome(1); }
   } else {

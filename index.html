@@ -294,6 +294,46 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .ptrace.on{background:var(--ink);border-color:var(--ink)}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpis.k4{grid-template-columns:repeat(4,1fr)}.kpi .sub{font-size:11px;color:var(--muted);margin-top:2px}.kpi.accent .sub{color:rgba(255,255,255,.85)}.kpi .pc{font-weight:700;color:var(--done);margin-left:4px}
+.rsec{padding:12px 14px}.rsec .ct{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.tscroll{overflow:auto}
+table.swa{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.swa th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.swa td{padding:7px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+table.swa .num{text-align:right;white-space:nowrap}table.swa td.num small{display:block;color:var(--muted);font-size:10.5px}
+table.swa tr.sec td{background:var(--bg);font-size:11px;font-weight:700;color:var(--ink);letter-spacing:.03em;padding:5px 8px}
+table.swa tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+table.swa td .nm{font-weight:600}table.swa td .sl{font-size:11px;color:var(--muted);margin-top:2px}
+table.swa tr.cur td{background:var(--done-soft)}
+.vtag{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:#f1f5f9;color:var(--muted);margin-left:4px}
+.vtag.warn{background:#fef3c7;color:#92400e}.vtag.ok{background:var(--done-soft);color:var(--done)}.vtag.lot{background:#ede9fe;color:#6d28d9}
+.vtag.appr{background:var(--done);color:#fff}.vtag.sub{background:#dbeafe;color:#1d4ed8}
+.rwarn{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;padding:9px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d;color:#78350f;margin-bottom:6px}
+.rwarn.info{background:var(--accent-soft);border-color:#99d5cc;color:#134e4a}.rwarn a{color:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+.rhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}.rhead b{font-size:18px;letter-spacing:-.01em}.rhead span{font-size:12.5px;color:var(--muted)}
+.cert{display:grid;grid-template-columns:1fr auto;gap:0;font-size:13px;font-variant-numeric:tabular-nums}
+.cert>div{padding:6px 2px;border-bottom:1px solid #f1f5f9}.cert>div:nth-child(even){text-align:right;font-weight:600}
+.cert .hi{font-weight:700}.cert .tot{font-size:15px;font-weight:800;border-bottom:0;border-top:2px solid var(--ink);color:var(--done)}.cert .mut{color:var(--muted);font-size:12px;font-weight:500}
+.sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 16px;padding:8px 4px 4px}
+.sig .r{font-size:11px;color:var(--muted)}.sig .ln{border-bottom:1px solid var(--ink);height:30px}.sig .n{font-size:12.5px;font-weight:700;margin-top:4px;min-height:16px}
+.ctbox{width:680px!important;max-height:88vh;display:flex;flex-direction:column}
+.cth{display:flex;justify-content:space-between;gap:10px}.ctbody{overflow:auto;flex:1;padding-right:4px}
+.cts{padding:12px 0;border-top:1px solid var(--line)}.ctl{font-size:12px;font-weight:700;margin-bottom:8px}.ctl small{font-weight:500;color:var(--muted);margin-left:4px}
+.ctype{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.ctype button{text-align:left;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;transition:border-color .2s,background .2s}
+.ctype button span{font-size:11.5px;color:var(--muted)}.ctype button.sel{border-color:var(--accent);background:var(--accent-soft)}
+.ctrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ctrow.three{grid-template-columns:1fr 1fr 1.4fr}.ctrow .field{margin:0}
+.ctgrid{display:grid;gap:6px;align-items:center;font-size:12.5px;margin-bottom:8px}
+.ctgrid.boq{grid-template-columns:1fr 90px 110px 96px}.ctgrid.lot{grid-template-columns:1fr 120px 130px 28px}.ctgrid.sig{grid-template-columns:170px 1fr 28px}
+.ctgrid .h{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.ctgrid input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px}
+.ctgrid .q{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.ctgrid label.ok{display:flex;gap:5px;align-items:center;font-size:11.5px;color:var(--muted)}
+.ctgrid .del{width:26px;height:26px;border:0;background:transparent;border-radius:6px;cursor:pointer;display:grid;place-items:center}.ctgrid .del svg{width:13px;height:13px;stroke:var(--muted);fill:none;stroke-width:2.2}.ctgrid .del:hover{background:#fef2f2}.ctgrid .del:hover svg{stroke:#dc2626}
+.btn.sm{padding:5px 10px;font-size:12px}
+.lotsec{margin-top:6px}.lotsec .lh{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 2px}
+.lpct{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--muted);margin-left:auto}.lpct input{width:58px;padding:3px 6px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:12.5px;text-align:right}
+.pitem .sw.lot{background:#7c3aed;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+.status.appr{background:var(--done);color:#fff;border-color:var(--done)}
 .kpi{padding:12px 14px}
 .kpi .l{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .kpi .v{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
@@ -417,7 +457,7 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 @media(max-width:640px){.existing{grid-template-columns:1fr}}
 .scalein{display:flex;align-items:center;gap:8px;font-weight:600}
 .scalein input{width:110px}
-@media print{header,.ribbon,.hud,.hint,aside.left,.stage,.modes,.weekbar,.panelbody,.strip{display:none!important}main{grid-template-columns:1fr}.panel{border:0}.report{position:static;display:flex!important}.report .rh .btn,.report .rh select{display:none}}
+@media print{header,.ribbon,.hud,.hint,aside.left,.stage,.modes,.weekbar,.panelbody,.strip,.noprint,#rWarn,.modal{display:none!important}.kpis.k4{grid-template-columns:repeat(4,1fr)}.report{width:100%!important}main{grid-template-columns:1fr}.panel{border:0}.report{position:static;display:flex!important}.report .rh .btn,.report .rh select{display:none}}
 </style>
 </head>
 <body>
@@ -568,6 +608,7 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
         <div class="spacer"></div>
         <button class="btn primary" id="billSubmit" style="background:var(--done);border-color:var(--done)"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Submit</button>
         <button class="btn" id="billEdit" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/></svg>Edit</button>
+        <button class="btn primary" id="billApprove" style="display:none" title="Freeze this billing — later corrections go into the next billing"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Approve</button>
       </div>
     </div>
     <div class="panelbody" id="panelBody">
@@ -616,18 +657,23 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 
     <!-- BILLING REPORT (overlay) -->
     <div class="report" id="report">
-      <div class="rh" style="flex-wrap:wrap"><button class="btn" id="reportClose"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><b style="font-size:14px">Billing report</b><div class="spacer"></div><button class="btn" id="csvBtn" title="Export CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>CSV</button><button class="btn" onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M6 14h12v7H6z"/></svg>Print</button><select id="billWeek" style="width:100%"></select></div>
+      <div class="rh" style="flex-wrap:wrap"><button class="btn" id="reportClose"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><b style="font-size:14px">Billing report</b><div class="spacer"></div><button class="btn" id="ctBtn" title="BOQ, lump-sum lines, retention, signatories"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Contract setup</button><button class="btn" id="csvBtn" title="Export CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>CSV</button><button class="btn" onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M6 14h12v7H6z"/></svg>Print</button><select id="billWeek" style="width:100%"></select></div>
       <div class="rb">
+        <div id="rWarn"></div>
+        <div class="rhead" id="rHead"></div>
+        <div class="kpis k4">
+          <div class="card kpi"><div class="l">Contract to date</div><div class="v" id="bContract">₱0</div><div class="sub" id="bContractSub"></div></div>
+          <div class="card kpi"><div class="l">This billing</div><div class="v" id="bWeek">₱0</div><div class="sub">gross</div></div>
+          <div class="card kpi"><div class="l">Billed to date <span class="pc" id="bPct">0%</span></div><div class="v" id="bToDate">₱0</div><div class="bar"><i id="bBar"></i></div></div>
+          <div class="card kpi accent"><div class="l">Net due</div><div class="v" id="bNet">₱0</div><div class="sub">after deductions</div></div>
+        </div>
+        <div class="card rsec"><div class="ct">Statement of work accomplished</div>
+          <div class="tscroll"><table id="billTable" class="swa"><thead><tr><th>Item</th><th class="num">Value</th><th class="num">Wt</th><th class="num">Previous</th><th class="num">This billing</th><th class="num">To date</th><th class="num">Balance</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+        </div>
         <div class="rphotos" id="billPhotos"></div>
-        <div class="kpis">
-          <div class="card kpi"><div class="l">Contract</div><div class="v" id="bContract">₱0</div></div>
-          <div class="card kpi accent"><div class="l">This billing</div><div class="v" id="bWeek">₱0</div></div>
-          <div class="card kpi"><div class="l">Billed to date</div><div class="v" id="bToDate">₱0</div></div>
-          <div class="card kpi"><div class="l">Overall progress</div><div class="v" id="bPct">0%</div><div class="bar"><i id="bBar"></i></div></div>
-        </div>
-        <div class="card" style="padding:4px 8px;overflow:auto">
-          <table id="billTable"><thead><tr><th>BOM / Item</th><th class="num">Qty</th><th class="num">Unit ₱</th><th class="num">This billing</th><th class="num">To date</th></tr></thead><tbody></tbody></table>
-        </div>
+        <div class="card rsec"><div class="ct">Payment certificate</div><div id="rCert"></div></div>
+        <div class="sigs" id="rSigs"></div>
+        <div class="card rsec noprint"><div class="ct">Billing ledger</div><div class="tscroll"><table id="rLedger" class="swa"></table></div></div>
       </div>
     </div>
   </aside>
@@ -680,6 +726,29 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
   </div>
 </div>
 
+<!-- CONTRACT SETUP -->
+<div class="modal" id="ctModal">
+  <div class="card box ctbox">
+    <div class="cth"><div><h3>Contract setup</h3><p>Entered once — every billing uses these numbers.</p></div><button class="ib" id="ctX" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="ctbody">
+      <div class="cts"><div class="ctl">How is it paid?</div>
+        <div class="ctype" id="ctType">
+          <button data-t="remeasure"><b>Re-measure</b><span>Installed quantity × unit price</span></button>
+          <button data-t="lump"><b>Lump sum</b><span>% done × each line's BOQ amount</span></button>
+        </div>
+        <div class="ctrow"><div class="field"><label>Signed contract amount (₱)</label><input type="number" id="ctSigned" step="0.01" placeholder="from the contract"></div><div class="field"><label>Subcontractor</label><input type="text" id="ctWho" placeholder="e.g. DCTS Fire Pro"></div></div>
+      </div>
+      <div class="cts"><div class="ctl">Deductions</div>
+        <div class="ctrow three"><div class="field"><label>Retention %</label><input type="number" id="ctRet" step="0.5"></div><div class="field"><label>EWT %</label><input type="number" id="ctEwt" step="0.5"></div><div class="field"><label>Downpayment (₱)</label><input type="number" id="ctDp" step="0.01" placeholder="0"></div></div>
+      </div>
+      <div class="cts"><div class="ctl">BOQ quantities <small>leave blank to use the plan quantity</small></div><div id="ctBoq"></div></div>
+      <div class="cts"><div class="ctl">Lump-sum lines <small>work you can't trace — hangers, testing, mobilization</small></div><div id="ctLots"></div><button class="btn sm" id="ctAddLot"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add line</button></div>
+      <div class="cts"><div class="ctl">Signatories</div><div id="ctSigs"></div><button class="btn sm" id="ctAddSig"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add signatory</button></div>
+    </div>
+    <div class="row" style="justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line)"><button class="btn" id="ctCancel">Cancel</button><button class="btn primary" id="ctSave">Save</button></div>
+  </div>
+</div>
+
 <!-- CALIBRATE MODAL -->
 <div class="modal" id="calModal">
   <div class="card box">
@@ -704,7 +773,7 @@ let API_URL = DEFAULT_API_URL || localStorage.getItem('planbill_api') || '';
 const demo = { plans: [], items: [], progress: [], files: {} };
 function api(fn, ...args) {
   return new Promise((res, rej) => {
-    const fail = e => { toast('Error: ' + (e.message || e)); rej(e); };
+    const fail = e => { if (fn !== 'getContract') toast('Error: ' + (e.message || e)); rej(e); };
     if (HAS_GAS) {
       google.script.run.withSuccessHandler(res).withFailureHandler(fail)[fn](...args);
     } else if (API_URL) {
@@ -748,6 +817,8 @@ const localApi = {
   savePhoto: p => { const r = { photoId: uid('PHO'), planId: p.planId, billingDate: p.billingDate, fileId: uid('F'), name: p.name }; demo.files[r.fileId] = { base64: p.base64, mimeType: p.mimeType }; (demo.photos = demo.photos || []).push(r); return r; },
   getPhoto: id => demo.files[id],
   deletePhoto: id => { demo.photos = (demo.photos || []).filter(p => p.photoId !== id); return true; },
+  getContract: id => (demo.contracts || {})[id] || null,
+  saveContract: (id, d) => { (demo.contracts = demo.contracts || {})[id] = JSON.parse(JSON.stringify(d)); return true; },
   getDatabaseUrl: () => '#'
 };
 
@@ -1655,7 +1726,7 @@ async function openPlan(planId, b64) {
       if (!b64) { ldStep('#ldPdf', 'run', 'downloading…'); b64 = (await api('getPlanFile', fid)).base64; fileCache.put(fid, b64); }
       await loadDoc(b64, S.plan.name); ldStep('#ldPdf', 'ok'); })();
     const pItems = (async () => { ldStep('#ldItems', 'run'); const r = (await api('listItems', planId)).map(normalizeItem); ldStep('#ldItems', 'ok', r.length + ' items'); return r; })();
-    const pBill = (async () => { ldStep('#ldBill', 'run'); const [pr, ph] = await Promise.all([api('listProgress', planId), api('listPhotos', planId).catch(() => [])]); ldStep('#ldBill', 'ok', new Set(pr.map(x => x.weekEnding)).size + ' billings'); return [pr, ph]; })();
+    const pBill = (async () => { ldStep('#ldBill', 'run'); const [pr, ph, ct] = await Promise.all([api('listProgress', planId), api('listPhotos', planId).catch(() => []), api('getContract', planId).catch(() => null)]); S.contract = normContract(ct); ldStep('#ldBill', 'ok', new Set(pr.map(x => x.weekEnding)).size + ' billings'); return [pr, ph]; })();
     const [, items, [prog, photos]] = await Promise.all([pPdf, pItems, pBill]);
     S.items = items; S.progress = dedupeProgress(prog); S.photos = photos || []; S.photoIdx = 0;
   } finally { setTimeout(hideLoader, 250); }
@@ -1678,9 +1749,65 @@ function cumDone(id, wk, inclusive) {
 const doneBefore = (id, wk) => cumDone(id, wk, false);
 const doneOn = (id, wk) => cumDone(id, wk, true) - cumDone(id, wk, false);
 const doneAll = id => cumDone(id, null, false);
+/* ================= CONTRACT: BOQ vs plan, lump-sum lines, deductions, approvals =================
+ * One JSON record per plan (Sheet tab "Contract"). Nothing here changes Items or Progress rows. */
+const C_DEF = () => ({ type: 'remeasure', signed: '', contractor: '', retention: 10, ewt: 2, dp: 0, boq: {}, lots: [], bills: {},
+  signatories: [{ role: 'Prepared by', name: '' }, { role: 'Checked by', name: '' }, { role: 'Recommending approval', name: '' }, { role: 'Approved by', name: '' }] });
+function normContract(c) { const d = C_DEF(); c = c && typeof c === 'object' ? c : {}; return { ...d, ...c, boq: c.boq || {}, lots: Array.isArray(c.lots) ? c.lots : [], bills: c.bills || {}, signatories: Array.isArray(c.signatories) && c.signatories.length ? c.signatories : d.signatories }; }
+S.contract = normContract(null);
+let ctTimer = null;
+function saveContract(now) { clearTimeout(ctTimer); const pid = S.plan && S.plan.planId, data = S.contract; const run = () => pid ? api('saveContract', pid, data).catch(() => {}) : null; if (now) return run(); ctTimer = setTimeout(run, 600); }
+/* saved quantities per item in date order, built once per render (fast even with many billings) */
+function progIdx() { const m = new Map(); S.progress.forEach(p => { if (!p.weekEnding) return; if (!m.has(p.itemId)) m.set(p.itemId, []); m.get(p.itemId).push([p.weekEnding, progQ(p)]); }); m.forEach(a => a.sort((x, y) => x[0] < y[0] ? -1 : 1)); return m; }
+function cumAt(idx, it, wk, inclusive) { let run = 0; for (const [d, q] of (idx.get(it.itemId) || [])) { if (wk && (inclusive ? d > wk : d >= wk)) break; run = Math.min(it.qty, run + q); } return run; }
+function boqOf(it) { const b = S.contract.boq[it.itemId] || {}; const q = Number(b.qty); return { qty: q > 0 ? q : it.qty, set: q > 0, ok: !!b.ok }; }
+/* money for one traced line. Re-measure: installed qty × rate. Lump sum: % done × the line's BOQ amount.
+ * Plan quantity above the BOQ is a variation: only billed once approved in Contract setup. */
+function lineMoney(it, prevQ, tdQ) {
+  const r = rate(it), plan = it.qty, b = boqOf(it), over = plan - b.qty, pending = over > 0.0005 && !b.ok, orig = b.qty * r;
+  if (S.contract.type === 'lump') { const value = (over > 0.0005 && b.ok ? plan : b.qty) * r; const f = q => plan ? Math.min(1, q / plan) * value : 0; return { orig, value, prev: f(prevQ), td: f(tdQ), over, pending, r, b }; }
+  const cap = pending ? b.qty : plan; return { orig, value: cap * r, prev: Math.min(prevQ, cap) * r, td: Math.min(tdQ, cap) * r, over, pending, r, b };
+}
+/* lump-sum line: % to date saved per billing date */
+function lotPct(l, wk, inclusive) { let v = 0, best = ''; Object.entries(l.pct || {}).forEach(([d, p]) => { if (wk && (inclusive ? d > wk : d >= wk)) return; if (d >= best) { best = d; v = Number(p) || 0; } }); return Math.min(100, Math.max(0, v)); }
+function calcBill(wk, idx) {
+  idx = idx || progIdx(); const lines = []; let orig = 0, value = 0, prev = 0, td = 0, pend = 0, nPend = 0;
+  S.items.slice().sort((a, b) => a.page - b.page).forEach(it => { const m = lineMoney(it, cumAt(idx, it, wk, false), cumAt(idx, it, wk, true)); lines.push({ kind: 'item', it, sec: 'Page ' + pageNo(it.page), ...m }); orig += m.orig; value += m.value; prev += m.prev; td += m.td; if (m.pending) { pend += m.over * m.r; nPend++; } });
+  S.contract.lots.forEach(l => { const V = Number(l.value) || 0, a = lotPct(l, wk, false) / 100 * V, b = lotPct(l, wk, true) / 100 * V; lines.push({ kind: 'lot', l, sec: l.section || 'Other work', orig: V, value: V, prev: a, td: b }); orig += V; value += V; prev += a; td += b; });
+  return { lines, orig, value, prev, td, pend, nPend };
+}
+const billList = () => billings().slice().sort((a, b) => a.no - b.no);
+const addDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5);
+/* payment certificate: gross to date − previous − retention − downpayment recoupment − EWT = net due.
+ * An approved billing is frozen (snapshot); any change after it lands in the next billing as an adjustment. */
+function certFor(wk, idx) {
+  const C = S.contract, x = calcBill(wk, idx), list = billList(), i = list.findIndex(b => b.date === wk), pb = i > 0 ? list[i - 1] : null;
+  const sp = pb && C.bills[pb.date] && C.bills[pb.date].status === 'approved' ? C.bills[pb.date].snap : null;
+  const r = (Number(C.retention) || 0) / 100, e = (Number(C.ewt) || 0) / 100, dp = Number(C.dp) || 0, K = x.value;
+  const rec = g => K ? Math.min(dp, dp * g / K) : 0;
+  const gp = sp ? sp.G : x.prev, G = x.td, T = G - gp;
+  const dpTD = rec(G), dpThis = dpTD - (sp ? sp.dpTD : rec(gp)), retThis = T * r, ewtThis = T * e;
+  const out = { ...x, wk, no: i >= 0 ? list[i].no : null, gp, G, T, K, retThis, retTD: (sp ? sp.retTD : gp * r) + retThis, dpThis, dpTD, ewtThis, net: T - retThis - dpThis - ewtThis,
+    adj: sp ? x.prev - sp.G : 0, adjNo: pb ? pb.no : null, from: pb ? addDays(pb.date, 1) : '', days: pb && wk ? dayDiff(pb.date, wk) : null };
+  const own = wk && C.bills[wk] && C.bills[wk].status === 'approved' ? C.bills[wk].snap : null;
+  if (own) { out.drift = G - own.G; Object.assign(out, own); }
+  return out;
+}
+
+/* lump-sum lines in the Progress list: type the % done to date for this billing */
+function lotRows(wk) {
+  const L = S.contract.lots; if (!L.length || !wk) return ''; const lock = !!S.week.locked;
+  return '<div class="lotsec"><div class="lh">Lump-sum lines · not on the plan</div>' + L.map(l => { const a = lotPct(l, wk, false), b = lotPct(l, wk, true);
+    return `<div class="card pitem"><div class="top"><div class="sw lot">%</div><div class="n" title="${esc(l.name)}">${esc(l.name)}</div>${b - a > 0.05 ? `<span class="gain">+${fmt(b - a, 1)}%</span>` : b >= 100 ? '<span class="done">✓ done</span>' : ''}
+      <label class="lpct"><input type="number" min="0" max="100" step="1" value="${Math.round(b * 10) / 10}" data-lot="${l.id}" ${lock ? 'disabled' : ''} title="% done to date">%</label></div>
+      <div class="pbar"><i class="prev" style="width:${a}%"></i><i class="cur" style="width:${b - a}%"></i></div></div>`; }).join('') + '</div>';
+}
+
 /* billings = one per accomplishment date; the number is kept in the Progress "remarks" column */
 function billings() {
   const by = {}; S.progress.forEach(p => { const d = p.weekEnding; if (!d) return; by[d] = by[d] || { date: d, no: null }; const m = /(\d+)/.exec(p.remarks || ''); if (m) by[d].no = Number(m[1]); });
+  Object.entries(S.contract.bills || {}).forEach(([d, b]) => { by[d] = by[d] || { date: d, no: null }; if (!by[d].no && b.no) by[d].no = Number(b.no); }); // billings with only lump-sum lines
   const list = Object.values(by).sort((a, b) => a.date < b.date ? -1 : 1); let n = 0; list.forEach(b => { if (b.no) n = Math.max(n, b.no); else b.no = ++n; }); return list;
 }
 const billLabel = d => { const b = billings().find(x => x.date === d); return b ? 'Billing ' + b.no + ' · ' + fmtDate(d) : d; };
@@ -1703,9 +1830,10 @@ function startBilling(no, date) {
   if (isNew) { const bl = billings(); const lo = bl.filter(b => b.no < no && b.date >= date).sort((a, b) => b.no - a.no)[0], hi = bl.filter(b => b.no > no && b.date <= date).sort((a, b) => a.no - b.no)[0];
     if (lo) return toast('Billing ' + no + ' must be dated after Billing ' + lo.no + ' (' + fmtDate(lo.date) + ')'); if (hi) return toast('Billing ' + no + ' must be dated before Billing ' + hi.no + ' (' + fmtDate(hi.date) + ')'); }
   const used = billings().find(b => b.no === no && b.date !== date); if (used) return toast('Billing ' + no + ' already exists (' + fmtDate(used.date) + ') — reopen it below or use the next number');
+  if (S.mode !== 'progress') setMode('progress');
   hideNewRow(); if (S.view) { S.view = null; $('#viewBar').style.display = 'none'; }
   loadWeek(date); S.week.no = no; S.photoIdx = 0; S.zoneSel = null; placeZoneBar(); $('#billNoL').textContent = 'Billing ' + no; $('#billDateL').textContent = fmtDate(date); $('#weekBar').style.display = 'flex'; syncLegend(); renderBillStatus();
-  if (S.mode !== 'progress') setMode('progress'); else { S.progSel = null; applyHlMode(); renderItems(); draw(); }
+  S.progSel = null; applyHlMode(); renderItems(); draw();
 }
 /* ---- read-only progress view: Latest · Up to billing N · date range; accumulates ---- */
 function viewSets() {
@@ -1790,13 +1918,16 @@ function renderViewList(list) {
 $('#billPick').onclick = () => openView(S.lastViewKind || 'latest');
 /* marks stay local until Submit; a submitted billing is locked until Edit */
 const unsavedCount = () => Object.values(S.week.entries).filter(e => e.dirty).length;
-function billSubmitted(date) { return S.progress.some(p => p.weekEnding === date && /submitted/i.test(p.remarks || '')); }
+function billSubmitted(date) { const st = (S.contract.bills[date] || {}).status; return st === 'submitted' || st === 'approved' || S.progress.some(p => p.weekEnding === date && /submitted/i.test(p.remarks || '')); }
+const billApproved = date => (S.contract.bills[date] || {}).status === 'approved';
+function setBill(date, patch) { S.contract.bills[date] = { ...(S.contract.bills[date] || {}), ...patch }; }
 function renderBillStatus() {
   const bar = $('#weekBar'), st = $('#billStatus'); if (!S.week.date) return;
   const locked = !!S.week.locked, n = unsavedCount();
   bar.classList.toggle('locked', locked);
-  st.className = 'status ' + (locked ? 'ok' : n ? 'warn' : ''); st.textContent = locked ? '✓ Submitted' : n ? n + ' unsaved' : 'Draft';
-  $('#billSubmit').style.display = locked ? 'none' : 'inline-flex'; $('#billEdit').style.display = locked ? 'inline-flex' : 'none';
+  const appr = billApproved(S.week.date);
+  st.className = 'status ' + (appr ? 'appr' : locked ? 'ok' : n ? 'warn' : ''); st.textContent = appr ? '✓ Approved' : locked ? '✓ Submitted' : n ? n + ' unsaved' : 'Draft';
+  $('#billSubmit').style.display = locked ? 'none' : 'inline-flex'; $('#billEdit').style.display = locked && !appr ? 'inline-flex' : 'none'; $('#billApprove').style.display = locked && !appr ? 'inline-flex' : 'none';
 }
 function autosave() { renderBillStatus(); }
 async function submitBilling() {
@@ -1804,18 +1935,27 @@ async function submitBilling() {
   try {
     S.week.locked = true; const ids = Object.keys(S.week.entries).filter(id => S.week.entries[id].dirty || weekQty(S.items.find(i => i.itemId === id) || { parts: [] }) > 0);
     for (const id of ids) await confirmEntry(id);
-    if (!ids.length) { S.week.locked = false; toast('Nothing marked yet — highlight the finished work first'); }
-    else toast('Billing ' + S.week.no + ' submitted');
+    const lotDone = S.contract.lots.some(l => l.pct && l.pct[S.week.date] != null);
+    if (!ids.length && !lotDone) { S.week.locked = false; toast('Nothing marked yet — highlight the finished work first'); }
+    else { setBill(S.week.date, { no: S.week.no, status: 'submitted' }); await saveContract(true); toast('Billing ' + S.week.no + ' submitted'); }
   } catch (e) { S.week.locked = false; toast('Not saved — ' + (e.message || e)); }
   b.disabled = false; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Submit';
   applyHlMode(); renderItems(); renderBillStatus();
 }
 async function editBilling() {
-  if (!S.week.date) return; S.week.locked = false;
+  if (!S.week.date) return; if (billApproved(S.week.date)) return toast('Billing ' + S.week.no + ' is approved and frozen — put corrections in the next billing');
+  S.week.locked = false; if (S.contract.bills[S.week.date]) { setBill(S.week.date, { status: 'draft' }); saveContract(true); }
   try { const ids = Object.keys(S.week.entries); for (const id of ids) await confirmEntry(id); } catch (e) { toast('Could not unlock — ' + (e.message || e)); S.week.locked = true; }
   applyHlMode(); renderItems(); renderBillStatus();
 }
 $('#billSubmit').onclick = submitBilling; $('#billEdit').onclick = editBilling;
+$('#billApprove').onclick = async () => {
+  const d = S.week.date; if (!d || !S.week.locked || billApproved(d)) return;
+  const open = billList().find(b => b.no < S.week.no && !billApproved(b.date)); if (open) return toast('Approve Billing ' + open.no + ' first — billings are approved in order');
+  if (!confirm('Approve Billing ' + S.week.no + '?\n\nIt will be frozen. If something changes later, the difference goes into the next billing.')) return;
+  const c = certFor(d); setBill(d, { no: S.week.no, status: 'approved', approvedOn: new Date().toISOString().slice(0, 10), snap: { G: c.G, T: c.T, K: c.K, gp: c.gp, retThis: c.retThis, retTD: c.retTD, dpThis: c.dpThis, dpTD: c.dpTD, ewtThis: c.ewtThis, net: c.net } });
+  await saveContract(true); renderBillStatus(); renderItems(); toast('Billing ' + S.week.no + ' approved · net due ' + peso(c.net));
+};
 const prevDoneParts = (id, wk) => new Set(S.progress.filter(p => p.itemId === id && p.weekEnding !== wk).flatMap(p => (p.geometry?.doneParts) || []));
 let hlMode = 'box';
 document.querySelectorAll('#hlTools button').forEach(b => b.onclick = () => { hlMode = b.dataset.hl; document.querySelectorAll('#hlTools button').forEach(x => x.classList.toggle('sel', x === b)); applyHlMode(); });
@@ -2071,59 +2211,148 @@ function renderProgressList(list) {
         ${cur > 0.0005 && !S.week.locked ? `<button class="clr" data-clear="${it.itemId}" title="Remove this billing's marks for this item"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}</div>
       <div class="pbar"><i class="prev" style="width:${pPrev}%"></i><i class="cur" style="width:${pCur}%"></i></div>
     </div>`;
-  }).join('') || '<div class="hintcard"><b>No items yet.</b> Trace items in Takeoff first.</div>';
+  }).join('') + lotRows(wk) || '<div class="hintcard"><b>No items yet.</b> Trace items in Takeoff first.</div>';
+  list.querySelectorAll('[data-lot]').forEach(inp => inp.onchange = () => {
+    const l = S.contract.lots.find(x => x.id === inp.dataset.lot); if (!l || S.week.locked) return; const lo = lotPct(l, wk, false);
+    let v = Math.min(100, Number(inp.value) || 0); if (v < lo) { v = lo; toast("Can't go below the previous billing (" + fmt(lo, 1) + '%)'); }
+    l.pct = l.pct || {}; l.pct[wk] = v; setBill(wk, { no: S.week.no, status: (S.contract.bills[wk] || {}).status || 'draft' }); saveContract(); renderItems();
+  });
   list.querySelectorAll('.pitem').forEach(el => el.onclick = e => {
-    const id = el.dataset.pid;
+    const id = el.dataset.pid; if (!id || e.target.closest('[data-lot]')) return;
     if (e.target.closest('[data-clear]')) { if (S.week.locked) return; pushHistory(); const en = entryFor(id); en.doneParts.clear(); en.traced = []; en.zones = []; en.manual = null; en.dirty = true; en.confirmed = false; S.zoneVer++; renderItems(); draw(); autosave(); return; }
     const it = S.items.find(i => i.itemId === id); S.progSel = id; S.hl = id; if (it.page !== S.page) { S.page = it.page; renderPage(); } else draw(); renderItems(); renderTree();
   });
 }
 function renderStrip() {
-  if (S.mode === 'progress' && S.view) { let contract = 0, inAmt = 0, cum = 0; S.items.forEach(it => { const r = rate(it), q = viewQty(it); contract += it.qty * r; inAmt += q.inP * r; cum += (q.before + q.inP) * r; });
-    $('#sContract').textContent = peso(contract); $('#sWeek').textContent = peso(inAmt); $('#sToDate').textContent = peso(cum); const pc = contract ? cum / contract * 100 : 0; $('#sBar').style.width = pc + '%'; $('#sPct').textContent = pc.toFixed(1) + '%'; $('#sWeekL').textContent = 'In view · ' + viewSets().label; return; }
-  const wk = S.mode === 'progress' ? S.week.date : ((billings().slice().sort((a, b) => a.no - b.no).pop() || {}).date || '');
-  let contract = 0, week = 0, toDate = 0;
-  S.items.forEach(it => {
-    const r = rate(it); contract += it.qty * r;
-    const cur = S.mode === 'progress' && S.week.entries[it.itemId] ? Number(weekQty(it).toFixed(3)) : doneOn(it.itemId, wk);
-    week += cur * r; toDate += (doneBefore(it.itemId, wk) + cur) * r;
-  });
-  $('#sContract').textContent = peso(contract); $('#sWeek').textContent = peso(week); $('#sToDate').textContent = peso(toDate);
-  const pc = contract ? toDate / contract * 100 : 0; $('#sBar').style.width = pc + '%'; $('#sPct').textContent = pc.toFixed(1) + '%';
-  const bb = billings().find(b => b.date === wk); $('#sWeekL').textContent = bb ? 'This billing · Billing ' + bb.no : (S.mode === 'progress' && S.week.no ? 'This billing · Billing ' + S.week.no : 'This billing');
+  const idx = progIdx(); let K = 0, inAmt = 0, cum = 0;
+  const add = m => { K += m.value; inAmt += m.td - m.prev; cum += m.td; };
+  if (S.mode === 'progress' && S.view) {
+    const vs = viewSets(), a = vs.strong[0], b = vs.strong[vs.strong.length - 1];
+    S.items.forEach(it => { const q = viewQty(it); add(lineMoney(it, q.before, q.before + q.inP)); });
+    S.contract.lots.forEach(l => { const V = Number(l.value) || 0; add({ value: V, prev: a ? lotPct(l, a.date, false) / 100 * V : 0, td: b ? lotPct(l, b.date, true) / 100 * V : 0 }); });
+    $('#sWeekL').textContent = 'In view · ' + vs.label;
+  } else {
+    const wk = S.mode === 'progress' ? S.week.date : ((billList().pop() || {}).date || '');
+    S.items.forEach(it => { const before = cumAt(idx, it, wk, false); const cur = S.mode === 'progress' && S.week.entries[it.itemId] ? Number(weekQty(it).toFixed(3)) : cumAt(idx, it, wk, true) - before; add(lineMoney(it, before, before + cur)); });
+    S.contract.lots.forEach(l => { const V = Number(l.value) || 0; add({ value: V, prev: lotPct(l, wk, false) / 100 * V, td: lotPct(l, wk, true) / 100 * V }); });
+    const bb = billings().find(b => b.date === wk); $('#sWeekL').textContent = bb ? 'This billing · Billing ' + bb.no : (S.mode === 'progress' && S.week.no ? 'This billing · Billing ' + S.week.no : 'This billing');
+  }
+  $('#sContract').textContent = peso(K); $('#sWeek').textContent = peso(inAmt); $('#sToDate').textContent = peso(cum);
+  const pc = K ? cum / K * 100 : 0; $('#sBar').style.width = Math.min(100, pc) + '%'; $('#sPct').textContent = pc.toFixed(1) + '%';
 }
 async function delItem(id) { if (!confirm('Delete this item and its progress records?')) return; pushHistory(); await api('deleteItem', id); S.items = S.items.filter(i => i.itemId !== id); S.progress = S.progress.filter(p => p.itemId !== id); S.hl = null; renderAll(); toast('Deleted'); }
 
 function renderBilling() {
-  const bl = billings().slice().sort((a, b) => a.no - b.no); const weeks = bl.map(b => b.date);
+  const bl = billList(); const weeks = bl.map(b => b.date), C = S.contract;
+  const stLbl = d => billApproved(d) ? ' · approved' : billSubmitted(d) ? ' · submitted' : ' · draft';
   const sel = $('#billWeek'); const keep = sel.value;
-  sel.innerHTML = bl.map(b => `<option value="${b.date}">Billing ${b.no} · ${fmtDate(b.date)}</option>`).join('') || '<option value="">No billings yet</option>';
+  sel.innerHTML = bl.map(b => `<option value="${b.date}">Billing ${b.no} · ${fmtDate(b.date)}${stLbl(b.date)}</option>`).join('') || '<option value="">No billings yet</option>';
   const inView = S.mode === 'progress' && S.view ? viewSets().strong.slice(-1)[0] : (S.mode === 'progress' && S.week.date ? { date: S.week.date } : null);
   sel.value = weeks.includes(keep) && sel.dataset.touched ? keep : (inView && weeks.includes(inView.date) ? inView.date : (weeks[weeks.length - 1] || ''));
   sel.onchange = () => { sel.dataset.touched = '1'; renderBilling(); };
-  const wk = sel.value;
-  let contract = 0, week = 0, toDate = 0;
-  const rows = S.items.map(it => {
-    const dw = doneOn(it.itemId, wk), dtd = doneBefore(it.itemId, wk) + dw;
-    const amt = it.qty * it.unitPrice; const w = dw * it.unitPrice; const td = dtd * it.unitPrice;
-    contract += amt; week += w; toDate += td;
-    let h = `<tr><td><b>${esc(it.bomCode || '—')}</b><div class="muted">${esc(it.name)}</div></td><td class="num">${fmt(it.qty)} ${it.unit}</td><td class="num">${fmt(it.unitPrice)}</td><td class="num"><b>${peso(w)}</b></td><td class="num muted">${peso(td)}</td></tr>`;
-    (it.assembly || []).forEach(c => { const q = it.qty * c.per, cw = dw * c.per * c.price, ctd = dtd * c.per * c.price; contract += q * c.price; week += cw; toDate += ctd;
-      h += `<tr style="background:var(--bg)"><td style="padding-left:18px"><span class="muted">↳</span> ${esc(c.name)}</td><td class="num">${fmt(q)} ${esc(c.unit)}</td><td class="num">${fmt(c.price)}</td><td class="num">${peso(cw)}</td><td class="num muted">${peso(ctd)}</td></tr>`; });
-    return h;
+  const wk = sel.value, idx = progIdx(), c = certFor(wk, idx), pc = v => c.K ? v / c.K * 100 : 0;
+  // notes that need a decision
+  const warn = [];
+  const signed = Number(C.signed) || 0;
+  if (signed && Math.abs(signed - c.orig) > 1) warn.push(['', `The BOQ lines add up to <b>${peso(c.orig)}</b> but the signed contract is <b>${peso(signed)}</b> — ${peso(Math.abs(c.orig - signed))} ${c.orig > signed ? 'over' : 'short'}. <a data-ct>Fix it in Contract setup</a>`]);
+  if (c.nPend) warn.push(['', `${c.nPend} item${c.nPend > 1 ? 's measure' : ' measures'} more on the plan than in the BOQ (${peso(c.pend)}). ${c.nPend > 1 ? 'They are' : 'It is'} billed only up to the BOQ until you approve the variation. <a data-ct>Review</a>`]);
+  if (c.drift && Math.abs(c.drift) > 0.5) warn.push(['', `Plan or prices changed by ${peso(c.drift)} since this billing was approved. The approved amounts stay; the difference goes into the next billing.`]);
+  if (c.adj && Math.abs(c.adj) > 0.5) warn.push(['info', `Includes a ${peso(c.adj)} adjustment for changes made after Billing ${c.adjNo} was approved.`]);
+  if (!signed && !Object.keys(C.boq).length && !C.lots.length) warn.push(['info', `Using the plan quantities as the BOQ, with 10% retention and 2% EWT. <a data-ct>Open Contract setup</a> to enter your BOQ, lump-sum lines, downpayment and signatories.`]);
+  $('#rWarn').innerHTML = warn.map(([k, t]) => `<div class="rwarn ${k}">${t}</div>`).join('');
+  $('#rWarn').querySelectorAll('[data-ct]').forEach(a => a.onclick = openContract);
+  // heading
+  const b = bl.find(x => x.date === wk);
+  $('#rHead').innerHTML = b ? `<b>Billing ${b.no}</b><span>${c.from ? fmtDate(c.from) + ' – ' : 'Up to '}${fmtDate(wk)}${c.days != null ? ' · ' + c.days + ' days' : ''}</span>${billApproved(wk) ? '<span class="vtag appr">Approved ' + fmtDate(C.bills[wk].approvedOn) + '</span>' : billSubmitted(wk) ? '<span class="vtag sub">Submitted</span>' : '<span class="vtag">Draft</span>'}${C.contractor ? `<span>· ${esc(C.contractor)}</span>` : ''}` : '<b>No billings yet</b><span>Start one in Progress</span>';
+  // KPIs
+  $('#bContract').textContent = peso(c.K); const vo = c.K - c.orig;
+  $('#bContractSub').textContent = Math.abs(vo) > 0.5 ? 'BOQ ' + peso(c.orig) + (vo > 0 ? ' + ' : ' − ') + peso(Math.abs(vo)) + ' variation' : 'as per BOQ';
+  $('#bWeek').textContent = peso(c.T); $('#bToDate').textContent = peso(c.G); $('#bNet').textContent = peso(c.net);
+  $('#bPct').textContent = pc(c.G).toFixed(1) + '%'; $('#bBar').style.width = Math.min(100, pc(c.G)) + '%';
+  // statement of work accomplished, grouped by page (floor) then lump-sum lines
+  const cell = (v, base) => `<td class="num"><b>${peso(v)}</b><small>${base ? (v / base * 100).toFixed(1) : '0.0'}%</small></td>`;
+  let sec = null; const rows = [];
+  c.lines.forEach(L => {
+    if (L.sec !== sec) { sec = L.sec; rows.push(`<tr class="sec"><td colspan="7">${esc(sec)}</td></tr>`); }
+    let nm, sl;
+    if (L.kind === 'item') { const it = L.it; nm = `${it.bomCode ? esc(it.bomCode) + ' · ' : ''}${esc(it.name)}`;
+      sl = `${fmt(it.qty, it.type === 'count' ? 0 : 2)} ${it.unit} on plan × ${peso(L.r)}`;
+      if (L.b.set && Math.abs(L.over) > 0.0005) sl += ` · BOQ ${fmt(L.b.qty)} ` + (L.over > 0 ? `<span class="vtag ${L.pending ? 'warn' : 'ok'}">${L.pending ? 'Variation pending' : 'Variation approved'} +${fmt(L.over)}</span>` : `<span class="vtag">${fmt(-L.over)} under BOQ</span>`);
+      if ((it.assembly || []).length) sl += ` · incl. ${it.assembly.map(a => esc(a.name)).join(', ')}`; }
+    else { nm = esc(L.l.name); sl = '<span class="vtag lot">Lump sum</span>'; }
+    const th = L.td - L.prev;
+    rows.push(`<tr><td><div class="nm">${nm}</div><div class="sl">${sl}</div></td><td class="num"><b>${peso(L.value)}</b></td><td class="num">${pc(L.value).toFixed(2)}%</td>${cell(L.prev, L.value)}${cell(th, L.value)}${cell(L.td, L.value)}<td class="num">${peso(L.value - L.td)}</td></tr>`);
   });
-  $('#billTable tbody').innerHTML = rows.join('') || '<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Nothing to bill yet.</td></tr>';
-  $('#bContract').textContent = peso(contract); $('#bWeek').textContent = peso(week); $('#bToDate').textContent = peso(toDate);
-  const pct = contract ? toDate / contract * 100 : 0; $('#bPct').textContent = pct.toFixed(1) + '%'; $('#bBar').style.width = pct + '%';
+  $('#billTable tbody').innerHTML = rows.join('') || '<tr><td colspan="7" class="muted" style="text-align:center;padding:20px">Nothing to bill yet.</td></tr>';
+  $('#billTable tfoot').innerHTML = c.lines.length ? `<tr><td>Total</td><td class="num">${peso(c.value)}</td><td class="num">100%</td>${cell(c.prev, c.value)}${cell(c.td - c.prev, c.value)}${cell(c.td, c.value)}<td class="num">${peso(c.value - c.td)}</td></tr>` : '';
+  // payment certificate
+  const r = Number(C.retention) || 0, e = Number(C.ewt) || 0, dp = Number(C.dp) || 0, neg = v => '(' + peso(Math.abs(v)) + ')';
+  const cr = [['Contract to date', peso(c.K)], ['Gross accomplished to date · ' + pc(c.G).toFixed(1) + '%', peso(c.G)], ['Less: previous billings', neg(c.gp)], ['Gross amount this billing', peso(c.T), 'hi'],
+    ['Less: retention ' + r + '%', neg(c.retThis)]];
+  if (dp) cr.push(['Less: downpayment recoupment', neg(c.dpThis)]);
+  cr.push(['Less: EWT ' + e + '%', neg(c.ewtThis)], ['Net amount due', peso(c.net), 'tot'], ['Retention held to date', peso(c.retTD), 'mut']);
+  if (dp) cr.push(['Downpayment recouped to date', peso(c.dpTD) + ' of ' + peso(dp), 'mut']);
+  cr.push(['Balance to finish', peso(c.K - c.G), 'mut']);
+  $('#rCert').innerHTML = '<div class="cert">' + cr.map(([l, v, k]) => `<div class="${k || ''}">${l}</div><div class="${k || ''}">${v}</div>`).join('') + '</div>';
+  // signatories
+  $('#rSigs').innerHTML = C.signatories.filter(x => x.role || x.name).map(x => `<div class="sig"><div class="r">${esc(x.role)}</div><div class="ln"></div><div class="n">${esc(x.name)}</div></div>`).join('');
+  // ledger: every billing, approved ones from their frozen snapshot
+  const lg = bl.map(x => ({ b: x, c: certFor(x.date, idx) })); const tot = k => lg.reduce((s, o) => s + o.c[k], 0);
+  $('#rLedger').innerHTML = `<thead><tr><th>Billing</th><th>Date</th><th class="num">Gross</th><th class="num">Retention</th>${dp ? '<th class="num">Recoupment</th>' : ''}<th class="num">EWT</th><th class="num">Net</th><th>Status</th></tr></thead><tbody>` +
+    lg.map(({ b, c: k }) => `<tr class="${b.date === wk ? 'cur' : ''}"><td><b>${b.no}</b></td><td>${fmtDate(b.date)}</td><td class="num">${peso(k.T)}</td><td class="num">${peso(k.retThis)}</td>${dp ? `<td class="num">${peso(k.dpThis)}</td>` : ''}<td class="num">${peso(k.ewtThis)}</td><td class="num"><b>${peso(k.net)}</b></td><td>${billApproved(b.date) ? '<span class="vtag appr">Approved</span>' : billSubmitted(b.date) ? '<span class="vtag sub">Submitted</span>' : '<span class="vtag">Draft</span>'}</td></tr>`).join('') +
+    `</tbody>` + (lg.length ? `<tfoot><tr><td colspan="2">Total</td><td class="num">${peso(tot('T'))}</td><td class="num">${peso(tot('retThis'))}</td>${dp ? `<td class="num">${peso(tot('dpThis'))}</td>` : ''}<td class="num">${peso(tot('ewtThis'))}</td><td class="num">${peso(tot('net'))}</td><td></td></tr></tfoot>` : '');
   renderReportPhotos(wk);
 }
 $('#csvBtn').onclick = () => {
-  const wk = $('#billWeek').value;
-  const lines = [['BOM code', 'Item', 'Unit', 'Qty', 'Unit price', 'Done before', 'Done this billing', 'Done to date', 'Amount this billing', 'Amount to date']];
-  S.items.forEach(it => { const b = doneBefore(it.itemId, wk), c = doneOn(it.itemId, wk); lines.push([it.bomCode, it.name, it.unit, it.qty, it.unitPrice, b, c, b + c, c * it.unitPrice, (b + c) * it.unitPrice]);
-    (it.assembly || []).forEach(a => lines.push([it.bomCode, '  ↳ ' + a.name, a.unit, it.qty * a.per, a.price, b * a.per, c * a.per, (b + c) * a.per, c * a.per * a.price, (b + c) * a.per * a.price])); });
+  const wk = $('#billWeek').value, c = certFor(wk), pct = (v, b) => b ? (v / b * 100).toFixed(2) : '0.00';
+  const lines = [['Section', 'BOM code', 'Item', 'Plan qty', 'Unit', 'BOQ qty', 'Value', 'Weight %', 'Previous', 'Previous %', 'This billing', 'This %', 'To date', 'To date %', 'Balance']];
+  c.lines.forEach(L => { const th = L.td - L.prev; const it = L.it || {};
+    lines.push([L.sec, it.bomCode || '', L.kind === 'item' ? it.name : L.l.name, L.kind === 'item' ? it.qty : 1, L.kind === 'item' ? it.unit : 'lot', L.kind === 'item' ? L.b.qty : 1, L.value.toFixed(2), pct(L.value, c.value), L.prev.toFixed(2), pct(L.prev, L.value), th.toFixed(2), pct(th, L.value), L.td.toFixed(2), pct(L.td, L.value), (L.value - L.td).toFixed(2)]); });
+  lines.push([], ['Payment certificate'], ['Contract to date', c.K.toFixed(2)], ['Gross accomplished to date', c.G.toFixed(2)], ['Less previous billings', c.gp.toFixed(2)], ['Gross this billing', c.T.toFixed(2)], ['Less retention', c.retThis.toFixed(2)], ['Less downpayment recoupment', c.dpThis.toFixed(2)], ['Less EWT', c.ewtThis.toFixed(2)], ['Net amount due', c.net.toFixed(2)]);
   const csv = lines.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `billing_${(S.plan?.name || 'plan').replace(/\.pdf$/i, '')}_${wk || 'all'}.csv`; a.click();
+};
+/* ---- Contract setup: entered once, used by every billing ---- */
+let CT = null;
+const IC_X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function openContract() {
+  if (!S.plan) return toast('Open a plan first');
+  CT = JSON.parse(JSON.stringify(S.contract));
+  $('#ctSigned').value = CT.signed || ''; $('#ctWho').value = CT.contractor || ''; $('#ctRet').value = CT.retention; $('#ctEwt').value = CT.ewt; $('#ctDp').value = CT.dp || '';
+  document.querySelectorAll('#ctType button').forEach(b => b.classList.toggle('sel', b.dataset.t === CT.type));
+  renderCtBoq(); renderCtLots(); renderCtSigs(); $('#ctModal').classList.add('open');
+}
+function renderCtBoq() {
+  const its = S.items.slice().sort((a, b) => a.page - b.page);
+  $('#ctBoq').innerHTML = its.length ? `<div class="ctgrid boq"><span class="h">Item</span><span class="h q">On plan</span><span class="h">BOQ qty</span><span class="h">Variation</span>` + its.map(it => { const b = CT.boq[it.itemId] || {};
+    return `<span>${esc(it.name)} <span class="muted" style="font-size:11px">· Page ${pageNo(it.page)}</span></span><span class="q">${fmt(it.qty)} ${it.unit}</span><input type="number" step="0.01" data-boq="${it.itemId}" value="${b.qty || ''}" placeholder="${fmt(it.qty)}"><label class="ok"><input type="checkbox" data-ok="${it.itemId}" ${b.ok ? 'checked' : ''}>Approved</label>`; }).join('') + '</div>' : '<div class="muted" style="font-size:12.5px">No traced items yet.</div>';
+  const sync = id => { const q = Number($(`[data-boq="${id}"]`).value), it = S.items.find(i => i.itemId === id), box = $(`[data-ok="${id}"]`); const over = q > 0 && it.qty - q > 0.0005; box.disabled = !over; box.parentElement.style.opacity = over ? 1 : .35; };
+  $('#ctBoq').querySelectorAll('[data-boq]').forEach(inp => { sync(inp.dataset.boq); inp.oninput = () => sync(inp.dataset.boq); });
+}
+function readCtBoq() { const boq = {}; $('#ctBoq').querySelectorAll('[data-boq]').forEach(inp => { const q = Number(inp.value), ok = $(`[data-ok="${inp.dataset.boq}"]`); if (q > 0) boq[inp.dataset.boq] = { qty: q, ok: !ok.disabled && ok.checked }; }); return boq; }
+function renderCtLots() {
+  $('#ctLots').innerHTML = CT.lots.length ? `<div class="ctgrid lot"><span class="h">Line</span><span class="h">Section</span><span class="h">Amount ₱</span><span></span>` + CT.lots.map((l, i) => `<input data-l="${i}" data-k="name" value="${esc(l.name)}" placeholder="e.g. Hydro test"><input data-l="${i}" data-k="section" value="${esc(l.section || '')}" placeholder="Other work"><input type="number" step="0.01" data-l="${i}" data-k="value" value="${l.value || ''}"><button class="del" data-dl="${i}" title="Remove">${IC_X}</button>`).join('') + '</div>' : '';
+  $('#ctLots').querySelectorAll('[data-l]').forEach(inp => inp.oninput = () => { const l = CT.lots[inp.dataset.l]; l[inp.dataset.k] = inp.dataset.k === 'value' ? Number(inp.value) || 0 : inp.value; });
+  $('#ctLots').querySelectorAll('[data-dl]').forEach(b => b.onclick = () => { const l = CT.lots[b.dataset.dl]; if (Object.keys(l.pct || {}).length && !confirm('"' + l.name + '" already has progress in a billing. Remove it anyway?')) return; CT.lots.splice(b.dataset.dl, 1); renderCtLots(); });
+}
+function renderCtSigs() {
+  $('#ctSigs').innerHTML = `<div class="ctgrid sig">` + CT.signatories.map((x, i) => `<input data-s="${i}" data-k="role" value="${esc(x.role)}" placeholder="Role"><input data-s="${i}" data-k="name" value="${esc(x.name)}" placeholder="Full name, position"><button class="del" data-ds="${i}" title="Remove">${IC_X}</button>`).join('') + '</div>';
+  $('#ctSigs').querySelectorAll('[data-s]').forEach(inp => inp.oninput = () => { CT.signatories[inp.dataset.s][inp.dataset.k] = inp.value; });
+  $('#ctSigs').querySelectorAll('[data-ds]').forEach(b => b.onclick = () => { CT.signatories.splice(b.dataset.ds, 1); renderCtSigs(); });
+}
+document.querySelectorAll('#ctType button').forEach(b => b.onclick = () => { CT.type = b.dataset.t; document.querySelectorAll('#ctType button').forEach(x => x.classList.toggle('sel', x === b)); });
+$('#ctAddLot').onclick = () => { CT.lots.push({ id: uid('LOT'), name: '', section: '', value: 0, pct: {} }); renderCtLots(); const ins = $('#ctLots').querySelectorAll('[data-k="name"]'); ins[ins.length - 1]?.focus(); };
+$('#ctAddSig').onclick = () => { CT.signatories.push({ role: '', name: '' }); renderCtSigs(); };
+const closeContract = () => { $('#ctModal').classList.remove('open'); CT = null; };
+$('#ctX').onclick = closeContract; $('#ctCancel').onclick = closeContract; $('#ctBtn').onclick = openContract;
+$('#ctSave').onclick = async () => {
+  if (!CT) return;
+  Object.assign(CT, { signed: Number($('#ctSigned').value) || '', contractor: $('#ctWho').value.trim(), retention: Number($('#ctRet').value) || 0, ewt: Number($('#ctEwt').value) || 0, dp: Number($('#ctDp').value) || 0, boq: readCtBoq() });
+  CT.lots = CT.lots.filter(l => l.name.trim() || l.value); CT.signatories = CT.signatories.filter(x => x.role.trim() || x.name.trim());
+  CT.bills = S.contract.bills; CT.lots.forEach(l => { const live = S.contract.lots.find(x => x.id === l.id); if (live) l.pct = live.pct; }); // keep progress entered meanwhile
+  S.contract = normContract(CT); closeContract(); const b = $('#ctSave'); b.disabled = true;
+  try { await saveContract(true); toast('Contract saved'); } finally { b.disabled = false; }
+  renderAll(); if ($('#report').classList.contains('open')) renderBilling();
 };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 

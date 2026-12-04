@@ -2263,7 +2263,7 @@ function renderBilling() {
   $('#rWarn').querySelectorAll('[data-ct]').forEach(a => a.onclick = openContract);
   // heading
   const b = bl.find(x => x.date === wk);
-  $('#rHead').innerHTML = b ? `<b>Billing ${b.no}</b><span>${c.from ? fmtDate(c.from) + ' – ' : 'Up to '}${fmtDate(wk)}${c.days != null ? ' · ' + c.days + ' days' : ''}</span>${billApproved(wk) ? '<span class="vtag appr">Approved ' + fmtDate(C.bills[wk].approvedOn) + '</span>' : billSubmitted(wk) ? '<span class="vtag sub">Submitted</span>' : '<span class="vtag">Draft</span>'}${C.contractor ? `<span>· ${esc(C.contractor)}</span>` : ''}` : '<b>No billings yet</b><span>Start one in Progress</span>';
+  $('#rHead').innerHTML = b ? `<b>Billing ${b.no}</b><span>${c.from && c.from !== wk ? fmtDate(c.from) + ' – ' : c.from ? '' : 'Up to '}${fmtDate(wk)}${c.days != null ? ' · ' + c.days + (c.days === 1 ? ' day' : ' days') : ''}</span>${billApproved(wk) ? '<span class="vtag appr">Approved ' + fmtDate(C.bills[wk].approvedOn) + '</span>' : billSubmitted(wk) ? '<span class="vtag sub">Submitted</span>' : '<span class="vtag">Draft</span>'}${C.contractor ? `<span>· ${esc(C.contractor)}</span>` : ''}` : '<b>No billings yet</b><span>Start one in Progress</span>';
   // KPIs
   $('#bContract').textContent = peso(c.K); const vo = c.K - c.orig;
   $('#bContractSub').textContent = Math.abs(vo) > 0.5 ? 'BOQ ' + peso(c.orig) + (vo > 0 ? ' + ' : ' − ') + peso(Math.abs(vo)) + ' variation' : 'as per BOQ';

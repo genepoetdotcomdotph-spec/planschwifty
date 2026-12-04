@@ -749,7 +749,9 @@ const UNIT_SETS = { m: { linear: 'm', area: 'm²', volume: 'm³', count: 'pcs', 
 const UNITS = new Proxy({}, { get: (_, k) => UNIT_SETS[S.units][k] });
 const uf = () => UNIT_SETS[S.units].f; // length factor from metres
 const $ = s => document.querySelector(s);
-const pdfC = $('#pdf'), ov = $('#ov'), octx = ov.getContext('2d');
+const pdfC = $('#pdf'), ov = $('#ov'), ovMain = ov.getContext('2d');
+const staticC = document.createElement('canvas'), staticX = staticC.getContext('2d');
+let octx = ovMain; // drawing helpers paint into octx; draw() points it at the cached static layer first
 const rate = it => (Number(it.unitPrice) || 0) + (it.assembly || []).reduce((s, c) => s + (Number(c.per) || 0) * (Number(c.price) || 0), 0);
 const peso = n => '₱' + (Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmt = (n, d = 2) => (Number(n) || 0).toLocaleString('en-PH', { maximumFractionDigits: d });
@@ -927,7 +929,7 @@ window.addEventListener('mousemove', e => {
   if (zDrag.hi < 0) pts = zDrag.orig.map(q => ({ x: q.x + dx, y: q.y + dy }));
   else if (isRect(zDrag.orig)) { const i = zDrag.hi; pts = zDrag.orig.map(q => ({ ...q })); pts[i] = { x: p.x, y: p.y }; pts[[3, 2, 1, 0][i]].x = p.x; pts[[1, 0, 3, 2][i]].y = p.y; } // box stays a box
   else { pts = zDrag.orig.map((q, i) => i === zDrag.hi ? { x: p.x, y: p.y } : { ...q }); }
-  setZonePts(zDrag.z, pts); draw(); placeZoneBar();
+  setZonePts(zDrag.z, pts); if (!zDrag.raf) zDrag.raf = requestAnimationFrame(() => { if (zDrag) zDrag.raf = 0; draw(); placeZoneBar(); });
 });
 window.addEventListener('mouseup', () => { if (!zDrag) return; const d = zDrag; zDrag = null; if (d.moved) finishZoneEdit(selZone() || d.z); });
 stage.addEventListener('scroll', () => placeZoneBar()); window.addEventListener('resize', () => placeZoneBar());
@@ -937,7 +939,7 @@ ov.addEventListener('mousedown', e => {
   if (S.hlReview) cancelHlReview();
   hlDrag = { a: toPage(e), b: toPage(e) }; S.hl1 = null; e.preventDefault();
 });
-window.addEventListener('mousemove', e => { if (!hlDrag) return; hlDrag.b = toPage(e); S.hl1 = rectPoly(hlDrag.a, hlDrag.b); draw(); });
+window.addEventListener('mousemove', e => { if (!hlDrag) return; hlDrag.b = toPage(e); S.hl1 = rectPoly(hlDrag.a, hlDrag.b); scheduleLive(); });
 window.addEventListener('mouseup', e => {
   if (!hlDrag) return; const d = hlDrag; hlDrag = null; d.b = toPage(e);
   const poly = rectPoly(d.a, d.b); S.hl1 = null;
@@ -991,23 +993,38 @@ function measure(type, pts, depth) {
 const DASH = { solid: [], dashed: [10, 6], dotted: [2, 6] };
 const PALETTE = ['#2563eb', '#16a34a', '#9333ea', '#ea580c', '#dc2626', '#0891b2', '#ca8a04', '#db2777', '#0f766e', '#475569'];
 const PALETTE_NAMES = { '#2563eb': 'Blue', '#16a34a': 'Green', '#9333ea': 'Purple', '#ea580c': 'Orange', '#dc2626': 'Red', '#0891b2': 'Teal', '#ca8a04': 'Gold', '#db2777': 'Pink', '#0f766e': 'Pine', '#475569': 'Slate' };
+/* two layers: everything already traced is painted once into a cached canvas; while you move the mouse only the
+   cached picture is copied and the live line on top is redrawn, once per screen frame — no lag on big plans */
 function draw() {
-  octx.clearRect(0, 0, ov.width, ov.height);
-  S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => {
-    const active = (it.itemId && it.itemId === S.hl) || it === S.draft?._it || (it.itemId && it.itemId === S.draft?.itemId);
-    it.parts.forEach((pts, i) => drawShape(it.type, pts, it.color, active, null, false, it.style, it.type === 'count' ? it.parts.slice(0, i).reduce((n, p) => n + p.length, 0) : 0, S.selPart && S.selPart.itemId === it.itemId && S.selPart.idx === i));
-  });
-  if (S.mode === 'progress') drawProgress();
+  if (staticC.width !== ov.width || staticC.height !== ov.height) { staticC.width = ov.width; staticC.height = ov.height; }
+  octx = staticX; octx.clearRect(0, 0, staticC.width, staticC.height);
+  try {
+    S.items.filter(i => i.page === S.page && !S.hidden.has(i.itemId)).forEach(it => {
+      const active = (it.itemId && it.itemId === S.hl) || it === S.draft?._it || (it.itemId && it.itemId === S.draft?.itemId);
+      it.parts.forEach((pts, i) => drawShape(it.type, pts, it.color, active, null, false, it.style, it.type === 'count' ? it.parts.slice(0, i).reduce((n, p) => n + p.length, 0) : 0, S.selPart && S.selPart.itemId === it.itemId && S.selPart.idx === i));
+    });
+    if (S.mode === 'progress') drawProgress();
+    if (S.dim && !S.pts.length) drawDim(S.dim);
+  } finally { octx = ovMain; }
   if (S.zoneSel) requestAnimationFrame(placeZoneBar);
-  if (S.hl1) drawZone(S.hl1);
-  if (S.tool === 'hllasso' && S.pts.length) { const live = S.mouse ? [...S.pts, S.mouse] : S.pts; drawZone(live, true); }
-  if (S.dim) drawDim(S.dim);
-  if (S.pts.length) {
-    const live = S.mouse ? [...S.pts, S.mouse] : S.pts;
-    const d = S.draft || {};
-    if (S.tool === 'dimension') drawDim(live); else if (!S.progTrace) drawShape(S.tool, live, d.color || COLORS[S.tool], true, null, true, d.style || 'solid', 0);
-  }
+  paintLive();
 }
+const nearFirst = p => S.pts.length >= 3 && dist(p, S.pts[0]) * S.zoom < 12; // clicking the first corner again closes the shape
+const closingTool = () => ['area', 'volume', 'hllasso'].includes(S.tool) || (S.progTrace && ['area', 'volume'].includes(S.tool));
+function paintLive() {
+  octx = ovMain; octx.clearRect(0, 0, ov.width, ov.height); octx.drawImage(staticC, 0, 0);
+  if (S.hl1) drawZone(S.hl1);
+  if (!S.pts.length) return;
+  const snap = S.mouse && closingTool() && nearFirst(S.mouse);
+  const live = S.mouse ? [...S.pts, snap ? S.pts[0] : S.mouse] : S.pts;
+  if (S.tool === 'hllasso') drawZone(live, true);
+  else if (S.tool === 'dimension') drawDim(live);
+  else if (S.progTrace) drawShape(S.tool, live, '#16a34a', true, null, true, 'solid', 0);
+  else { const d = S.draft || {}; drawShape(S.tool, live, d.color || COLORS[S.tool], true, null, true, d.style || 'solid', 0); }
+  if (snap) { const q = R(S.pts[0]), z = renderedZoom; octx.save(); octx.strokeStyle = '#16a34a'; octx.fillStyle = 'rgba(22,163,74,.18)'; octx.lineWidth = 2.5; octx.beginPath(); octx.arc(q.x * z, q.y * z, 11, 0, Math.PI * 2); octx.fill(); octx.stroke(); octx.restore(); }
+}
+let liveRaf = 0;
+function scheduleLive() { if (liveRaf) return; liveRaf = requestAnimationFrame(() => { liveRaf = 0; paintLive(); if (S.pts.length && !['hllasso'].includes(S.tool)) liveReadout(); }); }
 const PREV_COL = 'rgb(134,239,172)', CUR_COL = 'rgb(22,163,74)';
 function drawProgress() {
   if (S.view) return drawView();
@@ -1035,7 +1052,6 @@ function drawProgress() {
   // this week's highlight zones (drawn once, even if several items share them)
   const seenPrev = new Set(); S.progress.filter(p => p.weekEnding !== wk).forEach(p => (p.geometry?.zones || []).forEach(zn => { const k = JSON.stringify(zn); if (seenPrev.has(k)) return; seenPrev.add(k); const rp = zn.map(R); octx.save(); octx.strokeStyle = 'rgba(21,128,61,.35)'; octx.lineWidth = 1.5; octx.setLineDash([4, 4]); octx.beginPath(); rp.forEach((q, i) => i ? octx.lineTo(q.x * z, q.y * z) : octx.moveTo(q.x * z, q.y * z)); octx.closePath(); octx.stroke(); octx.restore(); }));
   const seen = new Set(); if (S.zoneSel) seen.add(S.zoneSel.key); Object.values(S.week.entries).forEach(e => (e.zones || []).forEach(zn => { const k = JSON.stringify(zn); if (seen.has(k)) return; seen.add(k); const rp = zn.map(R); octx.save(); octx.strokeStyle = 'rgba(202,138,4,.6)'; octx.fillStyle = 'rgba(250,204,21,.08)'; octx.lineWidth = 1.5; octx.setLineDash([6, 5]); octx.beginPath(); rp.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); octx.closePath(); octx.fill(); octx.stroke(); octx.restore(); }));
-  if (S.progTrace && S.pts.length) { const live = S.mouse ? [...S.pts, S.mouse] : S.pts; drawShape(S.tool, live, '#16a34a', true, null, true, 'solid', 0); }
   const sz = selZone();
   if (sz) { const rp = sz.pts.map(R); octx.save(); octx.fillStyle = 'rgba(250,204,21,.22)'; octx.strokeStyle = '#b45309'; octx.lineWidth = 2.5; octx.setLineDash([]);
     octx.beginPath(); rp.forEach((p, i) => i ? octx.lineTo(p.x * z, p.y * z) : octx.moveTo(p.x * z, p.y * z)); octx.closePath(); octx.fill(); octx.stroke();
@@ -1196,7 +1212,7 @@ async function redo() { if (!H.redo.length) return toast('Nothing to redo'); H.u
 $('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
 
 /* ================= TOOLS & SKETCHING ================= */
-const HINTS = { hlbox: 'Drag a box over the finished zone · Esc cancels', hllasso: 'Click around the finished zone · Enter closes · Esc cancels', dimension: 'Click two points to measure · Esc clears', select: 'Drag to pan · scroll to zoom · click an item to select it', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click finishes this part · Esc cancels', area: 'Click the corners · Enter / double-click closes the shape', volume: 'Trace the footprint · depth is taken from the item', count: 'Click each piece · Esc when finished' };
+const HINTS = { hlbox: 'Drag a box over the finished zone · Esc cancels', hllasso: 'Click around the finished zone · click the first point (or Enter) to close · Esc cancels', dimension: 'Click two points to measure · Esc clears', select: 'Drag to pan · scroll to zoom · click an item to select it', calibrate: 'Click the two ends of a dimension you know (e.g. a 5 m wall).', linear: 'Click along the run · Enter / double-click finishes this part · Esc cancels', area: 'Click the corners · click the first corner again (or Enter) to close', volume: 'Trace the footprint · click the first corner again (or Enter) to close', count: 'Click each piece · Esc when finished' };
 document.querySelectorAll('.tool[data-tool]').forEach(b => b.onclick = () => {
   const t = b.dataset.tool;
   if (t === 'select' || t === 'calibrate' || t === 'dimension') { closeDraft(); setTool(t); return; }
@@ -1212,7 +1228,7 @@ function setTool(t) {
   if (!['select', 'calibrate', 'count'].includes(t) && !Number(S.plan?.pxPerM)) toast('Set the SCALE first — quantities will be 0 until then.');
 }
 function cancelSketch() { S.pts = []; S.mouse = null; draw(); $('#live').textContent = '—'; }
-ov.addEventListener('mousemove', e => { if (S.tool === 'select' || !S.pts.length) return; S.mouse = toPage(e); draw(); liveReadout(); });
+ov.addEventListener('mousemove', e => { if (S.tool === 'select' || !S.pts.length) return; S.mouse = toPage(e); if (closingTool()) ov.style.cursor = nearFirst(S.mouse) ? 'pointer' : 'crosshair'; scheduleLive(); });
 ov.addEventListener('click', e => {
   if (S.suppressClick) { S.suppressClick = false; return; } // it was a drag-pan, not a click
   if (!S.pdfDoc && !S.img) return;
@@ -1229,11 +1245,12 @@ ov.addEventListener('click', e => {
   if (S.tool === 'count' && (S.draft || S.progTrace)) { // every piece is saved the moment you click it
     S.mouse = null; if (S.progTrace) commitProgTrace([p]); else commitPart([p]); return;
   }
+  if (closingTool() && nearFirst(p)) { S.mouse = null; ov.style.cursor = 'crosshair'; finishSketch(); return; }
   S.pts.push(p);
   if (S.tool === 'calibrate' && S.pts.length === 2) { S.pending = { pts: S.pts.slice() }; S.pts = []; draw(); openCal(); return; }
-  if (S.tool === 'hllasso') { draw(); return; }
+  if (S.tool === 'hllasso') { scheduleLive(); return; }
   if (S.tool === 'dimension' && S.pts.length === 2) { S.dim = S.pts.slice(); S.pts = []; S.mouse = null; draw(); $('#live').textContent = fmt(measure('linear', S.dim), 3) + ' ' + UNITS.linear; return; }
-  draw(); liveReadout();
+  scheduleLive();
 });
 ov.addEventListener('dblclick', e => { e.preventDefault(); if (S.tool === 'select' && S.mode === 'takeoff' && S.selPart) { itemAction('edit', S.selPart.itemId); return; } finishSketch(); });
 document.addEventListener('keydown', e => {

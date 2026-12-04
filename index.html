@@ -202,6 +202,15 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .bpnav svg{width:15px;height:15px;stroke:#0f172a;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.bpnav.l{left:8px}.bpnav.r{right:8px}
 .bpdots{position:absolute;bottom:9px;left:0;right:0;display:flex;justify-content:center;gap:5px;pointer-events:none}.bpdots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.55);transition:width .3s var(--ease)}.bpdots i.on{background:#fff;width:16px}
 .bpbusy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,23,42,.5);color:#fff;font-size:12px;font-weight:600}
+.loader{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:rgba(244,246,249,.82);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .3s}
+.loader.open{opacity:1;pointer-events:auto}
+.lcard{width:300px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.14);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.lname{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:2px}
+.lstep{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}.lstep small{margin-left:auto;font-size:11.5px}
+.lstep i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:none}
+.lstep.run{color:var(--ink)}.lstep.run i{border-color:var(--done);border-top-color:transparent;animation:spin .8s linear infinite}
+.lstep.ok{color:var(--ink)}.lstep.ok i{background:var(--done);border-color:var(--done);box-shadow:inset 0 0 0 3px #fff}
+@keyframes spin{to{transform:rotate(360deg)}}
 .zonebar{position:fixed;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;background:#fff;border:1px solid #fcd34d;border-radius:12px;box-shadow:0 10px 26px rgba(15,23,42,.18);font-size:12.5px;font-weight:600;max-width:420px;opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .2s,transform .2s var(--ease)}
 .zonebar.open{opacity:1;pointer-events:auto;transform:none}
 .zonebar #zbText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
@@ -226,7 +235,7 @@ body.noleft .ptog.l svg,body.noright .ptog.r svg{transform:rotate(180deg)}
 .strip .k.btnk{display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;font-weight:600;font-size:12.5px;gap:6px;transition:all .25s var(--ease)}
 .strip .k.btnk:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
 .strip .k.btnk svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.report{position:absolute;inset:0;background:var(--card);display:none;flex-direction:column;z-index:4}
+.report{position:fixed;right:0;bottom:0;top:120px;width:min(900px,72vw);background:var(--card);display:none;flex-direction:column;z-index:25;border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(15,23,42,.18)}
 .report.open{display:flex;animation:fade .3s var(--ease)}
 .report .rh{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
 .report .rb{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -469,6 +478,10 @@ kbd{font:inherit;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5p
 </nav>
 
 <div class="cmenu" id="cmenu"></div>
+<div class="loader" id="loader"><div class="lcard"><div class="lname" id="ldName">Opening plan…</div>
+  <div class="lstep" id="ldPdf"><i></i><span>Drawing</span><small></small></div>
+  <div class="lstep" id="ldItems"><i></i><span>Traced items</span><small></small></div>
+  <div class="lstep" id="ldBill"><i></i><span>Billings &amp; photos</span><small></small></div></div></div>
 <div class="zonebar" id="zoneBar"><span class="zi"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2" stroke-dasharray="4 2.5"/></svg></span><span id="zbText">Zone</span><button class="btn danger" id="zbDel"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete</button><button class="btn" id="zbDone">Done</button></div>
 <div class="lightbox" id="lightbox"><img id="lbImg" alt="Billing site photo"><button class="btn" id="lbClose">Close</button></div>
 <main>
@@ -1585,7 +1598,7 @@ $('#wOpen').onclick = async () => {
       if (bytes) W.b64 = bytesToB64(bytes);
       btn.innerHTML = '<span class="spin"></span> Uploading…';
     }
-    const plan = await api('savePlan', { name: W.file.name, base64: W.b64, mimeType: W.file.type, units: W.units });
+    const plan = await api('savePlan', { name: W.file.name, base64: W.b64, mimeType: W.file.type, units: W.units }); fileCache.put(plan.fileId, W.b64);
     if (pageMap) try { localStorage.setItem('planbill_pages_' + plan.planId, JSON.stringify(pageMap)); } catch (e) {}
     await refreshPlans(); $('#planSel').value = plan.planId; rememberPlan(plan.planId);
     S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
@@ -1606,7 +1619,7 @@ async function refreshPlans() {
   const plans = await api('listPlans'); const sel = $('#planSel');
   try { S.assemblies = (await api('listAssemblies')).map(a => ({ ...a, components: typeof a.components === 'string' ? JSON.parse(a.components || '[]') : (a.components || []) })); } catch (e) { S.assemblies = S.assemblies || []; }
   sel.innerHTML = '<option value="">— choose a plan —</option>' + plans.map(p => `<option value="${p.planId}">${esc(p.name)}</option>`).join('');
-  S.plansCache = plans; renderExisting();
+  S.plansCache = plans; renderExisting(); try { localStorage.setItem('planbill_plans_' + (DEFAULT_API_URL || API_URL || 'demo'), JSON.stringify(plans)); } catch (e) {}
 }
 function renderExisting() {
   const list = S.plansCache || []; $('#existingWrap').style.display = list.length ? 'block' : 'none';
@@ -1617,16 +1630,34 @@ function renderExisting() {
 }
 $('#planSel').onchange = e => e.target.value && openPlan(e.target.value);
 function rememberPlan(id) { try { localStorage.setItem('planbill_last_' + (DEFAULT_API_URL || API_URL || 'demo'), id || ''); } catch (e) {} }
+/* the measurement readout only shows while there is something to read */
+(() => { const lv = $('#live'); const sync = () => { const t = lv.textContent.trim(); lv.style.display = !t || t === '—' ? 'none' : ''; }; new MutationObserver(sync).observe(lv, { childList: true, characterData: true, subtree: true }); sync(); })();
+/* drawings never change once uploaded (a re-upload gets a new file id), so keep a copy on this device:
+   reopening a plan loads it instantly instead of downloading it from Drive every time */
+const fileCache = (() => {
+  let dbp = null; const db = () => dbp = dbp || new Promise((res, rej) => { const r = indexedDB.open('planbill-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const tx = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction('f', mode); const st = t.objectStore('f'); const q = fn(st); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+  return { get: id => tx('readonly', st => st.get(id)).catch(() => null), put: (id, v) => tx('readwrite', st => st.put(v, id)).catch(() => null), del: id => tx('readwrite', st => st.delete(id)).catch(() => null) };
+})();
+function ldStep(id, state, note) { const el = $(id); el.className = 'lstep ' + (state || ''); el.querySelector('small').textContent = note || ''; }
+function showLoader(name) { $('#ldName').textContent = name || 'Opening plan…'; ['#ldPdf', '#ldItems', '#ldBill'].forEach(i => ldStep(i, '')); $('#loader').classList.add('open'); }
+const hideLoader = () => $('#loader').classList.remove('open');
 async function openPlan(planId, b64) {
   rememberPlan(planId);
   S.draft = null; S.openPages = null; S.dim = null; $('#draftCard').style.display = 'none'; $('#traceCard').style.display = 'none';
   S.plan = S.plansCache.find(p => p.planId === planId); S.units = (S.plan.units === 'ft') ? 'ft' : 'm'; S.page = Number(S.plan.page) || 1; S.rot = Number(S.plan.rotation) || 0; S.hl = null; S.selPart = null; S.hlReview = null; S.view = null; $('#viewBar').style.display = 'none'; loadExcl(); loadLocked(); loadPageMap(); cancelSketch();
-  hideWelcome(); $('#stageInner').style.opacity = .3;
-  if (!b64) b64 = (await api('getPlanFile', S.plan.fileId)).base64;
-  await loadDoc(b64, S.plan.name); $('#stageInner').style.opacity = 1;
-  S.items = (await api('listItems', planId)).map(normalizeItem);
-  S.progress = dedupeProgress(await api('listProgress', planId));
-  S.photos = []; S.photoIdx = 0; try { S.photos = await api('listPhotos', planId); } catch (e) { S.photos = []; }
+  hideWelcome(); showLoader(S.plan.name);
+  try {
+    const fid = S.plan.fileId;
+    const pPdf = (async () => { ldStep('#ldPdf', 'run');
+      if (!b64) { const c = await fileCache.get(fid); if (c) { b64 = c; ldStep('#ldPdf', 'run', 'on this device'); } }
+      if (!b64) { ldStep('#ldPdf', 'run', 'downloading…'); b64 = (await api('getPlanFile', fid)).base64; fileCache.put(fid, b64); }
+      await loadDoc(b64, S.plan.name); ldStep('#ldPdf', 'ok'); })();
+    const pItems = (async () => { ldStep('#ldItems', 'run'); const r = (await api('listItems', planId)).map(normalizeItem); ldStep('#ldItems', 'ok', r.length + ' items'); return r; })();
+    const pBill = (async () => { ldStep('#ldBill', 'run'); const [pr, ph] = await Promise.all([api('listProgress', planId), api('listPhotos', planId).catch(() => [])]); ldStep('#ldBill', 'ok', new Set(pr.map(x => x.weekEnding)).size + ' billings'); return [pr, ph]; })();
+    const [, items, [prog, photos]] = await Promise.all([pPdf, pItems, pBill]);
+    S.items = items; S.progress = dedupeProgress(prog); S.photos = photos || []; S.photoIdx = 0;
+  } finally { setTimeout(hideLoader, 250); }
   S.week = { date: '', no: null, locked: false, entries: {} }; if (S.mode === 'progress') setMode('takeoff');
   updateScalePill(); renderAll(); await fitToScreen();
   if (!Number(S.plan.pxPerM)) setTool('calibrate');
@@ -1809,8 +1840,8 @@ document.querySelectorAll('.mode').forEach(b => b.onclick = () => { if (S.mode =
 
 
 $('#reportBtn').onclick = () => openReport();
-$('#reportClose').onclick = () => $('#report').classList.remove('open');
-function openReport() { renderBilling(); $('#report').classList.add('open'); }
+$('#reportClose').onclick = () => { $('#report').classList.remove('open'); delete $('#billWeek').dataset.touched; };
+function openReport() { $('#report').style.top = document.querySelector('aside.panel').getBoundingClientRect().top + 'px'; renderBilling(); $('#report').classList.add('open'); }
 /* ---- billing site photos: one gallery per billing date, shown above the billing bar ---- */
 const photosFor = d => (S.photos || []).filter(p => p.billingDate === d);
 const IC_CAM = '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
@@ -2049,7 +2080,7 @@ function renderProgressList(list) {
 function renderStrip() {
   if (S.mode === 'progress' && S.view) { let contract = 0, inAmt = 0, cum = 0; S.items.forEach(it => { const r = rate(it), q = viewQty(it); contract += it.qty * r; inAmt += q.inP * r; cum += (q.before + q.inP) * r; });
     $('#sContract').textContent = peso(contract); $('#sWeek').textContent = peso(inAmt); $('#sToDate').textContent = peso(cum); const pc = contract ? cum / contract * 100 : 0; $('#sBar').style.width = pc + '%'; $('#sPct').textContent = pc.toFixed(1) + '%'; $('#sWeekL').textContent = 'In view · ' + viewSets().label; return; }
-  const wk = S.mode === 'progress' ? S.week.date : ([...new Set(S.progress.map(p => p.weekEnding))].sort().pop() || '');
+  const wk = S.mode === 'progress' ? S.week.date : ((billings().slice().sort((a, b) => a.no - b.no).pop() || {}).date || '');
   let contract = 0, week = 0, toDate = 0;
   S.items.forEach(it => {
     const r = rate(it); contract += it.qty * r;
@@ -2063,11 +2094,12 @@ function renderStrip() {
 async function delItem(id) { if (!confirm('Delete this item and its progress records?')) return; pushHistory(); await api('deleteItem', id); S.items = S.items.filter(i => i.itemId !== id); S.progress = S.progress.filter(p => p.itemId !== id); S.hl = null; renderAll(); toast('Deleted'); }
 
 function renderBilling() {
-  const weeks = [...new Set(S.progress.map(p => p.weekEnding))].sort();
+  const bl = billings().slice().sort((a, b) => a.no - b.no); const weeks = bl.map(b => b.date);
   const sel = $('#billWeek'); const keep = sel.value;
-  sel.innerHTML = weeks.map(w => `<option value="${w}">${billLabel(w)}</option>`).join('') || '<option value="">No billings yet</option>';
-  sel.value = weeks.includes(keep) ? keep : (weeks[weeks.length - 1] || '');
-  sel.onchange = renderBilling;
+  sel.innerHTML = bl.map(b => `<option value="${b.date}">Billing ${b.no} · ${fmtDate(b.date)}</option>`).join('') || '<option value="">No billings yet</option>';
+  const inView = S.mode === 'progress' && S.view ? viewSets().strong.slice(-1)[0] : (S.mode === 'progress' && S.week.date ? { date: S.week.date } : null);
+  sel.value = weeks.includes(keep) && sel.dataset.touched ? keep : (inView && weeks.includes(inView.date) ? inView.date : (weeks[weeks.length - 1] || ''));
+  sel.onchange = () => { sel.dataset.touched = '1'; renderBilling(); };
   const wk = sel.value;
   let contract = 0, week = 0, toDate = 0;
   const rows = S.items.map(it => {
@@ -2099,9 +2131,16 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
   $('#connBtn').onclick = connectApi;
   if (HAS_GAS || DEFAULT_API_URL) $('#connBtn').style.display = 'none';
   updateConnPill(); renderTree(); renderStrip();
-  await refreshPlans();
-  const last = localStorage.getItem('planbill_last_' + (DEFAULT_API_URL || API_URL || 'demo'));
-  if (last && (S.plansCache || []).some(p => p.planId === last)) { $('#planSel').value = last; try { await openPlan(last); } catch (e) { showWelcome(1); } } else showWelcome(1);
+  const key = DEFAULT_API_URL || API_URL || 'demo', last = localStorage.getItem('planbill_last_' + key);
+  let cached = []; try { cached = JSON.parse(localStorage.getItem('planbill_plans_' + key) || '[]'); } catch (e) {}
+  if (last && cached.some(p => p.planId === last)) { // reopen straight away; the plan list refreshes alongside
+    $('#welcome').classList.add('hide'); S.plansCache = cached; renderExisting();
+    const pl = refreshPlans().catch(() => {});
+    try { await openPlan(last); $('#planSel').value = last; } catch (e) { await pl; showWelcome(1); }
+  } else {
+    await refreshPlans();
+    if (last && (S.plansCache || []).some(p => p.planId === last)) { $('#planSel').value = last; try { await openPlan(last); } catch (e) { showWelcome(1); } } else showWelcome(1);
+  }
   if (!HAS_GAS && !API_URL) toast('Demo mode — press Connect and paste your Apps Script URL to save for real');
 })();
 
